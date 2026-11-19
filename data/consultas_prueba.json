@@ -1,0 +1,145 @@
+[
+  {
+    "consulta": "Quitar el móvil de otra persona sin violencia ni fuerza para quedárselo",
+    "esperados": [
+      "art_234"
+    ]
+  },
+  {
+    "consulta": "Entrar en una casa forzando la puerta para llevarse objetos",
+    "esperados": [
+      "art_237",
+      "art_238",
+      "art_241"
+    ]
+  },
+  {
+    "consulta": "Robo amenazando con un cuchillo a la víctima",
+    "esperados": [
+      "art_242",
+      "art_237"
+    ]
+  },
+  {
+    "consulta": "Matar a otra persona",
+    "esperados": [
+      "art_138"
+    ]
+  },
+  {
+    "consulta": "Matar con alevosía o ensañamiento",
+    "esperados": [
+      "art_139"
+    ]
+  },
+  {
+    "consulta": "Golpear a alguien causándole una lesión que necesita tratamiento médico",
+    "esperados": [
+      "art_147"
+    ]
+  },
+  {
+    "consulta": "Engañar a alguien para que te transfiera dinero",
+    "esperados": [
+      "art_248"
+    ]
+  },
+  {
+    "consulta": "Romper intencionadamente el coche de un vecino",
+    "esperados": [
+      "art_263"
+    ]
+  },
+  {
+    "consulta": "Amenazar a una persona con matarla",
+    "esperados": [
+      "art_169"
+    ]
+  },
+  {
+    "consulta": "Conducir borracho o bajo los efectos de drogas",
+    "esperados": [
+      "art_379"
+    ]
+  },
+  {
+    "consulta": "Legítima defensa como causa que exime de responsabilidad",
+    "esperados": [
+      "art_20"
+    ]
+  },
+  {
+    "consulta": "Atenuante por confesar el delito o reparar el daño a la víctima",
+    "esperados": [
+      "art_21"
+    ]
+  },
+  {
+    "consulta": "Agravante de reincidencia",
+    "esperados": [
+      "art_22"
+    ]
+  },
+  {
+    "consulta": "Entrar en la vivienda de otro sin su permiso",
+    "esperados": [
+      "art_202"
+    ]
+  },
+  {
+    "consulta": "Quedarse con el dinero que te entregaron en depósito",
+    "esperados": [
+      "art_253"
+    ]
+  },
+  {
+    "consulta": "Quedarse con una cartera encontrada en la calle",
+    "esperados": [
+      "art_254"
+    ]
+  },
+  {
+    "consulta": "Falsificar un documento oficial siendo un particular",
+    "esperados": [
+      "art_392"
+    ]
+  },
+  {
+    "consulta": "Responsabilidad penal de las empresas",
+    "esperados": [
+      "art_31_bis"
+    ]
+  },
+  {
+    "consulta": "Maltrato habitual a la pareja en el ámbito familiar",
+    "esperados": [
+      "art_173",
+      "art_153"
+    ]
+  },
+  {
+    "consulta": "Vender drogas que causan grave daño a la salud",
+    "esperados": [
+      "art_368"
+    ]
+  },
+  {
+    "consulta": "Funcionario que acepta un soborno",
+    "esperados": [
+      "art_419",
+      "art_420"
+    ]
+  },
+  {
+    "consulta": "No ayudar a una persona herida que está en peligro",
+    "esperados": [
+      "art_195"
+    ]
+  },
+  {
+    "consulta": "Plazos de prescripción de los delitos",
+    "esperados": [
+      "art_131"
+    ]
+  }
+]
