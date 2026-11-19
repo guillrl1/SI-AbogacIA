@@ -1,0 +1,117 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Extracto reducido con la misma estructura que la API del BOE, para los tests. -->
+<response>
+  <status><code>200</code><text>ok</text></status>
+  <data>
+    <texto>
+      <bloque id="no" tipo="nota_inicial">
+        <version id_norma="BOE-A-1996-4943" fecha_publicacion="19951124" fecha_vigencia="19960524">
+          <p class="textoCompleto">Nota inicial que no es un artículo.</p>
+        </version>
+      </bloque>
+      <bloque id="li" tipo="encabezado" titulo="LIBRO I">
+        <version id_norma="BOE-A-1995-25444" fecha_publicacion="19951124" fecha_vigencia="19960524">
+          <p class="libro_num">LIBRO I</p>
+          <p class="libro_tit">Disposiciones generales</p>
+        </version>
+      </bloque>
+      <bloque id="ti" tipo="encabezado" titulo="TÍTULO I">
+        <version id_norma="BOE-A-1995-25444" fecha_publicacion="19951124" fecha_vigencia="19960524">
+          <p class="titulo_num">TÍTULO I</p>
+          <p class="titulo_tit">De la infracción penal</p>
+        </version>
+      </bloque>
+      <bloque id="a10" tipo="precepto" titulo="Artículo 10">
+        <version id_norma="BOE-A-1995-25444" fecha_publicacion="19951124" fecha_vigencia="19960524">
+          <p class="articulo">Artículo 10.</p>
+          <p class="parrafo">Son delitos las acciones y omisiones dolosas o imprudentes penadas por la ley.</p>
+        </version>
+      </bloque>
+      <bloque id="li-2" tipo="encabezado" titulo="LIBRO II">
+        <version id_norma="BOE-A-1995-25444" fecha_publicacion="19951124" fecha_vigencia="19960524">
+          <p class="libro_num">LIBRO II</p>
+          <p class="libro_tit">Delitos y sus penas</p>
+        </version>
+      </bloque>
+      <bloque id="txiii" tipo="encabezado" titulo="TÍTULO XIII">
+        <version id_norma="BOE-A-1995-25444" fecha_publicacion="19951124" fecha_vigencia="19960524">
+          <p class="titulo_num">TÍTULO XIII</p>
+          <p class="titulo_tit">Delitos contra el patrimonio</p>
+        </version>
+      </bloque>
+      <bloque id="ci" tipo="encabezado" titulo="CAPÍTULO I">
+        <version id_norma="BOE-A-1995-25444" fecha_publicacion="19951124" fecha_vigencia="19960524">
+          <p class="capitulo_num">CAPÍTULO I</p>
+          <p class="capitulo_tit">De los hurtos</p>
+        </version>
+      </bloque>
+      <bloque id="a234" tipo="precepto" titulo="Artículo 234">
+        <version id_norma="BOE-A-1995-25444" fecha_publicacion="19951124" fecha_vigencia="19960524">
+          <p class="articulo">Artículo 234.</p>
+          <p class="parrafo">REDACCIÓN ANTIGUA de 1995.</p>
+        </version>
+        <version id_norma="BOE-A-2015-3439" fecha_publicacion="20150331" fecha_vigencia="20150701">
+          <p class="articulo">Artículo 234.</p>
+          <p class="parrafo">1. El que, con ánimo de lucro, tomare las cosas muebles ajenas sin la voluntad de su dueño será castigado, como reo de hurto.</p>
+          <p class="parrafo">2. Se impondrá la pena de multa de uno a tres meses si la cuantía no excediese de 400 euros.</p>
+          <blockquote>
+            <p class="nota_pie">Se modifica por el art. único.115 de la Ley Orgánica 1/2015. <a class="refPost">Ref. BOE-A-2015-3439</a></p>
+          </blockquote>
+        </version>
+        <version id_norma="BOE-A-2099-1" fecha_publicacion="20990101" fecha_vigencia="20990201">
+          <p class="articulo">Artículo 234.</p>
+          <p class="parrafo">REDACCIÓN FUTURA aún no vigente.</p>
+        </version>
+      </bloque>
+      <bloque id="a234bis" tipo="precepto" titulo="Artículo 234 bis">
+        <version id_norma="BOE-A-2010-9953" fecha_publicacion="20100623" fecha_vigencia="20101223">
+          <p class="articulo">Artículo 234 bis.</p>
+          <p class="parrafo">Artículo ficticio con sufijo para los tests.</p>
+        </version>
+      </bloque>
+      <bloque id="a235" tipo="precepto" titulo="Artículo 235">
+        <version id_norma="BOE-A-2015-3439" fecha_publicacion="20150331" fecha_vigencia="20150701">
+          <p class="articulo">Artículo 235.</p>
+          <p class="parrafo">
+            <strong>(Suprimido)</strong>
+          </p>
+        </version>
+      </bloque>
+      <bloque id="ciibis" tipo="precepto" titulo="CAPÍTULO II bis">
+        <version id_norma="BOE-A-2010-9953" fecha_publicacion="20100623" fecha_vigencia="20101223">
+          <p class="capitulo_num">CAPÍTULO II bis</p>
+          <p class="capitulo_tit">De un capítulo que viene como precepto</p>
+        </version>
+      </bloque>
+      <bloque id="a236quater" tipo="precepto" titulo="Artículo 236 quáter ">
+        <version id_norma="BOE-A-2010-9953" fecha_publicacion="20100623" fecha_vigencia="20101223">
+          <p class="articulo">Artículo 236 quáter.</p>
+          <p class="parrafo">Artículo con tilde en el sufijo y espacio final en el título.</p>
+        </version>
+      </bloque>
+      <bloque id="a617" tipo="precepto" fecha_caducidad="20150331" titulo="Artículo 617">
+        <version id_norma="BOE-A-1995-25444" fecha_publicacion="19951124" fecha_vigencia="19960524">
+          <p class="articulo">Artículo 617.</p>
+          <p class="parrafo">Antigua falta, caducada en 2015.</p>
+        </version>
+      </bloque>
+      <bloque id="as617a619" tipo="precepto" titulo="Artículos 617 a 619">
+        <version id_norma="BOE-A-2015-3439" fecha_publicacion="20150331" fecha_vigencia="20150701">
+          <p class="articulo">Artículos 617 a 619.</p>
+          <p class="parrafo"><strong>(Derogados)</strong></p>
+        </version>
+      </bloque>
+      <bloque id="daprimera" tipo="precepto" titulo="Disposición adicional primera">
+        <version id_norma="BOE-A-1995-25444" fecha_publicacion="19951124" fecha_vigencia="19960524">
+          <p class="articulo">Disposición adicional primera.</p>
+          <p class="parrafo">Texto de una disposición adicional.</p>
+        </version>
+      </bloque>
+      <bloque id="firma" tipo="firma">
+        <version id_norma="BOE-A-1995-25444" fecha_publicacion="19951124" fecha_vigencia="19960524">
+          <p class="firma_rey">JUAN CARLOS R.</p>
+        </version>
+      </bloque>
+    </texto>
+  </data>
+</response>
