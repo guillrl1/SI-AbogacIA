@@ -35,12 +35,67 @@ CHUNKS_JSONL = PROCESSED_DIR / "chunks.jsonl"
 CHROMA_DIR = Path(os.getenv("CHROMA_DIR", str(DATA_DIR / "chroma")))
 CHROMA_COLECCION = os.getenv("CHROMA_COLECCION", "codigo_penal")
 
-# Embeddings (modelo local y gratuito, descargado de Hugging Face la primera vez)
-EMBEDDING_MODEL = os.getenv("EMBEDDING_MODEL", "BAAI/bge-m3")
-EMBEDDING_DEVICE = os.getenv("EMBEDDING_DEVICE", "cpu")  # "cuda" si hay GPU NVIDIA
+# Embeddings (siempre locales y gratuitos).
+#   ollama (por defecto): `ollama pull bge-m3`; no necesita PyTorch.
+#   sentence-transformers: descarga BAAI/bge-m3 (~2,3 GB) de Hugging Face; requiere `pip install sentence-transformers`.
+EMBEDDING_BACKEND = os.getenv("EMBEDDING_BACKEND", "ollama").strip().lower()
+EMBEDDING_MODEL = os.getenv(
+    "EMBEDDING_MODEL", "bge-m3" if EMBEDDING_BACKEND == "ollama" else "BAAI/bge-m3"
+)
+EMBEDDING_DEVICE = os.getenv("EMBEDDING_DEVICE", "cpu")  # "cuda"/"mps" solo con sentence-transformers
 
 # Troceado: un fragmento por artículo salvo que supere este tamaño (en caracteres).
 CHUNK_MAX_CHARS = int(os.getenv("CHUNK_MAX_CHARS", "4000"))
 
 # Juicio
 MAX_REINTENTOS = int(os.getenv("MAX_REINTENTOS", "2"))
+
+# ---------------------------------------------------------------------------
+# Modelos de lenguaje locales (sin claves de API ni coste)
+# ---------------------------------------------------------------------------
+
+# Backend: "ollama" (por defecto) o "openai" = servidor local compatible con la API de OpenAI
+# (LM Studio, llama.cpp server, vLLM, NVIDIA NIM...). Solo se usan servidores locales.
+LLM_BACKEND = os.getenv("LLM_BACKEND", "ollama").strip().lower()
+OLLAMA_URL = os.getenv("OLLAMA_URL", "http://localhost:11434").rstrip("/")
+LLM_URL = os.getenv("LLM_URL", "http://localhost:1234/v1").rstrip("/")  # solo backend "openai"
+LLM_API_KEY = os.getenv("LLM_API_KEY", "local")
+
+# Perfiles según el equipo. Los nombres son valores por defecto de la biblioteca de Ollama:
+# compruébalos con `ollama list` y cámbialos en .env si prefieres otros.
+# El Juez usa una familia distinta a la de las partes (equivale a "otro proveedor").
+PERFILES: dict[str, dict[str, str]] = {
+    # MacBook Air de 8 GB o portátil con GPU de 4 GB de VRAM
+    "ligero": {"perito": "llama3.2:3b", "partes": "qwen2.5:3b", "juez": "gemma3:4b"},
+    # 16 GB de RAM (MacBook Air M-series, portátil RTX 3050 con descarga parcial a CPU)
+    "estandar": {"perito": "llama3.2:3b", "partes": "qwen2.5:7b", "juez": "llama3.1:8b"},
+    # 24 GB o más de memoria unificada / GPU de 12 GB o más
+    "potente": {"perito": "qwen2.5:7b", "partes": "qwen2.5:14b", "juez": "gemma3:12b"},
+}
+PERFIL = os.getenv("PERFIL", "estandar").strip().lower()
+if PERFIL not in PERFILES:  # pragma: no cover
+    PERFIL = "estandar"
+
+
+def modelo_de(rol: str, perfil: str | None = None) -> str:
+    """Modelo para un rol ("perito", "partes" o "juez"); MODELO_<ROL> en .env tiene prioridad."""
+    return os.getenv(f"MODELO_{rol.upper()}") or PERFILES[perfil or PERFIL][rol]
+
+
+# Ventana de contexto. El valor por defecto de Ollama (2048-4096) truncaría el expediente en silencio.
+NUM_CTX = int(os.getenv("NUM_CTX", "8192"))
+KEEP_ALIVE = os.getenv("KEEP_ALIVE", "15m")
+LLM_TIMEOUT = float(os.getenv("LLM_TIMEOUT", "600"))  # s; los modelos locales son lentos
+LLM_SEED = int(os.getenv("LLM_SEED", "42"))
+TEMPERATURAS = {"perito": 0.0, "partes": 0.3, "juez": 0.1}
+LLM_REINTENTOS_FORMATO = int(os.getenv("LLM_REINTENTOS_FORMATO", "2"))
+
+# Caché en disco de las respuestas (útil al repetir benchmarks o demos).
+LLM_CACHE = os.getenv("LLM_CACHE", "0") == "1"
+CACHE_DIR = DATA_DIR / "cache"
+
+# Ingesta
+MAX_CHARS_EXPEDIENTE = int(os.getenv("MAX_CHARS_EXPEDIENTE", "14000"))
+
+# Resultados de la evaluación del benchmark
+RESULTADOS_DIR = DATA_DIR / "resultados"

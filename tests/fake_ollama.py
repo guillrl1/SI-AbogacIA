@@ -1,0 +1,74 @@
+"""Servidor HTTP que imita la API de Ollama (para tests; no usa ningún modelo).
+
+``responder(payload) -> str`` recibe el JSON de /api/chat y devuelve el contenido del mensaje.
+/api/embed devuelve vectores del HashEmbedder; /api/tags lista los modelos indicados.
+"""
+
+from __future__ import annotations
+
+import json
+import threading
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from typing import Callable
+
+from abogacia.rag.embeddings import HashEmbedder
+
+
+class ServidorOllamaFalso:
+    def __init__(self, responder: Callable[[dict], str], modelos: list[str] | None = None):
+        self.responder = responder
+        self.modelos = modelos if modelos is not None else ["llama3.2:3b", "qwen2.5:7b", "llama3.1:8b", "bge-m3:latest"]
+        self.peticiones: list[tuple[str, dict]] = []
+        servidor = self
+        emb = HashEmbedder(128)
+
+        class Handler(BaseHTTPRequestHandler):
+            def log_message(self, *a):  # silencio
+                pass
+
+            def _json(self, codigo: int, cuerpo: dict):
+                datos = json.dumps(cuerpo).encode()
+                self.send_response(codigo)
+                self.send_header("Content-Type", "application/json")
+                self.send_header("Content-Length", str(len(datos)))
+                self.end_headers()
+                self.wfile.write(datos)
+
+            def do_GET(self):
+                if self.path == "/api/tags":
+                    self._json(200, {"models": [{"name": m} for m in servidor.modelos]})
+                else:
+                    self._json(404, {"error": "no encontrado"})
+
+            def do_POST(self):
+                n = int(self.headers.get("Content-Length", 0))
+                payload = json.loads(self.rfile.read(n) or b"{}")
+                servidor.peticiones.append((self.path, payload))
+                if self.path == "/api/chat":
+                    if payload.get("model") not in servidor.modelos:
+                        self._json(404, {"error": f"model '{payload.get('model')}' not found"})
+                        return
+                    contenido = servidor.responder(payload)
+                    self._json(200, {"message": {"role": "assistant", "content": contenido},
+                                     "prompt_eval_count": 120, "eval_count": 60, "done": True})
+                elif self.path == "/api/embed":
+                    entradas = payload["input"]
+                    entradas = [entradas] if isinstance(entradas, str) else entradas
+                    self._json(200, {"embeddings": emb.documentos(entradas)})
+                else:
+                    self._json(404, {"error": "no encontrado"})
+
+        self._httpd = ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+        self._hilo = threading.Thread(target=self._httpd.serve_forever, daemon=True)
+
+    @property
+    def url(self) -> str:
+        return f"http://127.0.0.1:{self._httpd.server_address[1]}"
+
+    def __enter__(self):
+        self._hilo.start()
+        return self
+
+    def __exit__(self, *a):
+        self._httpd.shutdown()
+        self._httpd.server_close()
