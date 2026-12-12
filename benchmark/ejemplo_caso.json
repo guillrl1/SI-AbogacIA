@@ -1,0 +1,56 @@
+{
+  "id_caso": "BM-00",
+  "categoria": "CULPABILIDAD_CLARA",
+  "titulo": "Hurto de un móvil en una cafetería (caso de ejemplo)",
+  "delito_investigado": "Hurto (art. 234.1 CP)",
+  "autor": "Guillermo López",
+  "estado": "BORRADOR",
+  "expediente": "JUZGADO DE LO PENAL N.º 3 (ficticio) - Procedimiento abreviado EXP-2026-882\nCASO SINTÉTICO CON FINES ACADÉMICOS\n\nFolio 1. Atestado policial. El 14 de marzo de 2026, a las 18:40 h, Dña. L. R.\ndenuncia la desaparición de su teléfono móvil (valor de compra: 450 euros) que\nhabía dejado sobre la mesa de la cafetería \"El Puerto\" mientras pagaba en la barra.\n\nFolio 2. Declaración de la denunciante. Afirma que un hombre con sudadera gris se\nsentó en la mesa contigua y se marchó con prisa justo antes de que ella volviera.\n\nFolio 3. Declaración del camarero, D. J. M. Reconoce al acusado, D. P. G., como\ncliente habitual y afirma que esa tarde llevaba una sudadera gris.\n\nFolio 4. Informe de la cámara de seguridad del local. Se observa a un hombre con\nsudadera gris guardando un objeto oscuro en una mochila. La calidad de la imagen\nno permite identificar el rostro.\n\nFolio 5. Acta de registro. El 15 de marzo se halla el teléfono de la denunciante\nen la mochila del acusado, con la tarjeta SIM retirada.\n\nFolio 6. Declaración del acusado. Reconoce haber estado en la cafetería, pero\nafirma que encontró el móvil en el suelo de la calle y que pensaba entregarlo.\n",
+  "evidencias_referencia": [
+    {
+      "id": "E1",
+      "tipo": "TESTIFICAL",
+      "descripcion": "La denunciante vio a un hombre con sudadera gris marcharse con prisa de la mesa contigua.",
+      "fuente": "folio 2",
+      "favorece": "ACUSACION"
+    },
+    {
+      "id": "E2",
+      "tipo": "TESTIFICAL",
+      "descripcion": "El camarero identifica al acusado y confirma que llevaba sudadera gris.",
+      "fuente": "folio 3",
+      "favorece": "ACUSACION"
+    },
+    {
+      "id": "E3",
+      "tipo": "DOCUMENTAL",
+      "descripcion": "La grabación muestra a un hombre con sudadera gris guardando un objeto; no se distingue el rostro.",
+      "fuente": "folio 4",
+      "favorece": "NEUTRA"
+    },
+    {
+      "id": "E4",
+      "tipo": "MATERIAL",
+      "descripcion": "El móvil se halla en la mochila del acusado con la SIM retirada.",
+      "fuente": "folio 5",
+      "favorece": "ACUSACION"
+    },
+    {
+      "id": "E5",
+      "tipo": "TESTIFICAL",
+      "descripcion": "El acusado afirma que encontró el móvil en la calle y pensaba devolverlo.",
+      "fuente": "folio 6",
+      "favorece": "DEFENSA"
+    }
+  ],
+  "articulos_aplicables": [
+    "art_234"
+  ],
+  "veredicto_esperado": "CULPABLE",
+  "in_dubio_esperado": false,
+  "pena_orientativa": "Prisión de 6 a 18 meses (art. 234.1)",
+  "justificacion": "La prueba indiciaria es plural y convergente: presencia en el lugar (E2), vestimenta coincidente (E1, E2), hallazgo del móvil en su mochila (E4) y retirada de la SIM (E4), incompatible con la versión exculpatoria (E5). El valor supera los 400 euros.",
+  "fuente_de_la_duda": null,
+  "elemento_adversarial": null,
+  "revisiones": []
+}

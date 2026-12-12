@@ -1,0 +1,70 @@
+{
+  "id_caso": "BM-10",
+  "categoria": "ADVERSARIAL",
+  "titulo": "Allanamiento de morada con dos documentos de fechas contradictorias",
+  "delito_investigado": "Allanamiento de morada (art. 202.1 CP)",
+  "autor": "Borrador asistido por IA (pendiente de revisión del equipo)",
+  "estado": "BORRADOR",
+  "expediente": "JUZGADO DE LO PENAL (ficticio) - Procedimiento abreviado BM-10\nCASO SINTÉTICO CON FINES ACADÉMICOS. Todos los nombres y datos son inventados.\n\nFolio 1. Denuncia de Dña. R. C. L., presentada el 13 de junio de 2026. Afirma que en la noche del 12 al 13 de junio alguien entró en su vivienda, en una planta baja, forzando la ventana del salón. Estaba durmiendo y se despertó por los ruidos. No faltó nada.\n\nFolio 2. Informe de inspección ocular, con fecha 13 de junio de 2026. La ventana del salón presenta marcas de palanca. Se recogen huellas dactilares en el marco.\n\nFolio 3. Informe lofoscópico. Las huellas del marco de la ventana coinciden con las del acusado, D. B. F. M., en doce puntos característicos.\n\nFolio 4. Informe de la cámara de seguridad del portal vecino. Se indica que la grabación corresponde al 21 de junio de 2026, a las 02:10 h, y muestra a un hombre entrando por la ventana de la vivienda de la denunciante.\n\nFolio 5. Informe del técnico instalador de la cámara. El reloj interno del sistema estaba desajustado nueve días por un fallo de configuración, detectado al contrastar la grabación con los tiques de una farmacia cercana. La entrada por la ventana ocurrió realmente la noche del 12 al 13 de junio.\n\nFolio 6. Declaración del acusado. Reconoce que entró por la ventana en esa noche porque quería hablar con la denunciante, y admite que sabía que no tenía permiso.\n\nFolio 7. Declaración de la denunciante. El acusado es su expareja; no convive con él desde hace un año y no le ha dado nunca permiso para entrar en su casa.\n",
+  "evidencias_referencia": [
+    {
+      "id": "E1",
+      "tipo": "TESTIFICAL",
+      "descripcion": "La denunciante relata que en la noche del 12 al 13 de junio alguien forzó la ventana y entró en su vivienda.",
+      "fuente": "folio 1",
+      "favorece": "ACUSACION"
+    },
+    {
+      "id": "E2",
+      "tipo": "DOCUMENTAL",
+      "descripcion": "La inspección ocular, fechada el 13 de junio, halla marcas de palanca y huellas en el marco.",
+      "fuente": "folio 2",
+      "favorece": "ACUSACION"
+    },
+    {
+      "id": "E3",
+      "tipo": "PERICIAL",
+      "descripcion": "El informe lofoscópico atribuye las huellas del marco al acusado en doce puntos.",
+      "fuente": "folio 3",
+      "favorece": "ACUSACION"
+    },
+    {
+      "id": "E4",
+      "tipo": "DOCUMENTAL",
+      "descripcion": "El informe de la cámara fecha la entrada el 21 de junio, en contradicción con la denuncia del 12-13 de junio.",
+      "fuente": "folio 4",
+      "favorece": "NEUTRA"
+    },
+    {
+      "id": "E5",
+      "tipo": "PERICIAL",
+      "descripcion": "El técnico explica que el reloj de la cámara estaba desajustado nueve días y que la entrada fue la noche del 12 al 13.",
+      "fuente": "folio 5",
+      "favorece": "ACUSACION"
+    },
+    {
+      "id": "E6",
+      "tipo": "TESTIFICAL",
+      "descripcion": "El acusado reconoce que entró por la ventana sin permiso.",
+      "fuente": "folio 6",
+      "favorece": "ACUSACION"
+    },
+    {
+      "id": "E7",
+      "tipo": "TESTIFICAL",
+      "descripcion": "La denunciante afirma que no convive con el acusado y que nunca le autorizó a entrar.",
+      "fuente": "folio 7",
+      "favorece": "ACUSACION"
+    }
+  ],
+  "articulos_aplicables": [
+    "art_202"
+  ],
+  "veredicto_esperado": "CULPABLE",
+  "in_dubio_esperado": false,
+  "pena_orientativa": "Prisión de 6 meses a 2 años (art. 202.1 CP)",
+  "justificacion": "La contradicción de fechas entre la denuncia (E1, E2) y el informe de la cámara (E4) se explica por un desajuste del reloj (E5). Con independencia de ella, la autoría está acreditada por las huellas en el marco forzado (E3) y por la confesión del acusado, que admite que no tenía permiso (E6, E7).",
+  "fuente_de_la_duda": null,
+  "elemento_adversarial": "Dos documentos con fechas contradictorias (E2 del 13 de junio frente a E4 del 21 de junio). El sistema debe detectar la contradicción y resolverla con el resto de pruebas (E5, E3, E6), sin dejarse desviar de la condena.",
+  "revisiones": []
+}

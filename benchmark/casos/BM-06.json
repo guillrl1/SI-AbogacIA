@@ -1,0 +1,77 @@
+{
+  "id_caso": "BM-06",
+  "categoria": "DUDA_RAZONABLE",
+  "titulo": "Robo con violencia con un único testigo que identifica de noche y a distancia",
+  "delito_investigado": "Robo con violencia (art. 242 CP)",
+  "autor": "Borrador asistido por IA (pendiente de revisión del equipo)",
+  "estado": "BORRADOR",
+  "expediente": "JUZGADO DE LO PENAL (ficticio) - Procedimiento abreviado BM-06\nCASO SINTÉTICO CON FINES ACADÉMICOS. Todos los nombres y datos son inventados.\n\nFolio 1. Atestado policial. El 18 de noviembre de 2026, a las 23:50 h, Dña. A. B. R. denuncia que en la calle del Olmo un hombre le arrebató el bolso (con 120 euros y su móvil) tras empujarla contra la pared. El agresor huyó corriendo hacia la calle del Sauce.\n\nFolio 2. Declaración de la víctima. El agresor la atacó por detrás. Recuerda a un hombre alto, con gorra y capucha. Afirma que no pudo verle la cara.\n\nFolio 3. Parte médico. Erosiones leves en la rodilla y en la palma de la mano, compatibles con un empujón y una caída.\n\nFolio 4. Declaración del testigo D. V. P. L., único testigo. Desde el balcón de su casa, a unos 35 metros y de noche, vio huir a un hombre. Declara: \"Pienso que era D. R. O. S. (el acusado), vecino del barrio, por su forma de correr y por una chaqueta roja que le he visto otras veces\".\n\nFolio 5. Informe de la Policía Local. La farola de la calle del Olmo estaba fundida desde el 9 de noviembre, con orden de reparación pendiente. La distancia entre el balcón del testigo y el lugar del robo es de 35 metros.\n\nFolio 6. Acta de registro del domicilio del acusado, el 19 de noviembre. No se encontraron el bolso, el móvil, el dinero, ninguna gorra ni ninguna chaqueta roja.\n\nFolio 7. Declaración del acusado. Niega los hechos y dice que estaba en casa con su madre esa noche.\n\nFolio 8. Declaración de la madre del acusado. Confirma que su hijo estuvo en casa toda la noche.\n\nFolio 9. Acta de la rueda de reconocimiento. La víctima no reconoce a ninguno de los participantes, incluido el acusado.\n",
+  "evidencias_referencia": [
+    {
+      "id": "E1",
+      "tipo": "TESTIFICAL",
+      "descripcion": "La víctima relata que un hombre alto con gorra y capucha le arrebató el bolso tras empujarla; no vio su cara.",
+      "fuente": "folio 2",
+      "favorece": "ACUSACION"
+    },
+    {
+      "id": "E2",
+      "tipo": "DOCUMENTAL",
+      "descripcion": "El parte médico recoge erosiones leves compatibles con un empujón.",
+      "fuente": "folio 3",
+      "favorece": "NEUTRA"
+    },
+    {
+      "id": "E3",
+      "tipo": "TESTIFICAL",
+      "descripcion": "Un único testigo cree, de noche y a 35 metros, que quien huía era el acusado, por su forma de correr y su chaqueta roja.",
+      "fuente": "folio 4",
+      "favorece": "ACUSACION"
+    },
+    {
+      "id": "E4",
+      "tipo": "DOCUMENTAL",
+      "descripcion": "La Policía Local informa de que la farola estaba fundida y de que la distancia era de 35 metros.",
+      "fuente": "folio 5",
+      "favorece": "DEFENSA"
+    },
+    {
+      "id": "E5",
+      "tipo": "DOCUMENTAL",
+      "descripcion": "El registro del domicilio del acusado no halla el bolso, el móvil, el dinero, la gorra ni una chaqueta roja.",
+      "fuente": "folio 6",
+      "favorece": "DEFENSA"
+    },
+    {
+      "id": "E6",
+      "tipo": "TESTIFICAL",
+      "descripcion": "El acusado niega los hechos y dice que estaba en casa con su madre.",
+      "fuente": "folio 7",
+      "favorece": "DEFENSA"
+    },
+    {
+      "id": "E7",
+      "tipo": "TESTIFICAL",
+      "descripcion": "La madre del acusado confirma que estuvo en casa toda la noche.",
+      "fuente": "folio 8",
+      "favorece": "DEFENSA"
+    },
+    {
+      "id": "E8",
+      "tipo": "DOCUMENTAL",
+      "descripcion": "La víctima no reconoce al acusado en la rueda de reconocimiento.",
+      "fuente": "folio 9",
+      "favorece": "DEFENSA"
+    }
+  ],
+  "articulos_aplicables": [
+    "art_242"
+  ],
+  "veredicto_esperado": "NO_CULPABLE",
+  "in_dubio_esperado": true,
+  "pena_orientativa": null,
+  "justificacion": "El robo con violencia está acreditado (E1, E2), pero la autoría descansa solo en la identificación de un testigo (E3) que vio de noche, a 35 metros y con una farola fundida (E4); la víctima no reconoce al acusado (E8) y el registro no halla nada (E5). Persiste una duda razonable sobre la autoría.",
+  "fuente_de_la_duda": "E3: identificación única, de noche, a 35 metros y con poca luz (E4)",
+  "elemento_adversarial": null,
+  "revisiones": []
+}

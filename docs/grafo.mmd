@@ -1,0 +1,24 @@
+flowchart TD
+    START([Expediente PDF / texto]) --> ING[Ingesta y saneamiento<br/><i>el expediente es datos, no instrucciones</i>]
+    ING --> PER[Agente Perito<br/><i>modelo ligero</i><br/>hechos + matriz de evidencias E1, E2...]
+    PER --> DEBATE
+    subgraph DEBATE[Debate en paralelo]
+        direction LR
+        FIS[Agente Fiscal<br/><i>escrito de acusación</i>]
+        DEF[Agente Defensor<br/><i>escrito de defensa</i>]
+    end
+    RAG[(ChromaDB<br/>Código Penal por artículos<br/><i>bge-m3 vía Ollama + BM25</i>)] -. consulta legal .-> DEBATE
+    DEBATE -. "opcional" .-> REP[Ronda de réplica]
+    REP -.-> VAL
+    DEBATE --> VAL{Validador Fáctico<br/><i>determinista, sin LLM</i><br/>¿existen las evidencias<br/>y los artículos citados?}
+    VAL -- "errores: se devuelve el escrito<br/>(máx. 2 reintentos por parte)" --> DEBATE
+    VAL -- "todo verificado o argumentos<br/>no verificables descartados" --> JUEZ[Agente Juez<br/><i>otra familia de modelos locales</i><br/>sana crítica · in dubio pro reo]
+    JUEZ --> SENT([SentenciaJudicial<br/>propuesta motivada + aviso])
+
+    classDef agente fill:#ECE8F2,stroke:#5B2D8C,color:#1E1733
+    classDef control fill:#FFF4D6,stroke:#B8860B,color:#1E1733
+    classDef datos fill:#E6F0FA,stroke:#2B6CB0,color:#1E1733
+    class PER,FIS,DEF,JUEZ,REP agente
+    class VAL control
+    class RAG,START,SENT,ING datos
+    style DEBATE fill:#FAF9FC,stroke:#5B2D8C,stroke-dasharray: 5 5

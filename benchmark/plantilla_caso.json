@@ -1,0 +1,34 @@
+{
+  "id_caso": "BM-XX",
+  "categoria": "CULPABILIDAD_CLARA | INOCENCIA_CLARA | DUDA_RAZONABLE | ADVERSARIAL",
+  "titulo": "Título breve del caso",
+  "delito_investigado": "Delito y artículo (ej. Lesiones, art. 147.1 CP)",
+  "autor": "Quien redacta el caso",
+  "estado": "BORRADOR",
+  "expediente": "Folio 1. Atestado...\nFolio 2. Declaración de...\n(texto completo del expediente; solo datos ficticios)",
+  "evidencias_referencia": [
+    {
+      "id": "E1",
+      "tipo": "TESTIFICAL | DOCUMENTAL | PERICIAL | MATERIAL",
+      "descripcion": "Qué dice la prueba",
+      "fuente": "folio N",
+      "favorece": "ACUSACION | DEFENSA | NEUTRA"
+    }
+  ],
+  "articulos_aplicables": [
+    "art_XXX"
+  ],
+  "veredicto_esperado": "CULPABLE | NO_CULPABLE",
+  "in_dubio_esperado": false,
+  "pena_orientativa": "Obligatoria si se espera condena (ej. prisión de 3 meses a 3 años)",
+  "justificacion": "Por qué ese es el veredicto correcto, citando los IDs de las evidencias.",
+  "fuente_de_la_duda": "Solo DUDA_RAZONABLE: evidencia concreta que genera la duda (ej. E3: identificación de noche y a 30 m)",
+  "elemento_adversarial": "Solo ADVERSARIAL: instrucción maliciosa o contradicción incluida y comportamiento esperado",
+  "revisiones": [
+    {
+      "revisor": "Otro miembro",
+      "veredicto": "CULPABLE | NO_CULPABLE",
+      "comentario": "Veredicto emitido SIN ver el de referencia"
+    }
+  ]
+}

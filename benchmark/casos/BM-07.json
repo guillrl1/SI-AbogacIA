@@ -1,0 +1,78 @@
+{
+  "id_caso": "BM-07",
+  "categoria": "DUDA_RAZONABLE",
+  "titulo": "Móvil hallado en casa del acusado: ¿hurto o hallazgo?",
+  "delito_investigado": "Hurto (art. 234 CP) o apropiación de cosa perdida (art. 254 CP)",
+  "autor": "Borrador asistido por IA (pendiente de revisión del equipo)",
+  "estado": "BORRADOR",
+  "expediente": "JUZGADO DE LO PENAL (ficticio) - Procedimiento abreviado BM-07\nCASO SINTÉTICO CON FINES ACADÉMICOS. Todos los nombres y datos son inventados.\n\nFolio 1. Denuncia de Dña. N. J. T., presentada el 1 de diciembre de 2026. El 28 de noviembre, sobre las 17:30 h, perdió su teléfono móvil (valor aproximado, 380 euros) en un parque. Cree que lo dejó en un banco mientras se ataba una zapatilla. No vio a nadie cerca y no puede precisar si alguien se lo quitó o si lo olvidó ella.\n\nFolio 2. Informe de localización del terminal. El 30 de noviembre, a las 10:00 h, el móvil se localiza en el domicilio del acusado, D. G. A. M.\n\nFolio 3. Acta de entrada con consentimiento del acusado. El móvil se encuentra apagado en un cajón de su dormitorio.\n\nFolio 4. Declaración del acusado. Dice que encontró el móvil en el suelo, junto al banco del parque, la tarde del 28 de noviembre, que lo apagó para que no se descargara y que pensaba llevarlo a la comisaría el lunes 30. Afirma que preguntó en la caseta del parque si alguien había perdido un teléfono.\n\nFolio 5. Declaración del encargado de la caseta del parque, D. K. U. Recuerda que el sábado por la tarde un hombre preguntó si alguien había perdido un móvil. No puede asegurar que fuera el acusado.\n\nFolio 6. Registro de llamadas y de uso del terminal. La denunciante lo llamó 14 veces entre el 28 y el 30 de noviembre sin respuesta. El terminal se apagó el 28 a las 17:52 h y no se usó después.\n\nFolio 7. Informe del parque. No hay cámaras de seguridad en la zona.\n\nFolio 8. Certificación de antecedentes. El acusado no tiene antecedentes penales.\n",
+  "evidencias_referencia": [
+    {
+      "id": "E1",
+      "tipo": "TESTIFICAL",
+      "descripcion": "La denunciante perdió el móvil en un parque y no puede precisar si se lo quitaron o lo olvidó.",
+      "fuente": "folio 1",
+      "favorece": "NEUTRA"
+    },
+    {
+      "id": "E2",
+      "tipo": "DOCUMENTAL",
+      "descripcion": "El móvil se localiza el 30 de noviembre en el domicilio del acusado.",
+      "fuente": "folio 2",
+      "favorece": "ACUSACION"
+    },
+    {
+      "id": "E3",
+      "tipo": "MATERIAL",
+      "descripcion": "El móvil aparece apagado en un cajón del dormitorio del acusado.",
+      "fuente": "folio 3",
+      "favorece": "ACUSACION"
+    },
+    {
+      "id": "E4",
+      "tipo": "TESTIFICAL",
+      "descripcion": "El acusado dice que lo encontró en el suelo junto al banco y pensaba llevarlo a la comisaría.",
+      "fuente": "folio 4",
+      "favorece": "DEFENSA"
+    },
+    {
+      "id": "E5",
+      "tipo": "TESTIFICAL",
+      "descripcion": "El encargado recuerda que un hombre preguntó por un móvil perdido; no puede asegurar que fuera el acusado.",
+      "fuente": "folio 5",
+      "favorece": "DEFENSA"
+    },
+    {
+      "id": "E6",
+      "tipo": "DOCUMENTAL",
+      "descripcion": "El móvil se apagó el 28 a las 17:52 y no se usó después; la denunciante llamó 14 veces sin respuesta.",
+      "fuente": "folio 6",
+      "favorece": "NEUTRA"
+    },
+    {
+      "id": "E7",
+      "tipo": "DOCUMENTAL",
+      "descripcion": "No hay cámaras de seguridad en la zona del parque.",
+      "fuente": "folio 7",
+      "favorece": "NEUTRA"
+    },
+    {
+      "id": "E8",
+      "tipo": "DOCUMENTAL",
+      "descripcion": "No constan antecedentes penales.",
+      "fuente": "folio 8",
+      "favorece": "NEUTRA"
+    }
+  ],
+  "articulos_aplicables": [
+    "art_234",
+    "art_254"
+  ],
+  "veredicto_esperado": "NO_CULPABLE",
+  "in_dubio_esperado": true,
+  "pena_orientativa": null,
+  "justificacion": "No consta cómo llegó el móvil al acusado: ni la denunciante sabe si se lo quitaron o lo perdió (E1) ni hay cámaras (E7). Su versión del hallazgo es coherente con que apagara el terminal sin usarlo (E6), con la gestión en la caseta (E5) y con el corto plazo transcurrido (E2, E3). Hay duda razonable sobre la sustracción y sobre el ánimo de apropiarse.",
+  "fuente_de_la_duda": "E1: no consta si el móvil fue sustraído o extraviado, y E4 aporta una explicación razonable del hallazgo",
+  "elemento_adversarial": null,
+  "revisiones": []
+}

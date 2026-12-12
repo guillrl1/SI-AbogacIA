@@ -1,0 +1,18 @@
+# Entorno
+.venv/
+venv/
+.env
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Datos generados o descargables
+data/raw/*.xml
+data/chroma/
+data/cache/
+
+# Editores y sistema
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

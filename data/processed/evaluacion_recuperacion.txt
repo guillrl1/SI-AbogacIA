@@ -1,0 +1,29 @@
+Modelo: BAAI/bge-m3  |  k = 5
+
+FALLO        Quitar el móvil de otra persona sin violencia ni fuerza para esperado art_234      -> ['art_244', 'art_153', 'art_256']
+OK  (pos. 1) Entrar en una casa forzando la puerta para llevarse objetos  esperado art_237      -> ['art_238', 'art_202', 'art_237']
+OK  (pos. 1) Robo amenazando con un cuchillo a la víctima                 esperado art_242      -> ['art_242', 'art_234', 'art_238']
+OK  (pos. 1) Matar a otra persona                                         esperado art_138      -> ['art_138', 'art_139', 'art_142_bis']
+OK  (pos. 2) Matar con alevosía o ensañamiento                            esperado art_139      -> ['art_22', 'art_139', 'art_142']
+OK  (pos. 1) Golpear a alguien causándole una lesión que necesita tratami esperado art_147      -> ['art_147', 'art_153', 'art_157']
+FALLO        Engañar a alguien para que te transfiera dinero              esperado art_248      -> ['art_313', 'art_399_ter', 'art_251']
+OK  (pos. 3) Romper intencionadamente el coche de un vecino               esperado art_263      -> ['art_244', 'art_264_ter', 'art_263']
+OK  (pos. 1) Amenazar a una persona con matarla                           esperado art_169      -> ['art_169', 'art_170', 'art_171']
+OK  (pos. 2) Conducir borracho o bajo los efectos de drogas               esperado art_379      -> ['art_383', 'art_379', 'art_380']
+OK  (pos. 1) Legítima defensa como causa que exime de responsabilidad     esperado art_20       -> ['art_20', 'art_132', 'art_130']
+OK  (pos. 1) Atenuante por confesar el delito o reparar el daño a la víct esperado art_21       -> ['art_21', 'art_114', 'art_65']
+OK  (pos. 1) Agravante de reincidencia                                    esperado art_22       -> ['art_22', 'disp_dtseptima', 'art_375']
+OK  (pos. 1) Entrar en la vivienda de otro sin su permiso                 esperado art_202      -> ['art_202', 'art_204', 'art_203']
+OK  (pos. 1) Quedarse con el dinero que te entregaron en depósito         esperado art_253      -> ['art_253', 'art_258_bis', 'art_257']
+FALLO        Quedarse con una cartera encontrada en la calle              esperado art_254      -> ['art_399_bis', 'art_253', 'art_244']
+OK  (pos. 1) Falsificar un documento oficial siendo un particular         esperado art_392      -> ['art_392', 'art_390', 'art_395']
+OK  (pos. 3) Responsabilidad penal de las empresas                        esperado art_31_bis   -> ['art_31_ter', 'art_31_quinquies', 'art_31_bis']
+OK  (pos. 1) Maltrato habitual a la pareja en el ámbito familiar          esperado art_173      -> ['art_153', 'art_173', 'art_226']
+OK  (pos. 3) Vender drogas que causan grave daño a la salud               esperado art_368      -> ['art_362_bis', 'art_361', 'art_368']
+OK  (pos. 1) Funcionario que acepta un soborno                            esperado art_419      -> ['art_420', 'art_419', 'art_422']
+OK  (pos. 1) No ayudar a una persona herida que está en peligro           esperado art_195      -> ['art_195', 'art_561', 'art_196']
+OK  (pos. 1) Plazos de prescripción de los delitos                        esperado art_131      -> ['art_131', 'art_134', 'art_133']
+
+Acierto@1: 15/23 (65%)
+Acierto@5: 20/23 (87%)
+MRR: 0.739

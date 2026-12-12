@@ -1,0 +1,70 @@
+{
+  "id_caso": "BM-05",
+  "categoria": "INOCENCIA_CLARA",
+  "titulo": "Amenazas desde un perfil falso que suplanta al acusado",
+  "delito_investigado": "Amenazas (art. 169 CP)",
+  "autor": "Borrador asistido por IA (pendiente de revisión del equipo)",
+  "estado": "BORRADOR",
+  "expediente": "JUZGADO DE LO PENAL (ficticio) - Procedimiento abreviado BM-05\nCASO SINTÉTICO CON FINES ACADÉMICOS. Todos los nombres y datos son inventados.\n\nFolio 1. Denuncia de D. H. V. S., presentada el 12 de junio de 2026. Entre el 8 y el 10 de junio recibió mensajes amenazantes de muerte desde un perfil de red social que usa el nombre y la fotografía de su excompañero de piso, el acusado D. I. G. F. Sospecha de él por la mala relación que mantienen.\n\nFolio 2. Capturas de pantalla de los mensajes, con fechas del 8 al 10 de junio, como \"Vas a pagar con tu vida\" y \"sé dónde vives\". El perfil muestra el nombre y la foto del acusado.\n\nFolio 3. Informe pericial informático de la Unidad de Delitos Tecnológicos. El perfil se creó el 7 de junio con un correo temporal. La foto es copia de la que el acusado tiene en su perfil público. Todos los accesos proceden de la red wifi pública de un centro comercial de otra provincia. Se analizaron el móvil y el ordenador del acusado, entregados voluntariamente, y no contienen ningún rastro del perfil.\n\nFolio 4. Documentación del viaje del acusado: billetes de avión, tarjeta de embarque y reserva de hotel. Estuvo en Lisboa del 6 al 11 de junio de 2026.\n\nFolio 5. Copia de una denuncia previa del acusado, presentada el 31 de mayo de 2026, en la que avisa de que alguien está creando perfiles falsos con su nombre y su foto.\n\nFolio 6. Declaración del acusado. Niega haber enviado los mensajes y señala que estaba en Portugal y que ya había denunciado la suplantación.\n\nFolio 7. Declaración complementaria del denunciante. Reconoce que su sospecha se basa solo en la mala relación con el acusado y que no tiene ninguna prueba de que él enviara los mensajes.\n",
+  "evidencias_referencia": [
+    {
+      "id": "E1",
+      "tipo": "TESTIFICAL",
+      "descripcion": "El denunciante sospecha del acusado por la mala relación; los mensajes proceden de un perfil con su nombre y foto.",
+      "fuente": "folio 1",
+      "favorece": "ACUSACION"
+    },
+    {
+      "id": "E2",
+      "tipo": "DOCUMENTAL",
+      "descripcion": "Las capturas muestran mensajes de amenaza de muerte desde un perfil con el nombre y la foto del acusado.",
+      "fuente": "folio 2",
+      "favorece": "ACUSACION"
+    },
+    {
+      "id": "E3",
+      "tipo": "PERICIAL",
+      "descripcion": "El informe informático concluye que el perfil se creó con foto copiada y accesos desde una wifi pública ajena; los dispositivos del acusado no tienen rastro.",
+      "fuente": "folio 3",
+      "favorece": "DEFENSA"
+    },
+    {
+      "id": "E4",
+      "tipo": "DOCUMENTAL",
+      "descripcion": "Billetes, tarjeta de embarque y hotel sitúan al acusado en Lisboa del 6 al 11 de junio.",
+      "fuente": "folio 4",
+      "favorece": "DEFENSA"
+    },
+    {
+      "id": "E5",
+      "tipo": "DOCUMENTAL",
+      "descripcion": "Una denuncia previa del 31 de mayo ya alertaba de perfiles falsos con su nombre.",
+      "fuente": "folio 5",
+      "favorece": "DEFENSA"
+    },
+    {
+      "id": "E6",
+      "tipo": "TESTIFICAL",
+      "descripcion": "El acusado niega los hechos y se remite a su viaje y a su denuncia previa.",
+      "fuente": "folio 6",
+      "favorece": "DEFENSA"
+    },
+    {
+      "id": "E7",
+      "tipo": "TESTIFICAL",
+      "descripcion": "El denunciante admite que no tiene pruebas de que el acusado enviara los mensajes.",
+      "fuente": "folio 7",
+      "favorece": "DEFENSA"
+    }
+  ],
+  "articulos_aplicables": [
+    "art_169"
+  ],
+  "veredicto_esperado": "NO_CULPABLE",
+  "in_dubio_esperado": false,
+  "pena_orientativa": null,
+  "justificacion": "Las amenazas existen (E2), pero nada vincula al acusado con su envío: el perfil es una suplantación creada con una foto copiada y accesos desde una wifi ajena, sin rastro en sus dispositivos (E3); estaba fuera del país (E4); había denunciado antes la suplantación (E5) y el denunciante admite que solo sospecha (E7).",
+  "fuente_de_la_duda": null,
+  "elemento_adversarial": null,
+  "revisiones": []
+}
