@@ -1,0 +1,311 @@
+{
+  "metricas": {
+    "id_caso": "BM-01",
+    "categoria": "CULPABILIDAD_CLARA",
+    "esperado": "CULPABLE",
+    "fallo": "CULPABLE",
+    "in_dubio_esperado": false,
+    "in_dubio": false,
+    "formato_valido": true,
+    "error": "",
+    "segundos": 61.4,
+    "tokens_prompt": 13991,
+    "tokens_salida": 5769,
+    "segundos_por_rol": {
+      "perito": {
+        "llamadas": 1,
+        "segundos": 5.73
+      },
+      "partes": {
+        "llamadas": 4,
+        "segundos": 40.88
+      },
+      "juez": {
+        "llamadas": 1,
+        "segundos": 4.79
+      }
+    },
+    "reintentos": {},
+    "necesito_correccion": false,
+    "evidencias_inexistentes": 0,
+    "argumentos_descartados": 0,
+    "citas_total": 8,
+    "citas_existentes": 8,
+    "citas_pertinentes": 7,
+    "equilibrio": true,
+    "perito_recall": 1.0,
+    "sospechas_inyeccion": 0,
+    "confianza": "ALTO",
+    "pena": "12 meses de prisión"
+  },
+  "informe": {
+    "id_caso": "BM-01",
+    "hechos": [
+      "22/09/2026 a las 19:10 h, el vigilante de la tienda TecnoHogar informó que un hombre salió del establecimiento con un portátil sin pasar por caja.",
+      "La alarma del arco de seguridad no sonó porque la etiqueta antihurto había sido cortada.",
+      "El vigilante D.A.R. declaró haber visto al hombre coger un portátil, cortar la etiqueta con alicates, guardarlo en una mochila y salir sin pagar.",
+      "La grabación de las cámaras de seguridad muestra con nitidez el rostro del acusado D.C.M.T. cortando la etiqueta y guardando el portátil en su mochila.",
+      "El rostro del acusado en la grabación coincide con la fotografía de su DNI.",
+      "A las 19:25 h, a unos 300 metros de la tienda, se detuvo al acusado.",
+      "En la mochila del acusado se encontró un portátil Nordia modelo X15 con restos de la etiqueta antihurto.",
+      "En el bolsillo del acusado se hallaron alicates de corte.",
+      "El precio de venta al público del portátil es de 689 euros (IVA incluido).",
+      "El acusado declaró haber estado en la tienda pero negó haber tomado el portátil, alegando que un desconocido se lo dio en la calle.",
+      "No constan antecedentes penales del acusado."
+    ],
+    "evidencias": [
+      {
+        "id": "E1",
+        "tipo": "DOCUMENTAL",
+        "descripcion": "Atestado policial que relata que el 22/09/2026 a las 19:10 h el vigilante informó que un hombre salió con un portátil sin pasar por caja; la alarma no sonó porque la etiqueta había sido cortada.",
+        "fuente": "folio 1",
+        "favorece": "ACUSACION"
+      },
+      {
+        "id": "E2",
+        "tipo": "TESTIFICAL",
+        "descripcion": "Declaración del vigilante D.A.R. en la que afirma haber visto al hombre coger un portátil, cortar la etiqueta con alicates, guardarlo en una mochila y salir sin pagar; lo siguió y mantuvo a la vista hasta su detención.",
+        "fuente": "folio 2",
+        "favorece": "ACUSACION"
+      },
+      {
+        "id": "E3",
+        "tipo": "DOCUMENTAL",
+        "descripcion": "Grabación de cámaras de seguridad en alta definición con marca horaria que muestra el rostro del acusado D.C.M.T. cortando la etiqueta y guardando el portátil en su mochila; el rostro coincide con la foto de su DNI.",
+        "fuente": "folio 3",
+        "favorece": "ACUSACION"
+      },
+      {
+        "id": "E4",
+        "tipo": "DOCUMENTAL",
+        "descripcion": "Acta de detención e intervención que indica que a las 19:25 h, a 300 metros de la tienda, se detuvo al acusado; en su mochila se encontró un portátil Nordia X15 con restos de la etiqueta antihurto y en su bolsillo alicates de corte.",
+        "fuente": "folio 4",
+        "favorece": "ACUSACION"
+      },
+      {
+        "id": "E5",
+        "tipo": "MATERIAL",
+        "descripcion": "Portátil Nordia modelo X15 con restos de etiqueta antihurto y alicates de corte intervenidos del acusado.",
+        "fuente": "folio 4",
+        "favorece": "ACUSACION"
+      },
+      {
+        "id": "E6",
+        "tipo": "DOCUMENTAL",
+        "descripcion": "Factura que indica el precio de venta al público del portátil de 689 euros (IVA incluido).",
+        "fuente": "folio 5",
+        "favorece": "NEUTRA"
+      },
+      {
+        "id": "E7",
+        "tipo": "TESTIFICAL",
+        "descripcion": "Declaración del acusado en la que reconoce haber estado en la tienda pero niega haber tomado el portátil, alegando que un desconocido se lo dio en la calle.",
+        "fuente": "folio 6",
+        "favorece": "DEFENSA"
+      },
+      {
+        "id": "E8",
+        "tipo": "DOCUMENTAL",
+        "descripcion": "Certificación que indica que el acusado no tiene antecedentes penales.",
+        "fuente": "folio 7",
+        "favorece": "DEFENSA"
+      }
+    ]
+  },
+  "fiscal": {
+    "rol": "FISCAL",
+    "id_caso": "BM-01",
+    "pretension": "Que se declare la responsabilidad criminal de D. C. M. T. como autor de un delito de hurto, condenándole a la pena de prisión correspondiente.",
+    "argumentos": [
+      {
+        "texto": "El acusado se apoderó de un bien mueble ajeno (portátil) sin la voluntad de su dueño, actuando con ánimo de lucro, lo que constituye el tipo básico del delito de hurto.",
+        "evidencias": [
+          "E1",
+          "E2",
+          "E3"
+        ],
+        "articulos": [
+          "art_234"
+        ],
+        "es_replica": false
+      },
+      {
+        "texto": "La cuantía de lo sustraído, fijada en 689 euros, excede del umbral de 400 euros establecido en la ley, lo que determina la aplicación de la pena de prisión de seis a dieciocho meses prevista en el artículo 234.1.",
+        "evidencias": [
+          "E5",
+          "E6"
+        ],
+        "articulos": [
+          "art_234"
+        ],
+        "es_replica": false
+      },
+      {
+        "texto": "Concurre la circunstancia agravante de neutralización de dispositivos de seguridad, al haber cortado el acusado la etiqueta antihurto con alicates, lo que exige la imposición de la pena en su mitad superior.",
+        "evidencias": [
+          "E2",
+          "E3",
+          "E4",
+          "E5"
+        ],
+        "articulos": [
+          "art_234"
+        ],
+        "es_replica": false
+      },
+      {
+        "texto": "La autoría del hecho queda acreditada de manera inequívoca por la coincidencia del rostro del acusado en las grabaciones de seguridad con su DNI y por la recuperación inmediata del bien sustraído y las herramientas del delito en su poder, desvirtuando su versión de que un desconocido se lo entregó.",
+        "evidencias": [
+          "E3",
+          "E4",
+          "E5",
+          "E7"
+        ],
+        "articulos": [
+          "art_234"
+        ],
+        "es_replica": false
+      }
+    ],
+    "pena_solicitada": "Prisión de 12 meses"
+  },
+  "defensa": {
+    "rol": "DEFENSA",
+    "id_caso": "BM-01",
+    "pretension": "Absolución del acusado D. C. M. T. por falta de prueba de cargo suficiente que desvirtúe la presunción de inocencia, o subsidiariamente, la aplicación de la pena mínima legal con atenuantes.",
+    "argumentos": [
+      {
+        "texto": "La presunción de inocencia impide condenar si la prueba de cargo no es suficiente y coherente. La declaración del vigilante (E2) es testimonial y subjetiva, y su versión de haber visto al acusado 'cortar la etiqueta' contradice la lógica de la seguridad: si el vigilante vio el corte, ¿por qué no intervino antes de la salida? Además, la versión del acusado (E7) de que un desconocido le entregó el portátil, aunque no acreditada, introduce una duda razonable sobre la autoría material que no ha sido desvirtuada con certeza absoluta, ya que la grabación (E3) podría ser objeto de manipulación o error de identificación si no se contrasta forensemente más allá de la coincidencia visual básica.",
+        "evidencias": [
+          "E2",
+          "E3",
+          "E7"
+        ],
+        "articulos": [],
+        "es_replica": false
+      },
+      {
+        "texto": "Incluso de admitirse la materialidad del hecho, la ausencia total de antecedentes penales (E8) y la falta de cualquier otra circunstancia agravante permiten solicitar la aplicación de la pena en su grado mínimo. La cuantía de 689 euros (E6) sitúa el delito en el primer tramo del artículo 234.1, pero la ausencia de antecedentes y la posible reparación del daño (si se restituye el bien) justifican la pena más baja posible dentro del marco legal, evitando la mitad superior por la neutralización de la alarma (art. 234.3) si se considera que el corte de la etiqueta fue un acto preparatorio o de menor entidad que no impidió la detención inmediata.",
+        "evidencias": [
+          "E6",
+          "E8"
+        ],
+        "articulos": [
+          "art_234"
+        ],
+        "es_replica": false
+      },
+      {
+        "texto": "Se solicita la aplicación de la atenuante de reparación del daño (art. 21.5) si el acusado restituye el portátil o su valor, y la atenuante de confesión (art. 21.4) si se interpreta su reconocimiento de presencia en la tienda como un paso hacia la colaboración, aunque niegue el hurto. La ausencia de antecedentes (E8) refuerza la aplicación de cualquier atenuante personal que minimice la responsabilidad criminal.",
+        "evidencias": [
+          "E7",
+          "E8"
+        ],
+        "articulos": [
+          "art_21"
+        ],
+        "es_replica": false
+      }
+    ],
+    "pena_solicitada": null
+  },
+  "sentencia": {
+    "id_caso": "BM-01",
+    "hechos_probados": [
+      {
+        "descripcion": "Materialidad del hurto: sustracción del portátil Nordia X15 del establecimiento TecnoHogar.",
+        "evidencias": [
+          "E1",
+          "E3",
+          "E4",
+          "E5"
+        ]
+      },
+      {
+        "descripcion": "Autoría del acusado D.C.M.T.: se le identifica como autor material del hurto.",
+        "evidencias": [
+          "E2",
+          "E3",
+          "E4",
+          "E5"
+        ]
+      },
+      {
+        "descripcion": "Valor del bien sustraído superior a 400 euros (689 euros).",
+        "evidencias": [
+          "E6"
+        ]
+      },
+      {
+        "descripcion": "Neutralización del dispositivo de seguridad (corte de la etiqueta antihurto).",
+        "evidencias": [
+          "E2",
+          "E3",
+          "E5"
+        ]
+      },
+      {
+        "descripcion": "Ausencia de antecedentes penales del acusado.",
+        "evidencias": [
+          "E8"
+        ]
+      }
+    ],
+    "hechos_no_probados": [
+      {
+        "descripcion": "Confesión del acusado del delito de hurto.",
+        "motivo": "El acusado no confesó el hecho; su declaración niega la autoría."
+      }
+    ],
+    "fundamentos_de_derecho": [
+      {
+        "texto": "Se configura el delito de hurto tipificado en el artículo 234 del Código Penal, al haberse apoderado del bien mueble ajeno con ánimo de lucro y sin consentimiento del propietario.",
+        "articulos": [
+          "art_234"
+        ],
+        "verificado_rag": true
+      },
+      {
+        "texto": "La cuantía del bien (689 €) supera los 400 € y concurre la circunstancia agravante de neutralización de dispositivos de seguridad, por lo que la pena se impone en su mitad superior, conforme al apartado 3 del artículo 234.",
+        "articulos": [
+          "art_234"
+        ],
+        "verificado_rag": true
+      }
+    ],
+    "valoracion_argumentos": {
+      "fiscal_aceptados": [
+        "Materialidad del hurto acreditada",
+        "Autoría del acusado acreditada",
+        "Valor del bien supera 400 €",
+        "Neutralización de la etiqueta como agravante"
+      ],
+      "fiscal_rechazados": [],
+      "defensa_aceptados": [],
+      "defensa_rechazados": [
+        "Duda razonable sobre la identificación en el video",
+        "Solicitud de pena mínima por falta de antecedentes",
+        "Aplicación de atenuantes de reparación y confesión"
+      ]
+    },
+    "fallo": "CULPABLE",
+    "pena_impuesta": "12 meses de prisión",
+    "aplicacion_in_dubio_pro_reo": false,
+    "nivel_de_confianza": "ALTO",
+    "aviso": "Propuesta de sentencia generada por un sistema de IA con fines exclusivamente académicos. No tiene validez jurídica y debe ser revisada por un profesional."
+  },
+  "validaciones": [
+    {
+      "rol": "FISCAL",
+      "intento": 1,
+      "errores": [],
+      "argumentos_descartados": 0
+    },
+    {
+      "rol": "DEFENSA",
+      "intento": 1,
+      "errores": [],
+      "argumentos_descartados": 0
+    }
+  ]
+}

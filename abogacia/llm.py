@@ -2,8 +2,8 @@
 
 * ``OllamaBackend``: API HTTP de Ollama (``/api/chat``) con salida estructurada
   (``format`` = JSON Schema). Es el backend por defecto.
-* ``OpenAICompatBackend``: cualquier servidor local con API compatible con OpenAI
-  (LM Studio, llama.cpp ``llama-server``, vLLM, NVIDIA NIM...).
+* ``OpenAICompatBackend``: cualquier servidor con API compatible con OpenAI: local (LM Studio,
+  llama.cpp ``llama-server``, vLLM, NVIDIA NIM...) u opcional en la nube (Groq, Google AI Studio).
 * ``FakeBackend``: respuestas guionizadas para los tests (no necesita ningún modelo).
 
 ``LLM.estructurado`` pide al modelo un JSON conforme a un esquema Pydantic. Si la
@@ -51,6 +51,7 @@ class Uso:
     tokens_salida: int = 0
     segundos: float = 0.0  # suma de tiempos de llamada (las llamadas en paralelo se solapan)
     por_rol: dict = field(default_factory=dict)  # rol -> {'llamadas', 'segundos'}
+    reintentos_formato: dict = field(default_factory=dict)  # rol -> respuestas que no validaron
     avisos: list[str] = field(default_factory=list)
     _lock: threading.Lock = field(default_factory=threading.Lock, repr=False, compare=False)
 
@@ -66,6 +67,10 @@ class Uso:
                 d["llamadas"] += 1
                 d["segundos"] = round(d["segundos"] + segundos, 2)
 
+    def reintento_formato(self, rol: str) -> None:
+        with self._lock:
+            self.reintentos_formato[rol] = self.reintentos_formato.get(rol, 0) + 1
+
     def aviso(self, texto: str) -> None:
         with self._lock:
             if texto not in self.avisos:
@@ -76,6 +81,7 @@ class Uso:
             self.llamadas = self.cache_hits = self.tokens_prompt = self.tokens_salida = 0
             self.segundos = 0.0
             self.por_rol = {}
+            self.reintentos_formato = {}
             self.avisos = []
 
     def como_dict(self) -> dict:
@@ -86,6 +92,7 @@ class Uso:
             "tokens_salida": self.tokens_salida,
             "segundos_modelo": round(self.segundos, 2),
             "por_rol": {k: dict(v) for k, v in self.por_rol.items()},
+            "reintentos_formato": dict(self.reintentos_formato),
         }
 
 
@@ -169,52 +176,110 @@ class OllamaBackend:
 
 
 class OpenAICompatBackend:
-    """Servidor LOCAL con API compatible con OpenAI (LM Studio, llama.cpp, vLLM, NVIDIA NIM)."""
+    """API compatible con OpenAI: servidor local (LM Studio, llama.cpp, vLLM, NIM) o, opcionalmente, Groq o
+    Google AI Studio (Gemini)."""
 
     nombre = "openai"
 
-    MAX_INTENTOS = 5          # ante HTTP 429 y 5xx
     ESPERA_BASE = 2.0         # s; se duplica en cada intento
     ESPERA_MAX = 60.0         # tope de espera entre intentos (s)
     _MODOS = ("json_schema", "json_object", "ninguno")  # de más a menos estricto
+    # Parámetros opcionales que se quitan si el servidor los rechaza con HTTP 400 (no todos los admiten).
+    _OPCIONALES = ("seed", "reasoning_effort")
+    _CABECERAS_LIMITE = (
+        "x-ratelimit-limit-requests", "x-ratelimit-remaining-requests", "x-ratelimit-reset-requests",
+        "x-ratelimit-limit-tokens", "x-ratelimit-remaining-tokens", "x-ratelimit-reset-tokens",
+    )
 
-    def __init__(self, url: Optional[str] = None, api_key: Optional[str] = None, timeout: Optional[float] = None):
+    def __init__(
+        self,
+        url: Optional[str] = None,
+        api_key: Optional[str] = None,
+        timeout: Optional[float] = None,
+        max_intentos: Optional[int] = None,
+        reasoning_effort: Optional[str] = None,
+    ):
         self.url = (url or config.LLM_URL).rstrip("/")
         self.cabeceras = {"Authorization": f"Bearer {api_key or config.LLM_API_KEY}"}
         self.timeout = timeout or config.LLM_TIMEOUT
-        self._modo = 0  # índice en _MODOS; se recuerda el que funciona para no repetir el fallo
+        self.max_intentos = max(1, max_intentos or config.LLM_MAX_INTENTOS)
+        self.reasoning_effort = config.LLM_REASONING_EFFORT if reasoning_effort is None else reasoning_effort
+        # Nivel de salida estructurada que funciona, POR MODELO: que un modelo rechace json_schema no debe
+        # degradar a los demás roles (antes era un solo valor para todo el backend).
+        self._modos: dict[str, int] = {}
+        self._quitados: set[str] = set()  # parámetros opcionales que el servidor ya rechazó
+        self.incidencias: list[str] = []  # 400 y límites vistos, para el informe (sin la clave)
+        self._lock = threading.Lock()
+
+    @property
+    def _modo(self) -> int:  # compatibilidad: nivel más degradado entre los modelos usados
+        return max(self._modos.values(), default=0)
+
+    def _anotar(self, texto: str) -> None:
+        with self._lock:
+            if texto not in self.incidencias:
+                self.incidencias.append(texto)
 
     @staticmethod
     def _formato(modo: str, esquema: dict) -> Optional[dict]:
         if modo == "json_schema":
-            return {"type": "json_schema", "json_schema": {"name": "respuesta", "schema": esquema, "strict": True}}
+            return {"type": "json_schema", "json_schema": {"name": "respuesta", "schema": _esquema_estricto(esquema), "strict": True}}
         if modo == "json_object":
             return {"type": "json_object"}
         return None
 
+    @staticmethod
+    def _cuerpo(r: requests.Response, n: int = 400) -> str:
+        """Texto del error del servidor, recortado y en una línea (nunca contiene la clave: es la respuesta)."""
+        return " ".join((r.text or "").split())[:n]
+
     def _espera(self, r: requests.Response, intento: int) -> float:
+        """Segundos a esperar: Retry-After, o lo que diga el cuerpo (Groq: 'try again in 7.6s'; Gemini:
+        'retryDelay': '37s'), o espera exponencial."""
         try:
             return min(float(r.headers["Retry-After"]), self.ESPERA_MAX)
         except (KeyError, ValueError):
-            return min(self.ESPERA_BASE * 2**intento, self.ESPERA_MAX)
+            pass
+        texto = r.text or ""
+        m = re.search(r'retryDelay"?\s*:\s*"?(\d+(?:\.\d+)?)s', texto) or re.search(
+            r"try again in (?:(\d+)m)?(\d+(?:\.\d+)?)s", texto, re.IGNORECASE
+        )
+        if m:
+            if m.re.pattern.startswith("retryDelay"):
+                segundos = float(m.group(1))
+            else:
+                segundos = 60 * float(m.group(1) or 0) + float(m.group(2))
+            return min(segundos + 0.5, self.ESPERA_MAX)
+        return min(self.ESPERA_BASE * 2**intento, self.ESPERA_MAX)
+
+    def _limites(self, r: requests.Response) -> str:
+        valores = [f"{k.removeprefix('x-ratelimit-')}={r.headers[k]}" for k in self._CABECERAS_LIMITE if k in r.headers]
+        return ", ".join(valores)
 
     def _enviar(self, payload: dict) -> requests.Response:
-        """POST con reintentos y espera exponencial ante 429/5xx (respeta Retry-After)."""
+        """POST con reintentos y espera ante 429/5xx (respeta Retry-After y el retraso indicado en el cuerpo)."""
         r = None
-        for intento in range(self.MAX_INTENTOS):
+        for intento in range(self.max_intentos):
             try:
                 r = requests.post(f"{self.url}/chat/completions", json=payload, headers=self.cabeceras, timeout=self.timeout)
             except requests.RequestException as e:
                 raise LLMError(f"No se puede conectar con el servidor de modelos en {self.url}.") from e
             if r.status_code != 429 and r.status_code < 500:
                 return r
-            if intento < self.MAX_INTENTOS - 1:
+            limites = self._limites(r)
+            if r.status_code == 429:
+                self._anotar(f"429 {payload.get('model')}: {limites or self._cuerpo(r, 160)}")
+            if intento < self.max_intentos - 1:
                 espera = self._espera(r, intento)
-                log.warning("HTTP %s del servidor de modelos; reintento %d/%d en %.1f s", r.status_code, intento + 1, self.MAX_INTENTOS - 1, espera)
+                log.warning(
+                    "HTTP %s del servidor de modelos (%s); reintento %d/%d en %.1f s%s",
+                    r.status_code, payload.get("model"), intento + 1, self.max_intentos - 1, espera,
+                    f" | límites: {limites}" if limites else "",
+                )
                 time.sleep(espera)
         raise LLMError(
-            f"El servidor de modelos siguió devolviendo HTTP {r.status_code} tras {self.MAX_INTENTOS} intentos "
-            f"(límite de uso o servicio caído): {r.text[:200]}"
+            f"El servidor de modelos siguió devolviendo HTTP {r.status_code} tras {self.max_intentos} intentos "
+            f"(límite de uso o servicio caído): {self._cuerpo(r, 300)}"
         )
 
     def chat(self, modelo, mensajes, *, esquema, temperatura, num_ctx) -> Respuesta:
@@ -225,8 +290,13 @@ class OpenAICompatBackend:
             "seed": config.LLM_SEED,
             "stream": False,
         }
+        if self.reasoning_effort:
+            payload["reasoning_effort"] = self.reasoning_effort
         while True:
-            modo = self._MODOS[self._modo] if esquema is not None else "ninguno"
+            for p in self._quitados:
+                payload.pop(p, None)
+            nivel = self._modos.get(modelo, 0)
+            modo = self._MODOS[nivel] if esquema is not None else "ninguno"
             formato = self._formato(modo, esquema) if esquema is not None else None
             payload["messages"] = mensajes
             if esquema is not None and modo != "json_schema":
@@ -238,18 +308,45 @@ class OpenAICompatBackend:
             else:
                 payload.pop("response_format", None)
             r = self._enviar(payload)
-            if r.status_code == 400 and formato is not None and self._modo < len(self._MODOS) - 1:
-                # Salida estructurada no soportada: bajar un escalón (el esquema ya va en el prompt)
-                log.warning("El servidor rechazó response_format=%s (HTTP 400); se prueba un modo menos estricto.", modo)
-                self._modo += 1
-                continue
+            if r.status_code == 400:
+                cuerpo = self._cuerpo(r)
+                texto = cuerpo.lower()
+                rechazado = next((p for p in self._OPCIONALES if p in payload and p in texto), None)
+                if rechazado:
+                    log.warning("El servidor rechazó el parámetro '%s' (HTTP 400): %s. Se reintenta sin él.", rechazado, cuerpo)
+                    self._anotar(f"400 {modelo}: sin '{rechazado}' ({cuerpo[:200]})")
+                    with self._lock:
+                        self._quitados.add(rechazado)
+                    continue
+                if "json_validate_failed" in texto:
+                    # Groq: el servidor SÍ admite el esquema, pero lo que generó el modelo no lo cumple. No es motivo
+                    # para bajar de modo: se devuelve lo generado y LLM.estructurado lo reintenta con el error (cuenta
+                    # como reintento de formato).
+                    try:
+                        generado = (r.json().get("error") or {}).get("failed_generation") or ""
+                    except ValueError:
+                        generado = ""
+                    log.warning("El modelo %s generó un JSON que no cumple el esquema (HTTP 400 json_validate_failed): %s",
+                                modelo, cuerpo[:300])
+                    self._anotar(f"400 {modelo}: JSON generado no cumple el esquema (se reintenta)")
+                    return Respuesta(generado, 0, 0)
+                if formato is not None and nivel < len(self._MODOS) - 1:
+                    # Salida estructurada no soportada: bajar un escalón (el esquema ya va en el prompt)
+                    log.warning(
+                        "El servidor rechazó response_format=%s para %s (HTTP 400): %s. Se prueba un modo menos estricto.",
+                        modo, modelo, cuerpo,
+                    )
+                    self._anotar(f"400 {modelo}: {modo} -> {self._MODOS[nivel + 1]} ({cuerpo[:200]})")
+                    with self._lock:
+                        self._modos[modelo] = max(self._modos.get(modelo, 0), nivel + 1)
+                    continue
             break
         if r.status_code != 200:
-            raise LLMError(f"El servidor de modelos devolvió HTTP {r.status_code}: {r.text[:300]}")
+            raise LLMError(f"El servidor de modelos devolvió HTTP {r.status_code}: {self._cuerpo(r, 300)}")
         datos = r.json()
         texto = _THINK.sub("", datos["choices"][0]["message"].get("content") or "").strip()
         uso = datos.get("usage") or {}
-        return Respuesta(texto, uso.get("prompt_tokens", 0), uso.get("completion_tokens", 0))
+        return Respuesta(texto, uso.get("prompt_tokens", 0) or 0, uso.get("completion_tokens", 0) or 0)
 
     def modelos(self) -> list[str]:
         try:
@@ -257,7 +354,8 @@ class OpenAICompatBackend:
             r.raise_for_status()
         except requests.RequestException as e:
             raise LLMError(f"No se puede conectar con el servidor de modelos en {self.url}.") from e
-        return sorted(m["id"] for m in r.json().get("data", []))
+        # Gemini devuelve los ids como "models/gemini-...": se quita el prefijo
+        return sorted(m["id"].removeprefix("models/") for m in r.json().get("data", []))
 
 
 class FakeBackend:
@@ -308,6 +406,24 @@ def esquema_para_llm(modelo: type[BaseModel]) -> dict:
         return nodo
 
     return limpiar(bruto)
+
+
+_CLAVES_NO_ESTRICTAS = {"minLength", "maxLength", "minItems", "maxItems"}
+
+
+def _esquema_estricto(nodo: Any) -> Any:
+    """Copia del esquema para el modo ``strict`` (Groq, OpenAI): todo en ``required`` y sin propiedades extra."""
+    if isinstance(nodo, list):
+        return [_esquema_estricto(v) for v in nodo]
+    if not isinstance(nodo, dict):
+        return nodo
+    # Las restricciones de longitud no se mandan en modo estricto (posible causa del HTTP 400 de Groq, B5);
+    # Pydantic las sigue comprobando después, en Python.
+    copia = {k: _esquema_estricto(v) for k, v in nodo.items() if k not in _CLAVES_NO_ESTRICTAS}
+    if copia.get("type") == "object" and "properties" in copia:
+        copia["required"] = list(copia["properties"])
+        copia["additionalProperties"] = False
+    return copia
 
 
 def extraer_json(texto: str) -> Any:
@@ -422,6 +538,7 @@ class LLM:
             except ValueError as e:
                 ultimo_error = _resumir_error(e)
                 log.info("Respuesta de %s no válida (intento %d): %s", rol, intento + 1, ultimo_error)
+                self.uso.reintento_formato(rol)
                 mensajes = mensajes + [
                     {"role": "assistant", "content": texto or "(respuesta vacía)"},
                     {

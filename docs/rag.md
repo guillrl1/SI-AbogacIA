@@ -105,7 +105,8 @@ Calcula acierto@1, acierto@5 y MRR y guarda el informe en `data/processed/evalua
 |---|---:|---:|---:|---|
 | Vectorial (bge-m3, sentence-transformers) | 65 % | 87 % | 0,739 | medido por el equipo en H2 (`evaluacion_recuperacion.txt`) |
 | Solo palabras clave (BM25) | 48 % | 70 % | 0,552 | medido al desarrollar el modo de respaldo (`evaluacion_recuperacion_palabras.txt`) |
-| Híbrido (vectorial + BM25) | — | — | — | **pendiente de medir**: requiere el índice con bge-m3 (`python -m scripts.indexar`) |
+| Híbrido (vectorial + BM25) | 61 % | 74 % | 0,667 | medido el 12-12-2026 (`evaluacion_recuperacion_hibrido.txt`) |
 
-BM25 falla justo en las consultas más coloquiales (hurto, estafa, apropiación de cosa perdida), que es donde la parte
-vectorial aporta; por eso la fusión es el modo por defecto.
+BM25 falla justo en las consultas más coloquiales (hurto, estafa, apropiación de cosa perdida) y, al fusionarlo, empeora el
+resultado vectorial. Por eso los agentes buscan **solo en vectorial** (`buscar_varias`, modo `auto`) y usan BM25 únicamente si
+falta el índice o no responden los embeddings. Son 23 consultas: conviene repetir la medida si se amplía el conjunto.

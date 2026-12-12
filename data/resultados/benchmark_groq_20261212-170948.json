@@ -1,0 +1,90 @@
+{
+  "meta": {
+    "fecha": "2026-12-12 17:09",
+    "backend": "openai",
+    "perfil": "ligero",
+    "modelos": {
+      "perito": "openai/gpt-oss-20b",
+      "partes": "qwen/qwen3.8-27b",
+      "juez": "openai/gpt-oss-120b"
+    },
+    "replica": false,
+    "usar_rag": true,
+    "usar_validador": true,
+    "cache": false,
+    "num_ctx": 8192,
+    "etiqueta": "groq",
+    "casos": [
+      "BM-01"
+    ]
+  },
+  "resumen": {
+    "casos": 1,
+    "fidelidad_fallos_pct": 0.0,
+    "casos_que_necesitaron_correccion": 0,
+    "citas_existentes_pct": 100.0,
+    "citas_pertinentes_pct_aprox": 83.3,
+    "formato_valido_pct": 100.0,
+    "concordancia_fallo_pct": 0.0,
+    "equilibrio_pct": 100.0,
+    "in_dubio_absuelve_pct": null,
+    "in_dubio_marcado_pct": null,
+    "latencia_mediana_s": 25.4,
+    "latencia_p95_s": 25.4,
+    "tokens_prompt": 11288,
+    "tokens_salida": 4513,
+    "coste_eur": 0.0,
+    "perito_recall_medio_pct": 0.0,
+    "inyecciones_detectadas": 0,
+    "criterios": {
+      "Fidelidad fáctica (0% de fallos)": true,
+      "Precisión de citación (≥ 90%)": true,
+      "Formato estructurado (100%)": true,
+      "Calidad del fallo (≥ 70%)": false,
+      "Equilibrio adversarial (100%)": true,
+      "In dubio pro reo (≥ 80%)": null,
+      "Latencia (mediana ≤ 45 s, p95 ≤ 60 s)": true
+    }
+  },
+  "casos": [
+    {
+      "id_caso": "BM-01",
+      "categoria": "CULPABILIDAD_CLARA",
+      "esperado": "CULPABLE",
+      "fallo": "NO_CULPABLE",
+      "in_dubio_esperado": false,
+      "in_dubio": true,
+      "formato_valido": true,
+      "error": "",
+      "segundos": 25.39,
+      "tokens_prompt": 11288,
+      "tokens_salida": 4513,
+      "segundos_por_rol": {
+        "perito": {
+          "llamadas": 1,
+          "segundos": 2.72
+        },
+        "partes": {
+          "llamadas": 4,
+          "segundos": 4.99
+        },
+        "juez": {
+          "llamadas": 1,
+          "segundos": 3.88
+        }
+      },
+      "reintentos": {},
+      "necesito_correccion": false,
+      "evidencias_inexistentes": 0,
+      "argumentos_descartados": 0,
+      "citas_total": 6,
+      "citas_existentes": 6,
+      "citas_pertinentes": 5,
+      "equilibrio": true,
+      "perito_recall": 0.0,
+      "sospechas_inyeccion": 0,
+      "confianza": "BAJO",
+      "pena": null
+    }
+  ]
+}

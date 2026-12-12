@@ -114,7 +114,8 @@ class ConsultaLegal:
         """Los ``k`` artículos más relevantes (sin repetir artículo).
 
         ``modo``: "hibrido" (vectorial + BM25 fusionados con RRF; si falta el índice o el
-        servidor de embeddings, solo palabras clave), "vectorial" o "palabras".
+        servidor de embeddings, solo palabras clave), "vectorial", "palabras" o "auto" (vectorial y,
+        solo si no se puede usar, palabras clave).
         """
         with self._cerrojo:
             return self._buscar(consulta, k, modo)
@@ -122,7 +123,7 @@ class ConsultaLegal:
     def _buscar(self, consulta: str, k: int, modo: str) -> list[Resultado]:
         n = max(k * 4, 20)
         vectorial: list[tuple[str, float]] = []
-        if modo in ("hibrido", "vectorial"):
+        if modo in ("hibrido", "vectorial", "auto"):
             try:
                 if self._preparar(obligatorio=(modo == "vectorial")):
                     vectorial = self._ranking_vectorial(consulta, n)
@@ -130,7 +131,8 @@ class ConsultaLegal:
                 if modo == "vectorial":
                     raise
                 self.aviso = f"{e} Se usa solo la búsqueda por palabras clave."
-        palabras = self._ranking_palabras(consulta, n) if modo in ("hibrido", "palabras") else []
+        con_palabras = modo in ("hibrido", "palabras") or (modo == "auto" and not vectorial)
+        palabras = self._ranking_palabras(consulta, n) if con_palabras else []
 
         sim = dict(vectorial)
         fusion: dict[str, float] = {}
@@ -150,8 +152,9 @@ class ConsultaLegal:
         """Une los resultados de varias consultas (herramienta de consulta legal de los agentes).
 
         Se reparten por turnos entre las consultas para que cada una aporte sus mejores artículos.
+        Busca solo en vectorial: en las consultas de prueba el modo híbrido acierta menos (docs/rag.md).
         """
-        listas = [self.buscar(c, k_por_consulta) for c in consultas if c.strip()]
+        listas = [self.buscar(c, k_por_consulta, modo="auto") for c in consultas if c.strip()]
         unidos: dict[str, Resultado] = {}
         for pos in range(k_por_consulta):
             for lista in listas:

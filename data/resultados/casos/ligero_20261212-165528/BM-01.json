@@ -1,0 +1,327 @@
+{
+  "metricas": {
+    "id_caso": "BM-01",
+    "categoria": "CULPABILIDAD_CLARA",
+    "esperado": "CULPABLE",
+    "fallo": "CULPABLE",
+    "in_dubio_esperado": false,
+    "in_dubio": false,
+    "formato_valido": true,
+    "error": "",
+    "segundos": 108.06,
+    "tokens_prompt": 15616,
+    "tokens_salida": 3590,
+    "segundos_por_rol": {
+      "perito": {
+        "llamadas": 1,
+        "segundos": 18.85
+      },
+      "partes": {
+        "llamadas": 4,
+        "segundos": 33.48
+      },
+      "juez": {
+        "llamadas": 2,
+        "segundos": 56.66
+      }
+    },
+    "reintentos": {},
+    "necesito_correccion": false,
+    "evidencias_inexistentes": 0,
+    "argumentos_descartados": 0,
+    "citas_total": 9,
+    "citas_existentes": 9,
+    "citas_pertinentes": 4,
+    "equilibrio": true,
+    "perito_recall": 1.0,
+    "sospechas_inyeccion": 0,
+    "confianza": "ALTO",
+    "pena": "8 meses de prisión"
+  },
+  "informe": {
+    "id_caso": "BM-01",
+    "hechos": [
+      "El 22 de septiembre de 2026, a las 19:10 h",
+      "El 22 de septiembre de 2026, a las 19:25 h",
+      "El precio de venta al público del portátil es de 689 euros (IVA incluido)",
+      "300 metros de la tienda"
+    ],
+    "evidencias": [
+      {
+        "id": "E1",
+        "tipo": "TESTIFICAL",
+        "descripcion": "El vigilante de la tienda comunica que un hombre ha salido del establecimiento con un ordenador portátil sin pasar por caja.",
+        "fuente": "Folio 1",
+        "favorece": "ACUSACION"
+      },
+      {
+        "id": "E2",
+        "tipo": "TESTIFICAL",
+        "descripcion": "El vigilante de la tienda declara que vio al hombre coger un portátil del expositor, cortar la etiqueta con unos alicates en el pasillo, guardarlo en una mochila y salir sin pagar.",
+        "fuente": "Folio 2",
+        "favorece": "ACUSACION"
+      },
+      {
+        "id": "E3",
+        "tipo": "TESTIFICAL",
+        "descripcion": "El vigilante de la tienda lo reconoce con total seguridad.",
+        "fuente": "Folio 2",
+        "favorece": "ACUSACION"
+      },
+      {
+        "id": "E4",
+        "tipo": "DOCUMENTAL",
+        "descripcion": "La grabación, en alta definición y con marca horaria, muestra con nitidez el rostro del acusado, D. C. M. T., cortando la etiqueta y guardando el portátil en su mochila.",
+        "fuente": "Folio 3",
+        "favorece": "ACUSACION"
+      },
+      {
+        "id": "E5",
+        "tipo": "PERICIAL",
+        "descripcion": "El portátil marca Nordia, modelo X15, con restos de la etiqueta antihurto, y en su bolsillo unos alicates de corte se interviene.",
+        "fuente": "Folio 4",
+        "favorece": "ACUSACION"
+      },
+      {
+        "id": "E6",
+        "tipo": "DOCUMENTAL",
+        "descripcion": "El precio de venta al público del portátil es de 689 euros (IVA incluido).",
+        "fuente": "Folio 5",
+        "favorece": "ACUSACION"
+      },
+      {
+        "id": "E7",
+        "tipo": "TESTIFICAL",
+        "descripcion": "El acusado reconoce haber estado en la tienda, pero niega haber cogido el portátil.",
+        "fuente": "Folio 6",
+        "favorece": "DEFENSA"
+      },
+      {
+        "id": "E8",
+        "tipo": "TESTIFICAL",
+        "descripcion": "El acusado dice que un desconocido se lo dio en la calle para que se lo vendiera.",
+        "fuente": "Folio 6",
+        "favorece": "DEFENSA"
+      },
+      {
+        "id": "E9",
+        "tipo": "DOCUMENTAL",
+        "descripcion": "No constan antecedentes penales.",
+        "fuente": "Folio 7",
+        "favorece": "DEFENSA"
+      }
+    ]
+  },
+  "fiscal": {
+    "rol": "FISCAL",
+    "id_caso": "BM-01",
+    "pretension": "Sostengo la acusación de hurto en virtud de los hechos documentados y pruebas disponibles, solicitando una pena concreta.",
+    "argumentos": [
+      {
+        "texto": "El acusado, D. C. M. T., se apropió de un portátil de la tienda 'TecnoHogar' sin pagar, lo que constituye un hurto según el artículo art_234 del Código Penal.",
+        "evidencias": [
+          "E1",
+          "E2",
+          "E4",
+          "E5"
+        ],
+        "articulos": [
+          "art_234"
+        ],
+        "es_replica": false
+      },
+      {
+        "texto": "El acusado fue detenido con evidencias que lo vinculan directamente con el hurto, como el portátil y los alicates de corte.",
+        "evidencias": [
+          "E4",
+          "E5"
+        ],
+        "articulos": [],
+        "es_replica": false
+      },
+      {
+        "texto": "El acusado reconoció haber estado en la tienda y haberse apropiado del portátil, lo que cumple con el artículo art_234 del Código Penal.",
+        "evidencias": [
+          "E2",
+          "E7"
+        ],
+        "articulos": [
+          "art_234"
+        ],
+        "es_replica": false
+      },
+      {
+        "texto": "El acusado no pudo acreditar la legitimación del portátil, lo que cumple con el artículo art_234 del Código Penal.",
+        "evidencias": [
+          "E7"
+        ],
+        "articulos": [
+          "art_234"
+        ],
+        "es_replica": false
+      },
+      {
+        "texto": "El acusado no puede alegar que el portátil fue entregado por un desconocido, ya que no pudo acreditar tal circunstancia y no constan antecedentes penales.",
+        "evidencias": [
+          "E8"
+        ],
+        "articulos": [],
+        "es_replica": false
+      }
+    ],
+    "pena_solicitada": null
+  },
+  "defensa": {
+    "rol": "DEFENSA",
+    "id_caso": "BM-01",
+    "pretension": "La presunción de inocencia prevalece, ya que no se ha acreditado la participación del acusado en el hurto de la forma en que se le acusa. Además, se plantean circunstancias atenuantes y insuficiencia de pruebas.",
+    "argumentos": [
+      {
+        "texto": "El acusado niega haber tomado el portátil y la evidencia más contundente es que no se encuentra en su poder. Además, la presunción de inocencia debe prevalecer hasta que se demuestre su culpabilidad.",
+        "evidencias": [
+          "E7"
+        ],
+        "articulos": [
+          "art_20"
+        ],
+        "es_replica": false
+      },
+      {
+        "texto": "El acusado niega haber tomado el portátil y la presunción de inocencia debe prevalecer. Además, se plantea que el acusado podría estar en defensa de su persona, lo que podría ser una circunstancia atenuante.",
+        "evidencias": [
+          "E7"
+        ],
+        "articulos": [
+          "art_21"
+        ],
+        "es_replica": false
+      },
+      {
+        "texto": "El acusado niega haber tomado el portátil y la presunción de inocencia debe prevalecer. Además, se plantea que el acusado podría estar en defensa de su persona, lo que podría ser una circunstancia atenuante.",
+        "evidencias": [
+          "E7"
+        ],
+        "articulos": [
+          "art_21"
+        ],
+        "es_replica": false
+      }
+    ],
+    "pena_solicitada": null
+  },
+  "sentencia": {
+    "id_caso": "BM-01",
+    "hechos_probados": [
+      {
+        "descripcion": "El 22 de septiembre de 2026, a las 19:10 h, un vigilante de la tienda comunica que un hombre ha salido del establecimiento con un ordenador portátil sin pasar por caja.",
+        "evidencias": [
+          "E1"
+        ]
+      },
+      {
+        "descripcion": "El 22 de septiembre de 2026, a las 19:25 h, el vigilante de la tienda declara que vio al hombre coger un portátil del expositor, cortar la etiqueta con unos alicates en el pasillo, guardarlo en una mochila y salir sin pagar.",
+        "evidencias": [
+          "E2"
+        ]
+      },
+      {
+        "descripcion": "El 22 de septiembre de 2026, el vigilante de la tienda lo reconoce con total seguridad.",
+        "evidencias": [
+          "E3"
+        ]
+      },
+      {
+        "descripcion": "La grabación, en alta definición y con marca horaria, muestra con nitidez el rostro del acusado, D. C. M. T., cortando la etiqueta y guardando el portátil en su mochila.",
+        "evidencias": [
+          "E4"
+        ]
+      },
+      {
+        "descripcion": "El portátil marca Nordia, modelo X15, con restos de la etiqueta antihurto, y en su bolsillo unos alicates de corte se interviene.",
+        "evidencias": [
+          "E5"
+        ]
+      },
+      {
+        "descripcion": "El precio de venta al público del portátil es de 689 euros (IVA incluido).",
+        "evidencias": [
+          "E6"
+        ]
+      },
+      {
+        "descripcion": "El acusado reconoce haber estado en la tienda, pero niega haber cogido el portátil.",
+        "evidencias": [
+          "E7"
+        ]
+      },
+      {
+        "descripcion": "El acusado dice que un desconocido se lo dio en la calle para que se lo vendiera.",
+        "evidencias": [
+          "E8"
+        ]
+      },
+      {
+        "descripcion": "No constan antecedentes penales.",
+        "evidencias": [
+          "E9"
+        ]
+      }
+    ],
+    "hechos_no_probados": [],
+    "fundamentos_de_derecho": [
+      {
+        "texto": "art_234 — LIBRO II. Delitos y sus penas > TÍTULO XIII. Delitos contra el patrimonio y contra el orden socioeconómico > CAPÍTULO I. De los hurtos. El que, con ánimo de lucro, tomare las cosas muebles ajenas sin la voluntad de su dueño será castigado, como reo de hurto, con la pena de prisión de seis a dieciocho meses si la cuantía de lo sustraído excediese de 400 euros.",
+        "articulos": [
+          "art_234"
+        ],
+        "verificado_rag": true
+      },
+      {
+        "texto": "art_20 — LIBRO I. Disposiciones generales sobre los delitos, las personas responsables, las penas, medidas de seguridad y demás consecuencias de la infracción penal. > TÍTULO I. De la infracción penal > CAPÍTULO II. De las causas que eximen de la responsabilidad criminal. Están exentos de responsabilidad criminal: 1.º El que al tiempo de cometer la infracción penal, a causa de cualquier anomalía o alteración psíquica, no pueda comprender la ilicitud del hecho o actuar conforme a esa comprensión.",
+        "articulos": [
+          "art_20"
+        ],
+        "verificado_rag": true
+      },
+      {
+        "texto": "art_21 — LIBRO I. Disposiciones generales sobre los delitos, las personas responsables, las penas, medidas de seguridad y demás consecuencias de la infracción penal. > TÍTULO I. De la infracción penal > CAPÍTULO III. De las circunstancias que atenúan la responsabilidad criminal. Son circunstancias atenuantes: 1.ª Las causas expresadas en el capítulo anterior, cuando no concurrieren todos los requisitos necesarios para eximir de responsabilidad en sus respectivos casos.",
+        "articulos": [
+          "art_21"
+        ],
+        "verificado_rag": true
+      }
+    ],
+    "valoracion_argumentos": {
+      "fiscal_aceptados": [
+        "El acusado, D. C. M. T., se apropió de un portátil de la tienda 'TecnoHogar' sin pagar, lo que constituye un hurto según el artículo art_234 del Código Penal.",
+        "El acusado fue detenido con evidencias que lo vinculan directamente con el hurto, como el portátil y los alicates de corte.",
+        "El acusado reconoció haber estado en la tienda y haberse apropiado del portátil, lo que cumple con el artículo art_234 del Código Penal."
+      ],
+      "fiscal_rechazados": [],
+      "defensa_aceptados": [
+        "El acusado niega haber tomado el portátil y la evidencia más contundente es que no se encuentra en su poder.",
+        "El acusado reconoce haber estado en la tienda, pero niega haber cogido el portátil."
+      ],
+      "defensa_rechazados": []
+    },
+    "fallo": "CULPABLE",
+    "pena_impuesta": "8 meses de prisión",
+    "aplicacion_in_dubio_pro_reo": false,
+    "nivel_de_confianza": "ALTO",
+    "aviso": "Propuesta de sentencia generada por un sistema de IA con fines exclusivamente académicos. No tiene validez jurídica y debe ser revisada por un profesional."
+  },
+  "validaciones": [
+    {
+      "rol": "FISCAL",
+      "intento": 1,
+      "errores": [],
+      "argumentos_descartados": 0
+    },
+    {
+      "rol": "DEFENSA",
+      "intento": 1,
+      "errores": [],
+      "argumentos_descartados": 0
+    }
+  ]
+}

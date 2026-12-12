@@ -1,7 +1,9 @@
+import json
+
 import pytest
 
 from abogacia.agentes import crear_agentes_llm
-from abogacia.agentes.citas import normalizar_articulos, normalizar_evidencias
+from abogacia.agentes.citas import limpiar_consulta, normalizar_articulos, normalizar_evidencias
 from abogacia.agentes.esquemas import SentenciaLLM, a_sentencia
 from abogacia.grafo import construir_grafo
 from abogacia.llm import LLM, FakeBackend, LLMError
@@ -182,3 +184,63 @@ def test_los_prompts_caben_en_la_ventana_de_contexto(consulta):
     for rol, chars in tamanos.items():
         assert chars <= limite, f"{rol}: {chars} caracteres > presupuesto {limite:.0f}"
     assert not llm.uso.avisos
+
+
+@pytest.mark.parametrize(
+    "consulta_llm, esperada",
+    [
+        ("art_316 CP", ""),
+        ("art_317 bis CP", ""),
+        ("arts. 20, 21 y 22 del Código Penal", ""),
+        ("art_22 CC (eximentes)", "eximentes"),
+        ("delito de hurto (art. 234.1 CP)", "delito de hurto"),
+        ("hurto de cosa de más de 400 euros", "hurto de cosa de más de 400 euros"),
+    ],
+)
+def test_limpiar_consulta_quita_los_numeros_de_articulo(consulta_llm, esperada):
+    assert limpiar_consulta(consulta_llm) == esperada
+
+
+class GuionConsultas(Guion):
+    """El Fiscal formula consultas según ``respuestas``; la última se repite."""
+
+    def __init__(self, respuestas):
+        super().__init__(fiscal_con_error=False)
+        self.respuestas = list(respuestas)
+        self.peticiones = 0
+
+    def __call__(self, modelo, mensajes, esquema=None):
+        if self.rol(mensajes) == "FISCAL" and "Formula entre 2 y 4 consultas" in mensajes[1]["content"]:
+            self.peticiones += 1
+            return json.dumps({"consultas": self.respuestas[min(self.peticiones, len(self.respuestas)) - 1]})
+        return super().__call__(modelo, mensajes, esquema)
+
+
+def test_consultas_que_solo_son_numeros_se_reformulan(consulta):
+    guion = GuionConsultas([["art_316 CP", "art_317 CP"], ["delito de hurto de cosa mueble ajena"]])
+    _, pasos = _ejecutar(guion, consulta)
+    assert guion.peticiones == 2
+    fiscal = next(u for n, u in pasos if n == "fiscal")
+    assert fiscal["consultas_legales"]["FISCAL"] == ["delito de hurto de cosa mueble ajena"]
+
+
+def test_si_el_modelo_insiste_en_numeros_se_busca_con_los_hechos(consulta):
+    guion = GuionConsultas([["art_316 CP"]])
+    _, pasos = _ejecutar(guion, consulta)
+    fiscal = next(u for n, u in pasos if n == "fiscal")
+    (unica,) = fiscal["consultas_legales"]["FISCAL"]
+    assert "móvil" in unica and "art_316" not in unica
+    assert "sentencia" in _final(pasos)
+
+
+@pytest.mark.parametrize(
+    "citas, esperado",
+    [
+        (["E1", "E2", "e4"], []),
+        (["E 3", "E 1, E 2", "E5 y E7"], []),
+        (["art. 234 (E1)", "E2"], ["art_234"]),
+        (["arts. 20 e 21"], ["art_20", "art_21"]),
+    ],
+)
+def test_un_id_de_evidencia_no_es_un_articulo(citas, esperado):
+    assert normalizar_articulos(citas) == esperado

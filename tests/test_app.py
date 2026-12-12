@@ -63,3 +63,19 @@ def test_modo_local_modelo_sin_instalar(monkeypatch):
         assert any("ollama pull" in w.value for w in at.sidebar.warning)
         at.sidebar.button[0].click().run()
         assert any("No se puede iniciar el juicio" in e.value for e in at.error)
+
+
+def test_la_sentencia_de_la_demo_desaparece_al_cambiar_a_modelos(monkeypatch):
+    """C1: la sentencia simulada no debe quedarse en pantalla (y parecer real) al pasar a modelos de verdad."""
+    with ServidorOllamaFalso(lambda p: "{}") as srv:
+        monkeypatch.setattr(config, "OLLAMA_URL", srv.url)
+        at = AppTest.from_file(APP, default_timeout=60).run()
+        at.sidebar.radio[1].set_value("Demostración (sin modelos)").run()
+        at.sidebar.button[0].click().run()
+        assert not at.exception, at.exception
+        assert at.session_state["resultado"]["modo"] == "Demostración (sin modelos)"
+        assert any("DEMOSTRACIÓN" in w.value for w in at.warning)
+        at.sidebar.radio[1].set_value("Modelos locales (Ollama)").run()
+        assert not at.exception, at.exception
+        assert "resultado" not in at.session_state
+        assert any("Se ha ocultado la sentencia anterior" in i.value for i in at.info)

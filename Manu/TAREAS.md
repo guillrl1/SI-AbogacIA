@@ -3,8 +3,8 @@
 Marca cada una cuando esté hecha y verificada. Para cada tarea, el criterio de "hecho" es verificable.
 
 ## 1. Modo Groq listo y probado (opcional, para ir rápido)
-- [ ] Mira `git log`: una sesión de Claude en el Mac de Guillermo estaba añadiendo reintentos ante HTTP 429/5xx y una reserva
-  cuando el servidor no admite `response_format=json_schema` (cliente `OpenAICompatBackend` en `abogacia/llm.py`). Si no está, hazlo.
+- [x] Reintentos ante HTTP 429/5xx y reserva cuando el servidor no admite `response_format=json_schema`: ya están en
+  `OpenAICompatBackend` (`abogacia/llm.py`), con tests (`tests/test_openai_compat.py`). Estado al día en `Manu/SEGUIMIENTO.md`.
 - [ ] Crear tu clave gratuita en `console.groq.com`, ponerla solo en `.env` y verificar nombres de modelos y URL.
 - [ ] `python -m scripts.ejecutar_caso BM-01` con Groq. Anotar tiempo y resultado reales.
 - Hecho cuando: tests en verde, un caso completo con Groq y tiempos registrados, sin la clave en ningún fichero versionado.

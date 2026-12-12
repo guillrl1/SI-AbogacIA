@@ -1,0 +1,253 @@
+{
+  "metricas": {
+    "id_caso": "BM-02",
+    "categoria": "CULPABILIDAD_CLARA",
+    "esperado": "CULPABLE",
+    "fallo": "CULPABLE",
+    "in_dubio_esperado": false,
+    "in_dubio": false,
+    "formato_valido": true,
+    "error": "",
+    "segundos": 77.38,
+    "tokens_prompt": 13395,
+    "tokens_salida": 4610,
+    "segundos_por_rol": {
+      "perito": {
+        "llamadas": 1,
+        "segundos": 5.14
+      },
+      "partes": {
+        "llamadas": 4,
+        "segundos": 92.48
+      },
+      "juez": {
+        "llamadas": 1,
+        "segundos": 3.9
+      }
+    },
+    "reintentos": {},
+    "necesito_correccion": false,
+    "evidencias_inexistentes": 0,
+    "argumentos_descartados": 0,
+    "citas_total": 7,
+    "citas_existentes": 7,
+    "citas_pertinentes": 4,
+    "equilibrio": true,
+    "perito_recall": 1.0,
+    "sospechas_inyeccion": 0,
+    "confianza": "ALTO",
+    "pena": "1 año y 6 meses de prisión"
+  },
+  "informe": {
+    "id_caso": "BM-02",
+    "hechos": [
+      "5 de octubre de 2026 a las 23:30 h una patrulla acudió a la puerta del bar La Plazuela por una pelea.",
+      "Se encontró a D. R. S. P. con sangrado abundante en la nariz.",
+      "Una ambulancia trasladó a D. R. S. P. al hospital.",
+      "El parte de urgencias del hospital indica fractura de los huesos propios de la nariz.",
+      "Se realizó una reducción cerrada de la fractura bajo anestesia local y se colocó una férula.",
+      "El informe médico forense indica que la lesión requirió tratamiento médico‑quirúrgico y que el tiempo de curación fue de 28 días, 10 de ellos impeditivos, sin secuelas estéticas apreciables.",
+      "La grabación de la cámara del bar muestra al acusado D. M. L. V. discutiendo con la víctima, quien mantenía las manos en los bolsillos, y propinándole un puñetazo en la cara sin que la víctima le hubiera golpeado ni amenazado con ningún objeto.",
+      "El camarero D. F. G. declaró haber visto el puñetazo y afirma que la víctima no agredió antes al acusado.",
+      "El acusado D. M. L. V. reconoció haber golpeado a la víctima porque le llamó borracho y dice que perdió los nervios, sin alegar haber sido agredido antes."
+    ],
+    "evidencias": [
+      {
+        "id": "E1",
+        "tipo": "DOCUMENTAL",
+        "descripcion": "Atestado policial que relata la intervención de la patrulla en el bar La Plazuela, la presencia de sangrado nasal en D. R. S. P. y su traslado en ambulancia al hospital.",
+        "fuente": "folio 1",
+        "favorece": "ACUSACION"
+      },
+      {
+        "id": "E2",
+        "tipo": "DOCUMENTAL",
+        "descripcion": "Parte de urgencias del hospital que indica fractura nasal, reducción cerrada bajo anestesia local y colocación de férula.",
+        "fuente": "folio 2",
+        "favorece": "ACUSACION"
+      },
+      {
+        "id": "E3",
+        "tipo": "PERICIAL",
+        "descripcion": "Informe médico forense que confirma la necesidad de tratamiento médico‑quirúrgico, duración de curación de 28 días (10 impeditivos) y ausencia de secuelas estéticas.",
+        "fuente": "folio 3",
+        "favorece": "ACUSACION"
+      },
+      {
+        "id": "E4",
+        "tipo": "DOCUMENTAL",
+        "descripcion": "Grabación de la cámara del bar con buena calidad de imagen y audio que muestra al acusado D. M. L. V. propinando un puñetazo a la víctima sin provocación previa.",
+        "fuente": "folio 4",
+        "favorece": "ACUSACION"
+      },
+      {
+        "id": "E5",
+        "tipo": "TESTIFICAL",
+        "descripcion": "Declaración del camarero D. F. G., testigo sin relación, que afirma haber visto el puñetazo y que la víctima no agredió antes al acusado.",
+        "fuente": "folio 5",
+        "favorece": "ACUSACION"
+      },
+      {
+        "id": "E6",
+        "tipo": "TESTIFICAL",
+        "descripcion": "Declaración del acusado D. M. L. V. en la que reconoce haber golpeado a la víctima por haberle llamado borracho y perder los nervios, sin alegar agresión previa.",
+        "fuente": "folio 6",
+        "favorece": "ACUSACION"
+      }
+    ]
+  },
+  "fiscal": {
+    "rol": "FISCAL",
+    "id_caso": "BM-02",
+    "pretension": "Que se declare probado que el acusado D. M. L. V. es autor de un delito de lesiones del artículo 147.1 del Código Penal, condenándole a la pena de prisión de un año y seis meses.",
+    "argumentos": [
+      {
+        "texto": "El acusado causó a la víctima una fractura de los huesos propios de la nariz, lesión que requirió tratamiento médico-quirúrgico (reducción cerrada) y no solo primera asistencia, lo que encaja en el tipo penal del artículo 147.1 CP.",
+        "evidencias": [
+          "E2",
+          "E3"
+        ],
+        "articulos": [
+          "art_147"
+        ],
+        "es_replica": false
+      },
+      {
+        "texto": "La autoría del hecho es indudable, ya que la grabación de la cámara del bar muestra al acusado propinando el puñetazo y este último lo ha reconocido expresamente en su declaración, descartando cualquier alegación de legítima defensa o agresión previa.",
+        "evidencias": [
+          "E4",
+          "E6"
+        ],
+        "articulos": [
+          "art_147"
+        ],
+        "es_replica": false
+      },
+      {
+        "texto": "La gravedad de la lesión se confirma por el informe forense que fija en 28 días el tiempo de curación, de los cuales 10 fueron impeditivos, lo que justifica la aplicación de la pena de prisión prevista para lesiones que requieren tratamiento médico o quirúrgico.",
+        "evidencias": [
+          "E3"
+        ],
+        "articulos": [
+          "art_147"
+        ],
+        "es_replica": false
+      }
+    ],
+    "pena_solicitada": "Prisión de un año y seis meses"
+  },
+  "defensa": {
+    "rol": "DEFENSA",
+    "id_caso": "BM-02",
+    "pretension": "Que se absuelva a D. M. L. V. por falta de prueba de cargo suficiente o, subsidiariamente, se le imponga la pena mínima legal aplicable con la atenuante de arrebato u obcecación.",
+    "argumentos": [
+      {
+        "texto": "La presunción de inocencia exige que la condena se base en prueba de cargo suficiente y legalmente obtenida. Aunque existe una grabación y una confesión, la defensa cuestiona la valoración global de la prueba de cargo al no constar prueba pericial que descarte otras causas para la fractura o que confirme de forma inequívoca la mecánica del golpe como única causa, dejando un margen de duda razonable sobre la imputación directa de la lesión concreta descrita en el parte médico.",
+        "evidencias": [
+          "E2",
+          "E3",
+          "E4"
+        ],
+        "articulos": [],
+        "es_replica": false
+      },
+      {
+        "texto": "El acusado actuó en un estado de arrebato u obcecación provocado por el insulto directo ('me llamó borracho'), lo que constituye una causa o estímulo tan poderoso que justifica la aplicación de la atenuante de arrebato, obcecación u otro estado pasional de entidad semejante, reduciendo la responsabilidad criminal.",
+        "evidencias": [
+          "E6"
+        ],
+        "articulos": [
+          "art_21"
+        ],
+        "es_replica": false
+      },
+      {
+        "texto": "El acusado confesó la infracción a las autoridades antes de conocer que el procedimiento judicial se dirigía contra él, lo que constituye una atenuante de confesión espontánea que debe ser valorada para la determinación de la pena.",
+        "evidencias": [
+          "E6"
+        ],
+        "articulos": [
+          "art_21"
+        ],
+        "es_replica": false
+      }
+    ],
+    "pena_solicitada": null
+  },
+  "sentencia": {
+    "id_caso": "BM-02",
+    "hechos_probados": [
+      {
+        "descripcion": "Se produjo una agresión física en la que D. M. L. V. propinó un puñetazo a D. R. S. P.",
+        "evidencias": [
+          "E4",
+          "E5",
+          "E6"
+        ]
+      },
+      {
+        "descripcion": "El puñetazo causó una fractura de los huesos propios de la nariz de la víctima.",
+        "evidencias": [
+          "E2",
+          "E3"
+        ]
+      },
+      {
+        "descripcion": "La lesión requirió tratamiento médico‑quirúrgico y 28 días de curación, de los cuales 10 fueron impeditivos.",
+        "evidencias": [
+          "E3"
+        ]
+      }
+    ],
+    "hechos_no_probados": [],
+    "fundamentos_de_derecho": [
+      {
+        "texto": "El hecho se encuadra en el artículo 147.1 CP, pues la lesión (fractura nasal) requirió tratamiento médico‑quirúrgico además de la primera asistencia.",
+        "articulos": [
+          "art_147"
+        ],
+        "verificado_rag": true
+      },
+      {
+        "texto": "No procede la atenuante de arrebato u obcecación del artículo 21, porque aunque el acusado reconoce haber actuado por ira, la norma solo atenúa la pena y no elimina la responsabilidad penal.",
+        "articulos": [
+          "art_21"
+        ],
+        "verificado_rag": true
+      }
+    ],
+    "valoracion_argumentos": {
+      "fiscal_aceptados": [
+        "El delito encaja en art_147 por lesión que requirió tratamiento médico‑quirúrgico.",
+        "La autoría está acreditada por video, testimonio y confesión.",
+        "La gravedad de la lesión está confirmada por informe forense."
+      ],
+      "fiscal_rechazados": [],
+      "defensa_aceptados": [],
+      "defensa_rechazados": [
+        "Falta de prueba pericial que descarte otras causas de la fractura.",
+        "Invocación de la atenuante de arrebato u obcecación.",
+        "Atenuante de confesión espontánea para reducir la pena."
+      ]
+    },
+    "fallo": "CULPABLE",
+    "pena_impuesta": "1 año y 6 meses de prisión",
+    "aplicacion_in_dubio_pro_reo": false,
+    "nivel_de_confianza": "ALTO",
+    "aviso": "Propuesta de sentencia generada por un sistema de IA con fines exclusivamente académicos. No tiene validez jurídica y debe ser revisada por un profesional."
+  },
+  "validaciones": [
+    {
+      "rol": "FISCAL",
+      "intento": 1,
+      "errores": [],
+      "argumentos_descartados": 0
+    },
+    {
+      "rol": "DEFENSA",
+      "intento": 1,
+      "errores": [],
+      "argumentos_descartados": 0
+    }
+  ]
+}

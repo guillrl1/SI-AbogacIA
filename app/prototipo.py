@@ -21,7 +21,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from abogacia import config, demo  # noqa: E402
 from abogacia.benchmark import cargar_casos  # noqa: E402
-from abogacia.evaluacion import cargar_resultados  # noqa: E402
+from abogacia.evaluacion import SIN_MEDIR, cargar_resultados, proveedor  # noqa: E402
 from abogacia.exportar import sentencia_a_pdf  # noqa: E402
 from abogacia.grafo import construir_grafo  # noqa: E402
 from abogacia.ids import numero_legible  # noqa: E402
@@ -310,14 +310,21 @@ with tab_juicio:
         if modo == MODO_LOCAL:
             u = pipeline.llm.uso
             stats |= {"Modelos": " / ".join(pipeline.llm.modelos.values()), "Llamadas": u.llamadas,
-                      "Tokens": f"{u.tokens_prompt} + {u.tokens_salida}", "Coste": "0 € (local)"}
+                      "Tokens": f"{u.tokens_prompt} + {u.tokens_salida}",
+                      "Proveedor": proveedor(config.LLM_BACKEND, config.LLM_URL)}
             for a in u.avisos:
                 st.warning(a)
-        st.session_state["resultado"] = {"estado": estado_final, "stats": stats}
+        st.session_state["resultado"] = {"estado": estado_final, "stats": stats, "modo": modo}
 
+    if "resultado" in st.session_state and st.session_state["resultado"].get("modo", modo) != modo:
+        # C1: una sentencia de la demostración no debe seguir en pantalla (y parecer real) al cambiar de modo
+        st.session_state.pop("resultado")
+        st.info("Se ha ocultado la sentencia anterior porque era de otro modo. Pulsa **Iniciar juicio** para generar una nueva.")
     if "resultado" in st.session_state:
         st.divider()
         r = st.session_state["resultado"]
+        if r.get("modo") == MODO_DEMO:
+            st.warning("DEMOSTRACIÓN: sentencia generada con agentes simulados, no con modelos de lenguaje.")
         pintar_sentencia(r["estado"]["sentencia"], r["estado"], r["stats"])
     elif not iniciar:
         st.info("Elige un expediente en la barra lateral y pulsa **Iniciar juicio**.")
@@ -339,16 +346,17 @@ with tab_metricas:
                    f"RAG {meta.get('usar_rag')} · validador {meta.get('usar_validador')}")
         c = st.columns(4)
         c[0].metric("Concordancia de fallo", f"{res['concordancia_fallo_pct']} %")
-        c[1].metric("Citas existentes", f"{res['citas_existentes_pct']} %")
+        c[1].metric("Citas pertinentes (aprox.)", f"{res['citas_pertinentes_pct_aprox']} %")
         c[2].metric("Formato válido", f"{res['formato_valido_pct']} %")
         c[3].metric("Latencia mediana", f"{res['latencia_mediana_s']} s")
         c = st.columns(4)
-        c[0].metric("Fallos de fidelidad", f"{res['fidelidad_fallos_pct']} %")
+        c[0].metric("In dubio como se esperaba", f"{res.get('in_dubio_coincide_pct', '—')} %")
         c[1].metric("In dubio → absolución", f"{res['in_dubio_absuelve_pct']} %")
         c[2].metric("Equilibrio adversarial", f"{res['equilibrio_pct']} %")
-        c[3].metric("Coste", "0 € (local)")
+        c[3].metric("Proveedor", meta.get("proveedor") or ("Ollama (local)" if meta.get("backend", "ollama") == "ollama" else meta.get("backend")))
         marca = {True: "✅", False: "❌", None: "—"}
-        st.dataframe(pd.DataFrame([{"Criterio del Acta": k, "Estado": marca[v]} for k, v in res["criterios"].items()]),
+        st.dataframe(pd.DataFrame([{"Criterio del Acta": k, "Estado": SIN_MEDIR.get(k, marca[v]) if v is None else marca[v]}
+                                   for k, v in res["criterios"].items()]),
                      hide_index=True, width="stretch")
         st.markdown("**Por caso**")
         st.dataframe(pd.DataFrame(elegida["casos"])[["id_caso", "categoria", "esperado", "fallo", "in_dubio", "segundos",
@@ -359,7 +367,7 @@ with tab_metricas:
             st.dataframe(pd.DataFrame([{
                 "Archivo": d["archivo"], "Juez": d["meta"]["modelos"]["juez"], "Partes": d["meta"]["modelos"]["partes"],
                 "RAG": d["meta"].get("usar_rag"), "Validador": d["meta"].get("usar_validador"), "Réplica": d["meta"].get("replica"),
-                "Fallo %": d["resumen"]["concordancia_fallo_pct"], "Citas %": d["resumen"]["citas_existentes_pct"],
+                "Fallo %": d["resumen"]["concordancia_fallo_pct"], "Citas pertinentes %": d["resumen"]["citas_pertinentes_pct_aprox"],
                 "Mediana s": d["resumen"]["latencia_mediana_s"],
             } for d in resultados]), hide_index=True, width="stretch")
         st.caption("La pertinencia de las citas y la usabilidad con voluntarios requieren revisión manual; no se calculan aquí.")

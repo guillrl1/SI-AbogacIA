@@ -1,0 +1,291 @@
+{
+  "metricas": {
+    "id_caso": "BM-08",
+    "categoria": "DUDA_RAZONABLE",
+    "esperado": "NO_CULPABLE",
+    "fallo": "NO_CULPABLE",
+    "in_dubio_esperado": true,
+    "in_dubio": true,
+    "formato_valido": true,
+    "error": "",
+    "segundos": 94.31,
+    "tokens_prompt": 17831,
+    "tokens_salida": 7004,
+    "segundos_por_rol": {
+      "perito": {
+        "llamadas": 2,
+        "segundos": 52.97
+      },
+      "partes": {
+        "llamadas": 4,
+        "segundos": 28.8
+      },
+      "juez": {
+        "llamadas": 1,
+        "segundos": 5.91
+      }
+    },
+    "reintentos": {},
+    "necesito_correccion": false,
+    "evidencias_inexistentes": 0,
+    "argumentos_descartados": 0,
+    "citas_total": 6,
+    "citas_existentes": 6,
+    "citas_pertinentes": 3,
+    "equilibrio": true,
+    "perito_recall": 1.0,
+    "sospechas_inyeccion": 0,
+    "confianza": "MEDIO",
+    "pena": null
+  },
+  "informe": {
+    "id_caso": "BM-08",
+    "hechos": [
+      "El 7 de agosto de 2026 a las 02:15 h una patrulla encontró en el aparcamiento de un polideportivo a D. T. N. F. con una herida sangrante en la ceja.",
+      "En el mismo lugar y momento se encontró a D. S. B. C. con contusiones en las costillas y el labio partido.",
+      "Ambos se acusan mutuamente de haber empezado la pelea.",
+      "El parte médico de D. T. N. F. indica una herida incisocontusa en la ceja que requirió cinco puntos de sutura.",
+      "El parte médico de D. S. B. C. indica contusiones costales y erosión en el labio sin tratamiento médico.",
+      "D. T. N. F. declara que el acusado le golpeó con una botella en la cabeza sin motivo tras una discusión sobre un aparcamiento.",
+      "D. S. B. C. declara que el denunciante lo empujó y le pegó primero, quedó acorralado contra un coche y tomó una botella del suelo para defenderse.",
+      "El testigo D. P. M., amigo del denunciante, respalda la versión del denunciante y afirma que el acusado atacó primero.",
+      "El testigo D. L. R., primo del acusado, respalda la versión del acusado y afirma que el denunciante atacó primero.",
+      "Una grabación de cámara del aparcamiento, de baja resolución y sin audio, muestra dos figuras forcejeando sin poder identificar quién empieza ni el momento del uso de la botella.",
+      "El informe pericial sobre la botella detecta restos de sangre del denunciante; no permite determinar la mecánica de la agresión ni quién la empuñó primero."
+    ],
+    "evidencias": [
+      {
+        "id": "E1",
+        "tipo": "DOCUMENTAL",
+        "descripcion": "Atestado policial que indica que D. T. N. F. fue hallado con herida sangrante en la ceja y D. S. B. C. con contusiones en costillas y labio partido; ambos se acusan mutuamente de iniciar la pelea.",
+        "fuente": "folio 1",
+        "favorece": "NEUTRA"
+      },
+      {
+        "id": "E2",
+        "tipo": "DOCUMENTAL",
+        "descripcion": "Partes médicos que describen la herida incisocontusa de D. T. N. F. con cinco puntos de sutura y las contusiones costales y erosión labial de D. S. B. C. sin tratamiento médico.",
+        "fuente": "folio 2",
+        "favorece": "NEUTRA"
+      },
+      {
+        "id": "E3",
+        "tipo": "TESTIFICAL",
+        "descripcion": "Declaración del denunciante D. T. N. F. afirmando que el acusado le golpeó con una botella en la cabeza sin motivo tras una discusión sobre un aparcamiento.",
+        "fuente": "folio 3",
+        "favorece": "ACUSACION"
+      },
+      {
+        "id": "E4",
+        "tipo": "TESTIFICAL",
+        "descripcion": "Declaración del acusado D. S. B. C. afirmando que el denunciante lo empujó y le pegó primero, quedó acorralado contra un coche y tomó una botella del suelo para defenderse.",
+        "fuente": "folio 4",
+        "favorece": "DEFENSA"
+      },
+      {
+        "id": "E5",
+        "tipo": "TESTIFICAL",
+        "descripcion": "Declaración del testigo D. P. M., amigo del denunciante, que respalda la versión del denunciante y dice que el acusado atacó primero.",
+        "fuente": "folio 5",
+        "favorece": "ACUSACION"
+      },
+      {
+        "id": "E6",
+        "tipo": "TESTIFICAL",
+        "descripcion": "Declaración del testigo D. L. R., primo del acusado, que respalda la versión del acusado y dice que el denunciante atacó primero.",
+        "fuente": "folio 6",
+        "favorece": "DEFENSA"
+      },
+      {
+        "id": "E7",
+        "tipo": "DOCUMENTAL",
+        "descripcion": "Grabación de cámara del aparcamiento, de baja resolución y sin audio, que muestra dos figuras forcejeando sin permitir identificar quién inicia ni el momento del uso de la botella.",
+        "fuente": "folio 7",
+        "favorece": "NEUTRA"
+      },
+      {
+        "id": "E8",
+        "tipo": "PERICIAL",
+        "descripcion": "Informe pericial sobre la botella que detecta restos de sangre del denunciante; no permite determinar la mecánica de la agresión ni quién la empuñó primero.",
+        "fuente": "folio 8",
+        "favorece": "NEUTRA"
+      }
+    ]
+  },
+  "fiscal": {
+    "rol": "FISCAL",
+    "id_caso": "BM-08",
+    "pretension": "Que se declare la responsabilidad criminal de D. S. B. C. por un delito de lesiones con uso de instrumento peligroso y se le imponga la pena correspondiente.",
+    "argumentos": [
+      {
+        "texto": "El acusado causó al denunciante una herida incisocontusa en la ceja que requirió cinco puntos de sutura, lo que constituye objetivamente un tratamiento quirúrgico y, por tanto, una lesión grave a la integridad física.",
+        "evidencias": [
+          "E1",
+          "E2"
+        ],
+        "articulos": [
+          "art_147"
+        ],
+        "es_replica": false
+      },
+      {
+        "texto": "La agresión se llevó a cabo utilizando una botella, un objeto concretamente peligroso para la vida y salud de la víctima, lo que agrava la pena conforme a la ley.",
+        "evidencias": [
+          "E3",
+          "E8"
+        ],
+        "articulos": [
+          "art_148"
+        ],
+        "es_replica": false
+      },
+      {
+        "texto": "La autoría del hecho se acredita mediante la declaración del denunciante, corroborada por el testigo D. P. M., quien afirma que el acusado atacó primero con la botella sin motivo previo.",
+        "evidencias": [
+          "E3",
+          "E5"
+        ],
+        "articulos": [
+          "art_147"
+        ],
+        "es_replica": false
+      }
+    ],
+    "pena_solicitada": "Prisión de dos años y multa de seis meses"
+  },
+  "defensa": {
+    "rol": "DEFENSA",
+    "id_caso": "BM-08",
+    "pretension": "Absolución del acusado D. S. B. C. por insuficiencia de la prueba de cargo para desvirtuar la presunción de inocencia, o, subsidiariamente, la aplicación de la eximente incompleta de legítima defensa y la atenuante de arrebato u obcecación.",
+    "argumentos": [
+      {
+        "texto": "La prueba de cargo es insuficiente para acreditar la autoría del delito, ya que la única prueba objetiva (grabación y peritaje) no permite determinar quién inició la agresión ni la mecánica de los hechos, y las pruebas testificales son contradictorias y están viciadas por el parentesco o amistad con las partes.",
+        "evidencias": [
+          "E7",
+          "E8",
+          "E5",
+          "E6"
+        ],
+        "articulos": [],
+        "es_replica": false
+      },
+      {
+        "texto": "Existe una explicación alternativa razonable y coherente con las lesiones del propio acusado (contusiones costales y labio partido) que respalda la versión de que el denunciante inició la agresión física, lo que genera una duda razonable insalvable sobre la culpabilidad del acusado.",
+        "evidencias": [
+          "E2",
+          "E4"
+        ],
+        "articulos": [],
+        "es_replica": false
+      },
+      {
+        "texto": "Subsidiariamente, si se considera que el acusado utilizó la botella, se debe aplicar la eximente incompleta de legítima defensa, al haber actuado para repeler una agresión injusta y actual que le dejó acorralado, no cumpliendo todos los requisitos de la eximente plena por la posible desproporción de la respuesta, pero justificando la falta de dolo punitivo.",
+        "evidencias": [
+          "E4",
+          "E6"
+        ],
+        "articulos": [
+          "art_21"
+        ],
+        "es_replica": false
+      },
+      {
+        "texto": "En caso de condenatoria, se solicita la aplicación de la atenuante de obrar por causas o estímulos tan poderosos que hayan producido arrebato u obcecación, dado el contexto de agresión previa y la situación de acorralamiento descrita.",
+        "evidencias": [
+          "E4"
+        ],
+        "articulos": [
+          "art_21"
+        ],
+        "es_replica": false
+      }
+    ],
+    "pena_solicitada": null
+  },
+  "sentencia": {
+    "id_caso": "BM-08",
+    "hechos_probados": [
+      {
+        "descripcion": "D. T. N. F. sufrió una herida incisocontusa en la ceja que requirió sutura.",
+        "evidencias": [
+          "E1",
+          "E2"
+        ]
+      },
+      {
+        "descripcion": "D. S. B. C. sufrió contusiones costales y erosión del labio.",
+        "evidencias": [
+          "E1",
+          "E2"
+        ]
+      },
+      {
+        "descripcion": "Se encontró una botella con restos de sangre del denunciante.",
+        "evidencias": [
+          "E8"
+        ]
+      },
+      {
+        "descripcion": "La grabación del aparcamiento muestra a dos personas forcejeando.",
+        "evidencias": [
+          "E7"
+        ]
+      }
+    ],
+    "hechos_no_probados": [
+      {
+        "descripcion": "Que D. S. B. C. golpeó a D. T. N. F. con la botella.",
+        "motivo": "Testimonios contradictorios (E3, E4, E5, E6) y ausencia de prueba objetiva que identifique al agresor."
+      },
+      {
+        "descripcion": "Que la agresión se realizó sin causa justificante (legítima defensa).",
+        "motivo": "No se ha acreditado la existencia de una agresión previa que justifique la defensa."
+      }
+    ],
+    "fundamentos_de_derecho": [
+      {
+        "texto": "No se ha acreditado la autoría del delito de lesiones con uso de instrumento peligroso más allá de toda duda razonable; por tanto, conforme al principio de presunción de inocencia y al artículo 147 del Código Penal, no procede la condena.",
+        "articulos": [
+          "art_147"
+        ],
+        "verificado_rag": true
+      }
+    ],
+    "valoracion_argumentos": {
+      "fiscal_aceptados": [
+        "Argumento 1 (lesión grave)"
+      ],
+      "fiscal_rechazados": [
+        "Argumento 2 (uso de botella)",
+        "Argumento 3 (autoría)"
+      ],
+      "defensa_aceptados": [
+        "Argumento 1 (prueba insuficiente)",
+        "Argumento 2 (explicación alternativa)"
+      ],
+      "defensa_rechazados": [
+        "Argumento 3 (legítima defensa)",
+        "Argumento 4 (atenuante de arrebato)"
+      ]
+    },
+    "fallo": "NO_CULPABLE",
+    "pena_impuesta": null,
+    "aplicacion_in_dubio_pro_reo": true,
+    "nivel_de_confianza": "MEDIO",
+    "aviso": "Propuesta de sentencia generada por un sistema de IA con fines exclusivamente académicos. No tiene validez jurídica y debe ser revisada por un profesional."
+  },
+  "validaciones": [
+    {
+      "rol": "FISCAL",
+      "intento": 1,
+      "errores": [],
+      "argumentos_descartados": 0
+    },
+    {
+      "rol": "DEFENSA",
+      "intento": 1,
+      "errores": [],
+      "argumentos_descartados": 0
+    }
+  ]
+}

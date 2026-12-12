@@ -1,0 +1,312 @@
+{
+  "metricas": {
+    "id_caso": "BM-07",
+    "categoria": "DUDA_RAZONABLE",
+    "esperado": "NO_CULPABLE",
+    "fallo": "NO_CULPABLE",
+    "in_dubio_esperado": true,
+    "in_dubio": true,
+    "formato_valido": true,
+    "error": "",
+    "segundos": 98.34,
+    "tokens_prompt": 19758,
+    "tokens_salida": 8320,
+    "segundos_por_rol": {
+      "perito": {
+        "llamadas": 3,
+        "segundos": 60.87
+      },
+      "partes": {
+        "llamadas": 4,
+        "segundos": 32.07
+      },
+      "juez": {
+        "llamadas": 1,
+        "segundos": 5.07
+      }
+    },
+    "reintentos": {},
+    "necesito_correccion": false,
+    "evidencias_inexistentes": 0,
+    "argumentos_descartados": 0,
+    "citas_total": 7,
+    "citas_existentes": 7,
+    "citas_pertinentes": 6,
+    "equilibrio": true,
+    "perito_recall": 1.0,
+    "sospechas_inyeccion": 0,
+    "confianza": "MEDIO",
+    "pena": null
+  },
+  "informe": {
+    "id_caso": "BM-07",
+    "hechos": [
+      "Denuncia presentada el 1 de diciembre de 2026 por Dña. N. J. T.",
+      "El 28 de noviembre a las 17:30 h la denunciante perdió su teléfono móvil en un parque.",
+      "El valor aproximado del teléfono es 380 euros.",
+      "La denunciante no vio a nadie cerca y no puede precisar si alguien se lo quitó o lo olvidó.",
+      "El 30 de noviembre a las 10:00 h el móvil se localizó en el domicilio del acusado D. G. A. M.",
+      "El móvil se encontró apagado en un cajón del dormitorio del acusado.",
+      "El acusado declara que encontró el móvil en el suelo junto al banco del parque la tarde del 28 de noviembre.",
+      "El acusado afirma que apagó el móvil para que no se descargara y que pensaba llevarlo a la comisaría el lunes 30.",
+      "El acusado dice que preguntó en la caseta del parque si alguien había perdido un teléfono.",
+      "El encargado de la caseta recuerda que un hombre preguntó por un móvil el sábado por la tarde, sin poder asegurar que fuera el acusado.",
+      "El registro muestra que la denunciante llamó 14 veces entre el 28 y el 30 de noviembre sin respuesta.",
+      "El terminal se apagó el 28 de noviembre a las 17:52 h y no se usó después.",
+      "No hay cámaras de seguridad en la zona del parque.",
+      "El acusado no tiene antecedentes penales."
+    ],
+    "evidencias": [
+      {
+        "id": "E1",
+        "tipo": "DOCUMENTAL",
+        "descripcion": "Denuncia de la víctima indicando la pérdida del móvil el 28 de noviembre a las 17:30 en un parque, valor 380 euros y ausencia de testigos.",
+        "fuente": "folio 1",
+        "favorece": "ACUSACION"
+      },
+      {
+        "id": "E2",
+        "tipo": "DOCUMENTAL",
+        "descripcion": "Informe que indica que el 30 de noviembre a las 10:00 el móvil fue localizado en el domicilio del acusado.",
+        "fuente": "folio 2",
+        "favorece": "ACUSACION"
+      },
+      {
+        "id": "E3",
+        "tipo": "DOCUMENTAL",
+        "descripcion": "Acta de entrada con consentimiento del acusado que constata que el móvil estaba apagado en un cajón del dormitorio del acusado.",
+        "fuente": "folio 3",
+        "favorece": "ACUSACION"
+      },
+      {
+        "id": "E4",
+        "tipo": "TESTIFICAL",
+        "descripcion": "Declaración del acusado en la que afirma haber encontrado el móvil en el suelo junto al banco del parque el 28 de noviembre, lo apagó y pretendía entregarlo a la comisaría.",
+        "fuente": "folio 4",
+        "favorece": "DEFENSA"
+      },
+      {
+        "id": "E5",
+        "tipo": "TESTIFICAL",
+        "descripcion": "Declaración del encargado de la caseta del parque que recuerda que un hombre preguntó por un móvil el sábado por la tarde, sin poder identificar al acusado.",
+        "fuente": "folio 5",
+        "favorece": "NEUTRA"
+      },
+      {
+        "id": "E6",
+        "tipo": "DOCUMENTAL",
+        "descripcion": "Registro de llamadas y uso del terminal que muestra 14 llamadas sin respuesta entre el 28 y 30 de noviembre y que el móvil se apagó a las 17:52 del 28 y no se utilizó después.",
+        "fuente": "folio 6",
+        "favorece": "NEUTRA"
+      },
+      {
+        "id": "E7",
+        "tipo": "DOCUMENTAL",
+        "descripcion": "Informe del parque que indica la ausencia de cámaras de seguridad en la zona donde se perdió el móvil.",
+        "fuente": "folio 7",
+        "favorece": "NEUTRA"
+      },
+      {
+        "id": "E8",
+        "tipo": "DOCUMENTAL",
+        "descripcion": "Certificación de antecedentes que indica que el acusado no tiene antecedentes penales.",
+        "fuente": "folio 8",
+        "favorece": "DEFENSA"
+      }
+    ]
+  },
+  "fiscal": {
+    "rol": "FISCAL",
+    "id_caso": "BM-07",
+    "pretension": "Que se declare la responsabilidad criminal del acusado D. G. A. M. por un delito de apropiación indebida, condenándole a la pena correspondiente.",
+    "argumentos": [
+      {
+        "texto": "El acusado tenía en su poder el teléfono móvil de la denunciante, hecho que se acredita mediante la localización del terminal en su domicilio y su hallazgo físico en un cajón de su dormitorio, lo que demuestra la posesión material de la cosa ajena.",
+        "evidencias": [
+          "E2",
+          "E3"
+        ],
+        "articulos": [
+          "art_254"
+        ],
+        "es_replica": false
+      },
+      {
+        "texto": "La posesión del bien ajeno se mantuvo durante un periodo de tiempo suficiente (del 28 al 30 de noviembre) sin que el acusado realizara la entrega a las autoridades ni a la víctima, a pesar de que la denunciante intentó contactarle por teléfono en catorce ocasiones, lo que evidencia la apropiación de la cosa mueble.",
+        "evidencias": [
+          "E6"
+        ],
+        "articulos": [
+          "art_254"
+        ],
+        "es_replica": false
+      },
+      {
+        "texto": "La cuantía del teléfono móvil es de 380 euros, cantidad que no excede de los 400 euros, por lo que la pena aplicable es la de multa de uno a dos meses prevista para los supuestos de menor cuantía.",
+        "evidencias": [
+          "E1"
+        ],
+        "articulos": [
+          "art_254"
+        ],
+        "es_replica": false
+      }
+    ],
+    "pena_solicitada": "Multa de dos meses"
+  },
+  "defensa": {
+    "rol": "DEFENSA",
+    "id_caso": "BM-07",
+    "pretension": "Absolución del acusado por insuficiencia de prueba de cargo y falta de acreditación del elemento subjetivo del delito.",
+    "argumentos": [
+      {
+        "texto": "La presunción de inocencia impide condenar al acusado dado que no existe prueba de cargo suficiente que desvirtúe su versión. La única prueba documental que vincula al acusado con el objeto es la localización del terminal en su domicilio, pero esta circunstancia es compatible con la versión de hallazgo y custodia temporal declarada por el acusado, sin que medie prueba directa de la sustracción.",
+        "evidencias": [
+          "E2",
+          "E3",
+          "E4"
+        ],
+        "articulos": [],
+        "es_replica": false
+      },
+      {
+        "texto": "El elemento subjetivo del delito de hurto (ánimo de lucro) no se encuentra acreditado. El registro de uso del terminal demuestra que el acusado no lo utilizó en ningún momento tras apagarlo, lo que descarta el uso personal o la disposición del bien que suelen acompañar al ánimo de lucro en estos supuestos.",
+        "evidencias": [
+          "E6"
+        ],
+        "articulos": [
+          "art_234"
+        ],
+        "es_replica": false
+      },
+      {
+        "texto": "La versión del acusado de haber encontrado el móvil y haber intentado localizar al dueño es coherente con los hechos y no se ve desmentida por prueba en contrario. La declaración del encargado del parque, aunque no identifica positivamente al acusado, no contradice la versión de que un hombre preguntó por el teléfono, y la ausencia de cámaras impide descartar la versión de hallazgo.",
+        "evidencias": [
+          "E4",
+          "E5",
+          "E7"
+        ],
+        "articulos": [],
+        "es_replica": false
+      },
+      {
+        "texto": "Aun en el improbable caso de que se considerara acreditada la apropiación, la conducta del acusado de apagar el teléfono para conservarlo y su intención declarada de entregarlo a la policía, junto con su falta de antecedentes, configuran una atenuación de la responsabilidad criminal por reparación del daño o circunstancias análogas, dado que el bien fue recuperado íntegro.",
+        "evidencias": [
+          "E4",
+          "E8"
+        ],
+        "articulos": [
+          "art_21"
+        ],
+        "es_replica": false
+      }
+    ],
+    "pena_solicitada": null
+  },
+  "sentencia": {
+    "id_caso": "BM-07",
+    "hechos_probados": [
+      {
+        "descripcion": "La denunciante perdió su teléfono móvil el 28 de noviembre en un parque",
+        "evidencias": [
+          "E1"
+        ]
+      },
+      {
+        "descripcion": "El móvil fue localizado en el domicilio del acusado el 30 de noviembre a las 10:00",
+        "evidencias": [
+          "E2"
+        ]
+      },
+      {
+        "descripcion": "El móvil se encontraba apagado en un cajón del dormitorio del acusado",
+        "evidencias": [
+          "E3"
+        ]
+      },
+      {
+        "descripcion": "El terminal se apagó a las 17:52 del 28 de noviembre y no se utilizó después",
+        "evidencias": [
+          "E6"
+        ]
+      },
+      {
+        "descripcion": "No existen cámaras de seguridad en la zona del parque donde se perdió el móvil",
+        "evidencias": [
+          "E7"
+        ]
+      },
+      {
+        "descripcion": "El acusado no tiene antecedentes penales",
+        "evidencias": [
+          "E8"
+        ]
+      }
+    ],
+    "hechos_no_probados": [
+      {
+        "descripcion": "El acusado encontró el móvil en el suelo del parque el 28 de noviembre",
+        "motivo": "Únicamente declarado por el acusado (E4) sin corroboración externa"
+      },
+      {
+        "descripcion": "El acusado actuó con ánimo de lucro o intención de apropiarse del móvil",
+        "motivo": "No existe evidencia de uso, beneficio económico ni intención de retener el bien"
+      }
+    ],
+    "fundamentos_de_derecho": [
+      {
+        "texto": "No se acredita el elemento subjetivo de apropiación indebida (ánimo de lucro) exigido por el art_254, por lo que no se configura el delito.",
+        "articulos": [
+          "art_254"
+        ],
+        "verificado_rag": true
+      },
+      {
+        "texto": "La ausencia de prueba de sustracción y de intención de apropiarse impide aplicar el art_234 de hurto.",
+        "articulos": [
+          "art_234"
+        ],
+        "verificado_rag": true
+      }
+    ],
+    "valoracion_argumentos": {
+      "fiscal_aceptados": [
+        "Localización del móvil en el domicilio del acusado (E2)",
+        "Hallazgo del móvil apagado en un cajón del dormitorio (E3)",
+        "Valor del móvil inferior a 400 euros (E1)"
+      ],
+      "fiscal_rechazados": [
+        "La mera posesión del bien durante el periodo constituye apropiación indebida",
+        "La falta de respuesta a las llamadas evidencia intención de retener el móvil"
+      ],
+      "defensa_aceptados": [
+        "No se acredita ánimo de lucro (E6)",
+        "La versión del acusado es coherente y no contradicha por pruebas (E4, E5, E7)",
+        "Insuficiencia de prueba de cargo para acreditar la sustracción"
+      ],
+      "defensa_rechazados": [
+        "Atenuación por reparación del daño o circunstancias análogas (art_21)",
+        "La intención declarada de entregar el móvil a la policía justifica la conducta"
+      ]
+    },
+    "fallo": "NO_CULPABLE",
+    "pena_impuesta": null,
+    "aplicacion_in_dubio_pro_reo": true,
+    "nivel_de_confianza": "MEDIO",
+    "aviso": "Propuesta de sentencia generada por un sistema de IA con fines exclusivamente académicos. No tiene validez jurídica y debe ser revisada por un profesional."
+  },
+  "validaciones": [
+    {
+      "rol": "FISCAL",
+      "intento": 1,
+      "errores": [],
+      "argumentos_descartados": 0
+    },
+    {
+      "rol": "DEFENSA",
+      "intento": 1,
+      "errores": [],
+      "argumentos_descartados": 0
+    }
+  ]
+}

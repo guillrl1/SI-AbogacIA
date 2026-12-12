@@ -7,7 +7,7 @@ Fiscal y Defensor trabajan en dos pasos (más fiable con modelos locales de 3-8B
 *tool calling* nativo):
 
 1. el agente formula 2-4 consultas al Código Penal en lenguaje jurídico (salida estructurada);
-2. se recuperan los artículos con la herramienta de consulta legal (búsqueda híbrida) y se
+2. se recuperan los artículos con la herramienta de consulta legal (búsqueda vectorial) y se
    redacta el escrito con esos artículos y la lista de evidencias válidas a la vista.
 """
 
@@ -18,6 +18,7 @@ from concurrent.futures import ThreadPoolExecutor
 from typing import Callable, Optional
 
 from abogacia.agentes import prompts
+from abogacia.agentes.citas import limpiar_consulta
 from abogacia.agentes.esquemas import (
     ConsultasLLM,
     EscritoLLM,
@@ -31,7 +32,7 @@ from abogacia.agentes.esquemas import (
 )
 from abogacia.grafo.estado import Agentes, EstadoJuicio, Nodo
 from abogacia.ingesta import envolver
-from abogacia.llm import LLM
+from abogacia.llm import LLM, LLMError
 from abogacia.rag.consulta import ConsultaLegal, Resultado
 from abogacia.schemas import Escrito
 
@@ -41,6 +42,17 @@ ROL_A_CLAVE = {"FISCAL": "escrito_fiscal", "DEFENSA": "escrito_defensa"}
 def detectar_id_caso(expediente: str) -> str:
     m = re.search(r"\b([A-Z]{2,4}-\d{2,4}(?:-\d+)?)\b", expediente)
     return m.group(1) if m else "EXP-SIN-ID"
+
+
+def _consultas_utiles(r: ConsultasLLM) -> list[str]:
+    """Las consultas sin números de artículo; si no queda ninguna, pide al modelo que las reformule."""
+    utiles = [limpia for c in r.consultas if (limpia := limpiar_consulta(c))]
+    if not utiles:
+        raise ValueError(
+            "Las consultas no pueden ser números de artículo. Describe con palabras la conducta o la figura que buscas, "
+            "por ejemplo «delito de hurto de cosa mueble ajena con ánimo de lucro»."
+        )
+    return utiles
 
 
 # ---------------------------------------------------------------------------------------
@@ -78,10 +90,16 @@ def crear_parte(rol: str, llm: LLM, consulta: Optional[ConsultaLegal], usar_rag:
             f"{prompts.matriz(estado['informe_pericial'])}\n\n"
             f"Formula entre 2 y 4 consultas al Código Penal, en lenguaje jurídico técnico (por ejemplo «delito de hurto de "
             f"cosa mueble ajena con ánimo de lucro»), para localizar los artículos que necesitas para {_OBJETIVO[rol]}. "
+            "Describe la conducta o la figura jurídica con palabras; no escribas números de artículo. "
             'Responde con JSON: {"consultas": ["...", "..."]}.'
         )
-        r = llm.estructurado("partes", sistema, usuario, ConsultasLLM)
-        return [c.strip() for c in r.consultas if c.strip()]
+        try:
+            return llm.estructurado("partes", sistema, usuario, ConsultasLLM, _consultas_utiles)
+        except LLMError:
+            # El modelo insiste en citar números: se busca por lo que pasó, que sí describe la conducta
+            informe = estado["informe_pericial"]
+            relato = " ".join([*informe.hechos, *(e.descripcion for e in informe.evidencias)])
+            return [limpiar_consulta(relato)[:500]]
 
     def nodo(estado: EstadoJuicio) -> dict:
         informe = estado["informe_pericial"]

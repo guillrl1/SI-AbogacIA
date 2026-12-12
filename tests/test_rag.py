@@ -5,7 +5,7 @@ import pytest
 from abogacia.rag.boe_parser import cargar_articulos
 from abogacia.rag.chunking import trocear, trocear_articulo
 from abogacia.rag.consulta import ConsultaLegal
-from abogacia.rag.embeddings import HashEmbedder
+from abogacia.rag.embeddings import EmbeddingError, HashEmbedder
 from abogacia.rag.indice import construir_indice, guardar_jsonl
 
 FIXTURE = Path(__file__).parent / "fixtures" / "mini_codigo_penal.xml"
@@ -136,3 +136,36 @@ def test_indice_de_sentence_transformers_sin_la_libreria_degrada_a_palabras_clav
     assert "sentence-transformers" in cl.aviso and "scripts.indexar" in cl.aviso
     with pytest.raises(ImportError):
         cl.buscar("hurto", modo="vectorial")
+
+
+def _consulta_con_indice(tmp_path, articulos, embedder):
+    ruta_jsonl = tmp_path / "articulos.jsonl"
+    guardar_jsonl((a.to_dict() for a in articulos), ruta_jsonl)
+    construir_indice(trocear(articulos), HashEmbedder(), tmp_path / "chroma", "test", verbose=False)
+    return ConsultaLegal(tmp_path / "chroma", "test", ruta_jsonl, embedder)
+
+
+def test_los_agentes_buscan_solo_en_vectorial_si_hay_indice(tmp_path, articulos, monkeypatch):
+    cl = _consulta_con_indice(tmp_path, articulos, HashEmbedder())
+
+    def no_usar(*_):
+        raise AssertionError("con índice vectorial no se deben mezclar palabras clave")
+
+    monkeypatch.setattr(cl, "_ranking_palabras", no_usar)
+    assert cl.buscar_varias(["tomar cosas muebles ajenas con ánimo de lucro"], k_por_consulta=2)
+
+
+def test_los_agentes_sin_indice_buscan_por_palabras_clave(tmp_path, articulos):
+    cl = _consulta_sin_indice(tmp_path, articulos)
+    assert cl.buscar_varias(["hurto de cosas muebles ajenas"])[0].articulo_id == "art_234"
+    assert "Sin índice vectorial" in cl.aviso
+
+
+def test_los_agentes_si_fallan_los_embeddings_buscan_por_palabras_clave(tmp_path, articulos):
+    class EmbedderCaido(HashEmbedder):
+        def consulta(self, texto):
+            raise EmbeddingError("Ollama no responde.")
+
+    cl = _consulta_con_indice(tmp_path, articulos, EmbedderCaido())
+    assert cl.buscar_varias(["hurto de cosas muebles ajenas"])[0].articulo_id == "art_234"
+    assert "solo la búsqueda por palabras clave" in cl.aviso

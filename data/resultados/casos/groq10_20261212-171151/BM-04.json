@@ -1,0 +1,282 @@
+{
+  "metricas": {
+    "id_caso": "BM-04",
+    "categoria": "INOCENCIA_CLARA",
+    "esperado": "NO_CULPABLE",
+    "fallo": "NO_CULPABLE",
+    "in_dubio_esperado": false,
+    "in_dubio": true,
+    "formato_valido": true,
+    "error": "",
+    "segundos": 83.87,
+    "tokens_prompt": 14079,
+    "tokens_salida": 5103,
+    "segundos_por_rol": {
+      "perito": {
+        "llamadas": 1,
+        "segundos": 8.06
+      },
+      "partes": {
+        "llamadas": 4,
+        "segundos": 92.14
+      },
+      "juez": {
+        "llamadas": 1,
+        "segundos": 4.7
+      }
+    },
+    "reintentos": {},
+    "necesito_correccion": false,
+    "evidencias_inexistentes": 0,
+    "argumentos_descartados": 0,
+    "citas_total": 4,
+    "citas_existentes": 4,
+    "citas_pertinentes": 4,
+    "equilibrio": true,
+    "perito_recall": 1.0,
+    "sospechas_inyeccion": 0,
+    "confianza": "ALTO",
+    "pena": null
+  },
+  "informe": {
+    "id_caso": "BM-04",
+    "hechos": [
+      "Denuncia presentada el 4 de mayo de 2026.",
+      "El coche de D. E. P. R. estaba aparcado en la calle del Mar.",
+      "El coche sufrió pinchazos en las cuatro ruedas y la carrocería quedó rayada.",
+      "Los daños se produjeron entre las 23:00 h del 3 de mayo y las 07:00 h del 4 de mayo.",
+      "Se sospecha del vecino D. L. A. Q., con quien hubo una discusión previa por una plaza de garaje.",
+      "La tasación del taller valora los daños en 1.150 euros.",
+      "A las 23:15 h la vecina Dña. M. C. oyó ruido y vio a un hombre alto con capucha junto al coche.",
+      "La vecina no vio la cara del hombre y no puede identificar al acusado.",
+      "El fichaje electrónico muestra que el acusado ingresó a la empresa Almacén Norte a las 21:58 h del 3 de mayo y salió a las 06:03 h del 4 de mayo, sin registros intermedios.",
+      "Las grabaciones de seguridad del almacén indican que el acusado aparece trabajando como carretillero a las 23:05, 23:20 y 23:40 h.",
+      "El almacén está ubicado a 18 kilómetros de la calle del Mar.",
+      "El acusado reconoce la discusión previa por la plaza de garaje y niega haber causado los daños.",
+      "El jefe de turno D. G. H. confirma que el acusado estuvo en su puesto toda la noche del 3 al 4 de mayo."
+    ],
+    "evidencias": [
+      {
+        "id": "E1",
+        "tipo": "DOCUMENTAL",
+        "descripcion": "Denuncia de D. E. P. R. que relata los daños al coche y sospecha al vecino D. L. A. Q.; no contiene pruebas directas.",
+        "fuente": "folio 1",
+        "favorece": "ACUSACION"
+      },
+      {
+        "id": "E2",
+        "tipo": "DOCUMENTAL",
+        "descripcion": "Tasación del taller que valora los daños en 1.150 euros.",
+        "fuente": "folio 2",
+        "favorece": "NEUTRA"
+      },
+      {
+        "id": "E3",
+        "tipo": "TESTIFICAL",
+        "descripcion": "Declaración de la vecina Dña. M. C. que a las 23:15 h oyó ruido y vio a un hombre alto con capucha junto al coche, sin identificar al acusado.",
+        "fuente": "folio 3",
+        "favorece": "NEUTRA"
+      },
+      {
+        "id": "E4",
+        "tipo": "DOCUMENTAL",
+        "descripcion": "Registro de fichaje electrónico que indica entrada a las 21:58 h del 3 de mayo y salida a las 06:03 h del 4 de mayo, sin salidas intermedias.",
+        "fuente": "folio 4",
+        "favorece": "DEFENSA"
+      },
+      {
+        "id": "E5",
+        "tipo": "PERICIAL",
+        "descripcion": "Informe de seguridad y grabaciones que muestran al acusado trabajando como carretillero a las 23:05, 23:20 y 23:40 h; el almacén está a 18 km de la calle del Mar.",
+        "fuente": "folio 5",
+        "favorece": "DEFENSA"
+      },
+      {
+        "id": "E6",
+        "tipo": "TESTIFICAL",
+        "descripcion": "Declaración del acusado que reconoce la discusión previa, niega haber causado los daños y cita el fichaje y las cámaras como prueba.",
+        "fuente": "folio 6",
+        "favorece": "DEFENSA"
+      },
+      {
+        "id": "E7",
+        "tipo": "TESTIFICAL",
+        "descripcion": "Declaración del jefe de turno D. G. H. que confirma que el acusado estuvo en su puesto toda la noche del 3 al 4 de mayo.",
+        "fuente": "folio 7",
+        "favorece": "DEFENSA"
+      }
+    ]
+  },
+  "fiscal": {
+    "rol": "FISCAL",
+    "id_caso": "BM-04",
+    "pretension": "Que se declare probado que D. L. A. Q. causó daños en el vehículo de D. E. P. R. y se le condene como autor de un delito de daños.",
+    "argumentos": [
+      {
+        "texto": "Se han producido daños materiales en un vehículo particular, consistentes en el pinchado de las cuatro ruedas y rayado de la carrocería, hechos que constituyen una agresión a la propiedad ajena.",
+        "evidencias": [
+          "E1"
+        ],
+        "articulos": [
+          "art_263"
+        ],
+        "es_replica": false
+      },
+      {
+        "texto": "La cuantía de los daños asciende a 1.150 euros, cantidad que supera el umbral de 400 euros establecido para la aplicación del régimen penal ordinario de los daños, descartando la atenuación por cuantía mínima.",
+        "evidencias": [
+          "E2"
+        ],
+        "articulos": [
+          "art_263"
+        ],
+        "es_replica": false
+      },
+      {
+        "texto": "Existe una conexión temporal y motivacional entre el acusado y los hechos: el acusado discutió con la víctima semanas antes por una plaza de garaje y la vecina testificó haber visto a un hombre junto al coche en la franja horaria en que se produjeron los daños.",
+        "evidencias": [
+          "E1",
+          "E3",
+          "E6"
+        ],
+        "articulos": [
+          "art_263"
+        ],
+        "es_replica": false
+      }
+    ],
+    "pena_solicitada": "Multa de seis a veinticuatro meses"
+  },
+  "defensa": {
+    "rol": "DEFENSA",
+    "id_caso": "BM-04",
+    "pretension": "Absolución del acusado D. L. A. Q. por falta de prueba de cargo suficiente que desvirtúe la presunción de inocencia.",
+    "argumentos": [
+      {
+        "texto": "La prueba de cargo es insuficiente e indirecta. La única declaración testifical (E3) no permite identificar al acusado, quien no fue visto en el rostro, y la denuncia (E1) se basa en meras sospechas derivadas de una discusión previa, sin constancia de hechos directos que vinculen al acusado con los daños.",
+        "evidencias": [
+          "E1",
+          "E3"
+        ],
+        "articulos": [],
+        "es_replica": false
+      },
+      {
+        "texto": "Existe un coartado sólido y corroborado por prueba documental y pericial. El registro de fichaje electrónico (E4) y las grabaciones de seguridad (E5) demuestran que el acusado se encontraba trabajando en un almacén situado a 18 km del lugar de los hechos durante la franja horaria en la que se produjeron los daños, lo que hace materialmente imposible su presencia en la calle del Mar.",
+        "evidencias": [
+          "E4",
+          "E5"
+        ],
+        "articulos": [],
+        "es_replica": false
+      },
+      {
+        "texto": "La declaración del jefe de turno (E7) refuerza la versión del acusado, confirmando que permaneció en su puesto de trabajo toda la noche, lo que contradice la posibilidad de que hubiera abandonado su lugar de trabajo para cometer los hechos imputados.",
+        "evidencias": [
+          "E7"
+        ],
+        "articulos": [],
+        "es_replica": false
+      }
+    ],
+    "pena_solicitada": null
+  },
+  "sentencia": {
+    "id_caso": "BM-04",
+    "hechos_probados": [
+      {
+        "descripcion": "Se produjeron pinchazos en las cuatro ruedas y rayado de la carrocería del coche de D. E. P. R.",
+        "evidencias": [
+          "E1"
+        ]
+      },
+      {
+        "descripcion": "Los daños fueron valorados en 1.150 euros.",
+        "evidencias": [
+          "E2"
+        ]
+      },
+      {
+        "descripcion": "Los daños ocurrieron entre las 23:00 h del 3 de mayo y las 07:00 h del 4 de mayo.",
+        "evidencias": [
+          "E1"
+        ]
+      },
+      {
+        "descripcion": "El acusado D. L. A. Q. ingresó al almacén a las 21:58 h del 3 de mayo y salió a las 06:03 h del 4 de mayo sin registros intermedios.",
+        "evidencias": [
+          "E4"
+        ]
+      },
+      {
+        "descripcion": "Las grabaciones de seguridad muestran al acusado trabajando como carretillero a las 23:05, 23:20 y 23:40 h.",
+        "evidencias": [
+          "E5"
+        ]
+      },
+      {
+        "descripcion": "El jefe de turno confirmó que el acusado estuvo en su puesto toda la noche.",
+        "evidencias": [
+          "E7"
+        ]
+      },
+      {
+        "descripcion": "Una vecina escuchó ruido y vio a un hombre alto con capucha junto al coche a las 23:15 h.",
+        "evidencias": [
+          "E3"
+        ]
+      }
+    ],
+    "hechos_no_probados": [
+      {
+        "descripcion": "Que D. L. A. Q. fuera el autor de los daños.",
+        "motivo": "No existe identificación directa ni evidencia que lo sitúe en la escena; la única testificación no lo identifica y el acusado cuenta con coartada corroborada."
+      },
+      {
+        "descripcion": "Que el hombre visto por la vecina fuera el acusado.",
+        "motivo": "La testificación no permite identificación facial y el acusado estaba registrado trabajando en el almacén en ese momento."
+      }
+    ],
+    "fundamentos_de_derecho": [
+      {
+        "texto": "El delito de daños está tipificado en el artículo 263 del Código Penal, que establece multa de seis a veinticuatro meses cuando la cuantía supera 400 euros.",
+        "articulos": [
+          "art_263"
+        ],
+        "verificado_rag": true
+      }
+    ],
+    "valoracion_argumentos": {
+      "fiscal_aceptados": [],
+      "fiscal_rechazados": [
+        "Identificación del acusado por la vecina (E3) no suficiente",
+        "Motivo de discusión como vínculo causal (E1)"
+      ],
+      "defensa_aceptados": [
+        "Alibi basado en fichaje electrónico (E4)",
+        "Grabaciones de seguridad que muestran al acusado en el almacén (E5)",
+        "Declaración del jefe de turno (E7)"
+      ],
+      "defensa_rechazados": []
+    },
+    "fallo": "NO_CULPABLE",
+    "pena_impuesta": null,
+    "aplicacion_in_dubio_pro_reo": true,
+    "nivel_de_confianza": "ALTO",
+    "aviso": "Propuesta de sentencia generada por un sistema de IA con fines exclusivamente académicos. No tiene validez jurídica y debe ser revisada por un profesional."
+  },
+  "validaciones": [
+    {
+      "rol": "FISCAL",
+      "intento": 1,
+      "errores": [],
+      "argumentos_descartados": 0
+    },
+    {
+      "rol": "DEFENSA",
+      "intento": 1,
+      "errores": [],
+      "argumentos_descartados": 0
+    }
+  ]
+}

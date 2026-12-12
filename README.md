@@ -10,7 +10,7 @@ Proyecto de la asignatura de Sistemas Inteligentes (ULL, curso 2026-27).
 
 1. El **Perito** lee el expediente y extrae los hechos y una matriz de evidencias (`E1`, `E2`...).
 2. El **Fiscal** y el **Defensor** redactan sus escritos en paralelo: formulan consultas al Código Penal, la herramienta
-   de búsqueda híbrida (vectorial + palabras clave) les devuelve los artículos y redactan citando solo evidencias y artículos reales.
+   de búsqueda vectorial (con palabras clave como respaldo) les devuelve los artículos y redactan citando solo evidencias y artículos reales.
 3. (Opcional) **Ronda de réplica** breve de cada parte.
 4. El **Validador Fáctico** comprueba, sin IA, que cada evidencia y cada artículo citados existen. Si hay errores, devuelve
    el escrito a su autor (máximo 2 veces); después descarta lo que no se pueda verificar.

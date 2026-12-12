@@ -25,7 +25,7 @@ flowchart TD
 | Nodo | Implementación | Modelo (perfil `estandar`) |
 |---|---|---|
 | `perito` | LLM con salida estructurada (`InformeLLM`); el código asigna los IDs `E1..En` y el `id_caso` | `llama3.2:3b` |
-| `fiscal`, `defensor` | LLM en dos pasos: formula consultas al Código Penal → búsqueda híbrida → redacta el `Escrito` | `qwen2.5:7b` (ambos) |
+| `fiscal`, `defensor` | LLM en dos pasos: formula consultas al Código Penal → búsqueda vectorial → redacta el `Escrito` | `qwen2.5:7b` (ambos) |
 | `replica` (opcional) | Una réplica breve de cada parte, en paralelo, entre los escritos y el Validador | `qwen2.5:7b` |
 | `validador` | **Determinista, sin IA** (`abogacia/grafo/validador.py`) | — |
 | `juez` | LLM de otra familia; recibe solo la matriz y los escritos ya verificados (no el expediente en bruto) | `llama3.1:8b` |

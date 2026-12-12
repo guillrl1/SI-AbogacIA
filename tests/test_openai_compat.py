@@ -1,11 +1,14 @@
 """Backend compatible con OpenAI (modo nube opcional, p. ej. Groq) contra un servidor simulado."""
 
+import copy
+
 import pytest
 
 from abogacia import llm as modulo_llm
 from abogacia.benchmark import cargar_casos
+from abogacia.agentes.esquemas import ConsultasLLM, EscritoLLM, InformeLLM, ReplicaLLM, SentenciaLLM
 from abogacia.evaluacion import evaluar_caso
-from abogacia.llm import LLM, LLMError, OpenAICompatBackend
+from abogacia.llm import LLM, LLMError, OpenAICompatBackend, esquema_para_llm
 from abogacia.pipeline import Opciones, Pipeline
 from tests.fake_openai import ServidorOpenAIFalso
 from tests.guion import Guion
@@ -72,3 +75,136 @@ def test_pipeline_completo_con_429_y_json_schema_rechazado():
         caso = next(c for c in cargar_casos() if c.id_caso == "BM-01")
         r = evaluar_caso(pipeline, caso)
     assert r.error == "" and r.formato_valido
+
+
+def _objetos(nodo):
+    if isinstance(nodo, dict):
+        if nodo.get("type") == "object":
+            yield nodo
+        for v in nodo.values():
+            yield from _objetos(v)
+    elif isinstance(nodo, list):
+        for v in nodo:
+            yield from _objetos(v)
+
+
+@pytest.mark.parametrize("modelo", [InformeLLM, ConsultasLLM, EscritoLLM, ReplicaLLM, SentenciaLLM])
+def test_el_esquema_estricto_cumple_lo_que_exige_groq(modelo):
+    """En modo estricto cada objeto lista todas sus propiedades en ``required`` y no admite otras."""
+    esquema = esquema_para_llm(modelo)
+    original = copy.deepcopy(esquema)
+    enviado = OpenAICompatBackend._formato("json_schema", esquema)["json_schema"]["schema"]
+    for objeto in _objetos(enviado):
+        assert objeto["additionalProperties"] is False
+        assert set(objeto["required"]) == set(objeto["properties"])
+    assert esquema == original  # el esquema original se reutiliza en el prompt de reserva
+
+
+# --- Revisión del 12-12: diagnóstico del 400, límites y Google AI Studio --------------------------
+
+
+def test_el_400_se_registra_con_el_motivo_y_solo_degrada_ese_modelo(caplog):
+    with ServidorOpenAIFalso(lambda p: '{"x": "ok"}', rechaza_formatos={"json_schema"}, rechaza_formatos_de={"m1"}) as srv:
+        b = OpenAICompatBackend(srv.url, api_key="k", timeout=5)
+        with caplog.at_level("WARNING"):
+            b.chat("m1", MSGS, esquema=ESQ, temperatura=0.0, num_ctx=4096)
+        b.chat("m2", MSGS, esquema=ESQ, temperatura=0.0, num_ctx=4096)
+    tipos = [(p["model"], p["response_format"]["type"]) for p in srv.peticiones]
+    assert tipos == [("m1", "json_schema"), ("m1", "json_object"), ("m2", "json_schema")]
+    assert "no soportado (json_schema strict)" in caplog.text  # el motivo del servidor queda en el log
+    assert any("m1" in i and "json_schema -> json_object" in i for i in b.incidencias)
+
+
+def test_parametro_rechazado_se_quita_y_se_recuerda():
+    with ServidorOpenAIFalso(lambda p: '{"x": "ok"}', rechaza_params={"seed"}) as srv:
+        b, r = _chat(srv)
+        b.chat("m", MSGS, esquema=ESQ, temperatura=0.0, num_ctx=4096)
+    assert r.texto == '{"x": "ok"}'
+    assert ["seed" in p for p in srv.peticiones] == [True, False, False]
+    assert srv.peticiones[1]["response_format"]["type"] == "json_schema"  # no se degrada el formato por el seed
+
+
+def test_espera_que_indica_gemini_en_el_cuerpo(sin_esperas):
+    cuerpo = {"error": {"code": 429, "status": "RESOURCE_EXHAUSTED", "details": [{"retryDelay": "37s"}]}}
+    with ServidorOpenAIFalso(lambda p: '{"x": "ok"}', fallos=[(429, {}, cuerpo)]) as srv:
+        _chat(srv)
+    assert sin_esperas == [37.5]
+
+
+def test_espera_que_indica_groq_en_el_cuerpo_y_cabeceras_de_limite(sin_esperas, caplog):
+    cuerpo = {"error": {"message": "Rate limit reached for model on tokens per minute (TPM): Limit 8000, Used 7900. Please try again in 1m2.5s."}}
+    cab = {"x-ratelimit-limit-tokens": "8000", "x-ratelimit-remaining-tokens": "100"}
+    with ServidorOpenAIFalso(lambda p: '{"x": "ok"}', fallos=[(429, cab, cuerpo)]) as srv:
+        with caplog.at_level("WARNING"):
+            b, _ = _chat(srv)
+    assert sin_esperas == [60.0]  # 62,5 s recortados al tope de 60
+    assert "limit-tokens=8000" in caplog.text and "remaining-tokens=100" in caplog.text
+    assert any("limit-tokens=8000" in i for i in b.incidencias)
+
+
+def test_max_intentos_configurable():
+    with ServidorOpenAIFalso(lambda p: "{}", fallos=[(429, {})] * 10) as srv:
+        b = OpenAICompatBackend(srv.url, api_key="k", timeout=5, max_intentos=8)
+        with pytest.raises(LLMError, match="tras 8 intentos"):
+            b.chat("m", MSGS, esquema=ESQ, temperatura=0.0, num_ctx=4096)
+        assert len(srv.peticiones) == 8
+
+
+def test_reasoning_effort_se_envia_si_se_configura():
+    with ServidorOpenAIFalso(lambda p: '{"x": "ok"}') as srv:
+        OpenAICompatBackend(srv.url, api_key="k", timeout=5, reasoning_effort="low").chat(
+            "m", MSGS, esquema=ESQ, temperatura=0.0, num_ctx=4096)
+        OpenAICompatBackend(srv.url, api_key="k", timeout=5, reasoning_effort="").chat(
+            "m", MSGS, esquema=ESQ, temperatura=0.0, num_ctx=4096)
+    assert srv.peticiones[0]["reasoning_effort"] == "low" and "reasoning_effort" not in srv.peticiones[1]
+
+
+def test_esquema_estricto_sin_restricciones_de_longitud():
+    estricto = OpenAICompatBackend._formato("json_schema", esquema_para_llm(InformeLLM))["json_schema"]["schema"]
+    texto = str(estricto)
+    for clave in ("minLength", "maxLength", "minItems", "maxItems"):
+        assert f"'{clave}'" not in texto
+
+
+def test_modelos_de_gemini_sin_prefijo(monkeypatch):
+    class R:
+        status_code = 200
+        def raise_for_status(self): pass
+        def json(self): return {"data": [{"id": "models/gemini-x-flash"}, {"id": "otro"}]}
+    monkeypatch.setattr(modulo_llm.requests, "get", lambda *a, **k: R())
+    assert OpenAICompatBackend("http://x/v1", api_key="k").modelos() == ["gemini-x-flash", "otro"]
+
+
+def test_la_clave_se_lee_de_la_variable_indicada(monkeypatch):
+    import importlib
+
+    from abogacia import config
+    monkeypatch.setenv("LLM_API_KEY_VAR", "GOOGLE_AI_STUDIO_API_KEY")
+    monkeypatch.setenv("GOOGLE_AI_STUDIO_API_KEY", "clave-de-prueba")
+    monkeypatch.setenv("LLM_API_KEY", "otra")
+    try:
+        assert importlib.reload(config).LLM_API_KEY == "clave-de-prueba"
+    finally:
+        monkeypatch.delenv("LLM_API_KEY_VAR")
+        monkeypatch.delenv("GOOGLE_AI_STUDIO_API_KEY")
+        monkeypatch.delenv("LLM_API_KEY")
+        importlib.reload(config)
+
+
+def test_json_generado_que_no_cumple_el_esquema_no_baja_de_modo():
+    """Groq devuelve 400 json_validate_failed cuando el MODELO falla al generar: se reintenta en el mismo modo."""
+    cuerpo = {"error": {"message": "Generated JSON does not match the expected schema.", "type": "invalid_request_error",
+                        "code": "json_validate_failed", "failed_generation": '{"x": '}}
+    with ServidorOpenAIFalso(lambda p: '{"x": "ok"}', fallos=[(400, {}, cuerpo)]) as srv:
+        b = OpenAICompatBackend(srv.url, api_key="k", timeout=5)
+        llm = LLM(b, {"perito": "m", "partes": "m", "juez": "m"}, cache=False)
+        from pydantic import BaseModel
+
+        class X(BaseModel):
+            x: str
+
+        assert llm.estructurado("perito", "s", "u", X).x == "ok"
+    assert [p["response_format"]["type"] for p in srv.peticiones] == ["json_schema", "json_schema"]
+    assert b._modos.get("m", 0) == 0
+    assert llm.uso.como_dict()["reintentos_formato"] == {"perito": 1}
+    assert any("no cumple el esquema" in i for i in b.incidencias)

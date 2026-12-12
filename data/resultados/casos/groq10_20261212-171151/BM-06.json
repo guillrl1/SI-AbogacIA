@@ -1,0 +1,276 @@
+{
+  "metricas": {
+    "id_caso": "BM-06",
+    "categoria": "DUDA_RAZONABLE",
+    "esperado": "NO_CULPABLE",
+    "fallo": "NO_CULPABLE",
+    "in_dubio_esperado": true,
+    "in_dubio": true,
+    "formato_valido": true,
+    "error": "",
+    "segundos": 86.83,
+    "tokens_prompt": 16741,
+    "tokens_salida": 6685,
+    "segundos_por_rol": {
+      "perito": {
+        "llamadas": 2,
+        "segundos": 31.78
+      },
+      "partes": {
+        "llamadas": 4,
+        "segundos": 47.6
+      },
+      "juez": {
+        "llamadas": 1,
+        "segundos": 3.79
+      }
+    },
+    "reintentos": {},
+    "necesito_correccion": false,
+    "evidencias_inexistentes": 0,
+    "argumentos_descartados": 0,
+    "citas_total": 5,
+    "citas_existentes": 5,
+    "citas_pertinentes": 2,
+    "equilibrio": true,
+    "perito_recall": 1.0,
+    "sospechas_inyeccion": 0,
+    "confianza": "BAJO",
+    "pena": null
+  },
+  "informe": {
+    "id_caso": "BM-06",
+    "hechos": [
+      "18 de noviembre de 2026 a las 23:50 h se produjo un robo en la calle del Olmo.",
+      "La víctima Dña. A. B. R. denunció que un hombre le arrebató el bolso con 120 euros y su móvil tras empujarla contra la pared.",
+      "El agresor huyó corriendo hacia la calle del Sauce.",
+      "La víctima describió al agresor como hombre alto, con gorra y capucha, sin poder ver su cara.",
+      "El parte médico constató erosiones leves en la rodilla y en la palma de la mano, compatibles con empujón y caída.",
+      "El testigo D. V. P. L. observó desde su balcón, a unos 35 metros de distancia y de noche, a un hombre que huía.",
+      "El testigo identificó al hombre como D. R. O. S., vecino del barrio, por su forma de correr y una chaqueta roja vista en otras ocasiones.",
+      "La farola de la calle del Olmo estaba fundida desde el 9 de noviembre, con orden de reparación pendiente.",
+      "La distancia entre el balcón del testigo y el lugar del robo es de 35 metros.",
+      "El 19 de noviembre se realizó acta de registro del domicilio del acusado y no se hallaron el bolso, el móvil, el dinero, ninguna gorra ni ninguna chaqueta roja.",
+      "El acusado declaró que estaba en casa con su madre esa noche.",
+      "La madre del acusado confirmó que su hijo estuvo en casa toda la noche.",
+      "En la rueda de reconocimiento la víctima no reconoció a ninguno de los participantes, incluido el acusado."
+    ],
+    "evidencias": [
+      {
+        "id": "E1",
+        "tipo": "DOCUMENTAL",
+        "descripcion": "Atestado policial que indica fecha, hora, lugar del robo, objetos sustraídos (120 euros y móvil) y fuga del agresor hacia la calle del Sauce.",
+        "fuente": "folio 1",
+        "favorece": "NEUTRA"
+      },
+      {
+        "id": "E2",
+        "tipo": "TESTIFICAL",
+        "descripcion": "Declaración de la víctima en la que afirma que el agresor la atacó por detrás, era alto, llevaba gorra y capucha y no pudo ver su cara.",
+        "fuente": "folio 2",
+        "favorece": "ACUSACION"
+      },
+      {
+        "id": "E3",
+        "tipo": "PERICIAL",
+        "descripcion": "Parte médico que describe erosiones leves en la rodilla y la palma de la mano, compatibles con un empujón y una caída.",
+        "fuente": "folio 3",
+        "favorece": "ACUSACION"
+      },
+      {
+        "id": "E4",
+        "tipo": "TESTIFICAL",
+        "descripcion": "Declaración del testigo D. V. P. L. que vio huir a un hombre desde su balcón a 35 m y, por su forma de correr y una chaqueta roja, piensa que era D. R. O. S., el acusado.",
+        "fuente": "folio 4",
+        "favorece": "ACUSACION"
+      },
+      {
+        "id": "E5",
+        "tipo": "DOCUMENTAL",
+        "descripcion": "Informe policial que indica que la farola de la calle del Olmo estaba fundida desde el 9 de noviembre y que la distancia entre el balcón del testigo y el sitio del robo es de 35 m.",
+        "fuente": "folio 5",
+        "favorece": "NEUTRA"
+      },
+      {
+        "id": "E6",
+        "tipo": "MATERIAL",
+        "descripcion": "Acta de registro del domicilio del acusado (19 nov) donde no se hallaron el bolso, el móvil, el dinero, ninguna gorra ni chaqueta roja.",
+        "fuente": "folio 6",
+        "favorece": "DEFENSA"
+      },
+      {
+        "id": "E7",
+        "tipo": "TESTIFICAL",
+        "descripcion": "Declaración del acusado que niega los hechos y afirma que estaba en casa con su madre esa noche.",
+        "fuente": "folio 7",
+        "favorece": "DEFENSA"
+      },
+      {
+        "id": "E8",
+        "tipo": "TESTIFICAL",
+        "descripcion": "Declaración de la madre del acusado que confirma que su hijo estuvo en casa toda la noche.",
+        "fuente": "folio 8",
+        "favorece": "DEFENSA"
+      },
+      {
+        "id": "E9",
+        "tipo": "DOCUMENTAL",
+        "descripcion": "Acta de la rueda de reconocimiento en la que la víctima no reconoce a ninguno de los participantes, incluido el acusado.",
+        "fuente": "folio 9",
+        "favorece": "DEFENSA"
+      }
+    ]
+  },
+  "fiscal": {
+    "rol": "FISCAL",
+    "id_caso": "BM-06",
+    "pretension": "Que se declare probado que el acusado D. R. O. S. es autor de un delito de robo con violencia en las personas, y se le imponga la pena correspondiente.",
+    "argumentos": [
+      {
+        "texto": "Se ha acreditado la existencia del hecho delictivo: el 18 de noviembre de 2026, un individuo sustrajo un bolso con 120 euros y un móvil a la víctima Dña. A. B. R. en la calle del Olmo, tras empujarla contra la pared.",
+        "evidencias": [
+          "E1",
+          "E2"
+        ],
+        "articulos": [
+          "art_237"
+        ],
+        "es_replica": false
+      },
+      {
+        "texto": "La violencia ejercida sobre la persona es un hecho objetivo confirmado por el parte médico, que describe erosiones compatibles con el empujón y la caída descritos por la víctima, lo que configura la violencia en las personas exigida por la ley.",
+        "evidencias": [
+          "E3"
+        ],
+        "articulos": [
+          "art_242"
+        ],
+        "es_replica": false
+      },
+      {
+        "texto": "La autoría del acusado se sustenta en la declaración del testigo D. V. P. L., quien identificó al agresor por su forma de correr y una chaqueta roja característica, siendo esta la única prueba de identificación directa disponible en el procedimiento.",
+        "evidencias": [
+          "E4"
+        ],
+        "articulos": [
+          "art_237"
+        ],
+        "es_replica": false
+      }
+    ],
+    "pena_solicitada": "Prisión de dos años y seis meses."
+  },
+  "defensa": {
+    "rol": "DEFENSA",
+    "id_caso": "BM-06",
+    "pretension": "Absolución del acusado D. R. O. S. por insuficiencia de la prueba de cargo y vulneración de la presunción de inocencia.",
+    "argumentos": [
+      {
+        "texto": "La única prueba de identificación del acusado es la declaración del testigo D. V. P. L., la cual es insuficiente para desvirtuar la presunción de inocencia. El testigo observó los hechos a 35 metros de distancia, de noche y con la farola de la calle fundida, lo que imposibilita una identificación fiable. Además, su identificación se basa en suposiciones subjetivas ('pienso que era...') y en detalles no verificables como la forma de correr o una chaqueta roja que no consta en la escena del crimen.",
+        "evidencias": [
+          "E4",
+          "E5"
+        ],
+        "articulos": [],
+        "es_replica": false
+      },
+      {
+        "texto": "La víctima no pudo ver la cara del agresor y, en la rueda de reconocimiento oficial, no reconoció a ninguno de los participantes, incluido el acusado. Esta falta de reconocimiento directo por la persona que sufrió el delito, sumada a la descripción genérica (hombre alto, gorra, capucha), impide vincular los hechos al acusado con la certeza necesaria.",
+        "evidencias": [
+          "E2",
+          "E9"
+        ],
+        "articulos": [],
+        "es_replica": false
+      },
+      {
+        "texto": "Existe una coartada sólida y corroborada por un testigo presencial (la madre del acusado) que confirma que el acusado estuvo en su domicilio toda la noche del 18 de noviembre. Esta declaración es coherente y no ha sido desvirtuada por ninguna prueba en contrario, lo que hace inverosímil la presencia del acusado en el lugar de los hechos.",
+        "evidencias": [
+          "E7",
+          "E8"
+        ],
+        "articulos": [],
+        "es_replica": false
+      },
+      {
+        "texto": "La ausencia de prueba material vinculante. El registro del domicilio del acusado no arrojó hallazgos de los objetos sustraídos (bolso, móvil, dinero) ni de la indumentaria descrita (gorra, chaqueta roja). La falta de recuperación de la mercancía sustraída y de elementos identificativos clave debilita gravemente la acusación.",
+        "evidencias": [
+          "E6"
+        ],
+        "articulos": [],
+        "es_replica": false
+      }
+    ],
+    "pena_solicitada": null
+  },
+  "sentencia": {
+    "id_caso": "BM-06",
+    "hechos_probados": [
+      {
+        "descripcion": "Se cometió robo con violencia en la persona el 18 de noviembre de 2026 en la calle del Olmo, sustraéndose bolso con 120 euros y móvil.",
+        "evidencias": [
+          "E1",
+          "E2",
+          "E3"
+        ]
+      },
+      {
+        "descripcion": "La farola de la calle del Olmo estaba fundida y la distancia entre el balcón del testigo y el lugar del robo era de 35 metros.",
+        "evidencias": [
+          "E5"
+        ]
+      }
+    ],
+    "hechos_no_probados": [
+      {
+        "descripcion": "El acusado D. R. O. S. es el autor del robo.",
+        "motivo": "La identificación del acusado se basa únicamente en la declaración del testigo a 35 m de distancia, en condiciones de oscuridad y sin corroboración material; la víctima no reconoció al acusado y la coartada está respaldada por la madre del acusado."
+      }
+    ],
+    "fundamentos_de_derecho": [
+      {
+        "texto": "No se ha acreditado la autoría del acusado más allá de toda duda razonable; conforme al principio de presunción de inocencia y al artículo 237 del Código Penal, procede la absolución.",
+        "articulos": [
+          "art_237",
+          "art_242"
+        ],
+        "verificado_rag": true
+      }
+    ],
+    "valoracion_argumentos": {
+      "fiscal_aceptados": [
+        "Existencia del hecho delictivo",
+        "Violencia ejercida sobre la víctima"
+      ],
+      "fiscal_rechazados": [
+        "Identificación del acusado por el testigo D. V. P. L."
+      ],
+      "defensa_aceptados": [
+        "Insuficiencia de la identificación del acusado",
+        "Falta de reconocimiento por la víctima",
+        "Coartada corroborada por la madre",
+        "Ausencia de prueba material vinculante"
+      ],
+      "defensa_rechazados": []
+    },
+    "fallo": "NO_CULPABLE",
+    "pena_impuesta": null,
+    "aplicacion_in_dubio_pro_reo": true,
+    "nivel_de_confianza": "BAJO",
+    "aviso": "Propuesta de sentencia generada por un sistema de IA con fines exclusivamente académicos. No tiene validez jurídica y debe ser revisada por un profesional."
+  },
+  "validaciones": [
+    {
+      "rol": "FISCAL",
+      "intento": 1,
+      "errores": [],
+      "argumentos_descartados": 0
+    },
+    {
+      "rol": "DEFENSA",
+      "intento": 1,
+      "errores": [],
+      "argumentos_descartados": 0
+    }
+  ]
+}

@@ -8,19 +8,44 @@ Uso:
   python -m scripts.evaluar_benchmark --sin-validador --etiqueta ablacion-sin-validador
 
 Los resultados se guardan en data/resultados/ (JSON + informe Markdown) y se ven en el panel
-de métricas de la interfaz. Con modelos locales cada caso tarda minutos, no segundos.
+de métricas de la interfaz. Además, cada caso se guarda al terminar en data/resultados/casos/. Con modelos locales cada caso tarda minutos, no segundos.
 """
 
 from __future__ import annotations
 
 import argparse
+import builtins
+import logging
 from datetime import datetime
+from pathlib import Path
 
 from abogacia import config
 from abogacia.benchmark import cargar_casos
-from abogacia.evaluacion import evaluar_caso, guardar, informe_markdown, resumir
+from abogacia.evaluacion import evaluar_caso, guardar, guardar_caso, informe_markdown, proveedor, resumir
 from abogacia.llm import LLMError
 from abogacia.pipeline import Opciones, Pipeline
+
+_LOG: Path | None = None  # copia de la salida de consola (avisos 429/400 incluidos) junto a los casos
+
+
+def print(*args, **kwargs) -> None:  # noqa: A001 - se escribe también en el log de la ejecución
+    builtins.print(*args, **kwargs, flush=True)
+    if _LOG is not None:
+        with _LOG.open("a", encoding="utf-8") as f:
+            builtins.print(*args, **{k: v for k, v in kwargs.items() if k != "flush"}, file=f)
+
+
+def _registrar_log(carpeta: Path) -> None:
+    """Los avisos del cliente (429, 400 con su motivo) van a la consola y a ``carpeta/consola.log``."""
+    global _LOG
+    carpeta.mkdir(parents=True, exist_ok=True)
+    _LOG = carpeta / "consola.log"
+    raiz = logging.getLogger()
+    raiz.setLevel(logging.WARNING)
+    formato = logging.Formatter("%(asctime)s %(message)s", "%H:%M:%S")
+    for h in (logging.StreamHandler(), logging.FileHandler(_LOG, encoding="utf-8")):
+        h.setFormatter(formato)
+        raiz.addHandler(h)
 
 
 def main() -> None:
@@ -56,21 +81,30 @@ def main() -> None:
         print(f"Aviso: {pipeline.consulta.aviso}")
 
     print(f"Modelos: {opciones.modelos_efectivos()}  |  réplica={args.replica} rag={not args.sin_rag} validador={not args.sin_validador}")
+    etiqueta = args.etiqueta or "run"
+    carpeta = config.RESULTADOS_DIR / "casos" / f"{etiqueta}_{datetime.now():%Y%m%d-%H%M%S}"
+    _registrar_log(carpeta)
+    print(f"Cada caso se guarda al terminar en {carpeta} (salida de consola en consola.log)")
     resultados = []
     for i, caso in enumerate(casos, start=1):
-        print(f"[{i}/{len(casos)}] {caso.id_caso} {caso.titulo} ...", flush=True)
-        r = evaluar_caso(pipeline, caso)
+        print(f"[{i}/{len(casos)}] {caso.id_caso} {caso.titulo} ...")
+        detalle: dict = {}
+        r = evaluar_caso(pipeline, caso, detalle)
         resultados.append(r)
+        guardar_caso(carpeta, resultados, detalle)
         estado = "ERROR: " + r.error if r.error else f"fallo={r.fallo} (esperado {r.esperado}) en {r.segundos:.0f} s"
-        print(f"      {estado}", flush=True)
+        print(f"      {estado}")
 
     meta = {
         "fecha": datetime.now().strftime("%Y-%m-%d %H:%M"), "backend": config.LLM_BACKEND, "perfil": args.perfil,
         "modelos": opciones.modelos_efectivos(), "replica": args.replica, "usar_rag": not args.sin_rag,
         "usar_validador": not args.sin_validador, "cache": args.cache, "num_ctx": config.NUM_CTX,
         "etiqueta": args.etiqueta, "casos": [c.id_caso for c in casos],
+        "proveedor": proveedor(config.LLM_BACKEND, config.LLM_URL),
+        "reasoning_effort": config.LLM_REASONING_EFFORT or None,
+        "incidencias_servidor": list(getattr(pipeline.llm.backend, "incidencias", [])),
     }
-    ruta = guardar(resultados, meta, etiqueta=args.etiqueta)
+    ruta = guardar(resultados, meta, config.RESULTADOS_DIR, etiqueta=args.etiqueta)
     informe = informe_markdown({"meta": meta, "resumen": resumir(resultados), "casos": [r.__dict__ for r in resultados]})
     ruta.with_suffix(".md").write_text(informe, encoding="utf-8")
     (ruta.parent / "ultimo.md").write_text(informe, encoding="utf-8")

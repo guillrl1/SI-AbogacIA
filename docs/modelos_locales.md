@@ -61,6 +61,22 @@ El servidor debe soportar `response_format` con `json_schema` (salida estructura
 Los modelos de NVIDIA publicados en la biblioteca de Ollama (por ejemplo `nemotron-mini`, de unos 4 B) se pueden
 probar con `MODELO_*` igual que cualquier otro.
 
+## Groq (opcional, en la nube)
+
+No es local: el expediente sale del equipo, así que **solo con los casos ficticios del benchmark**. La clave va en `.env`
+(`LLM_API_KEY=...`) y `probar_groq.bat` lanza BM-01 con estos modelos sin cambiar el modo local:
+
+```ini
+LLM_BACKEND=openai
+LLM_URL=https://api.groq.com/openai/v1
+MODELO_PERITO=openai/gpt-oss-20b
+MODELO_PARTES=qwen/qwen3.8-27b
+MODELO_JUEZ=openai/gpt-oss-120b
+```
+
+Nombres comprobados el 12-12-2026 (https://console.groq.com/docs/models); `qwen/qwen3.8-27b` es un modelo *preview*.
+El plan gratuito limita los tokens por minuto y por día. Los embeddings siguen en Ollama.
+
 ## Rendimiento: qué esperar
 
 Un juicio completo son unas 6-8 llamadas al modelo (Perito, consultas y escrito de cada parte, a veces una corrección,

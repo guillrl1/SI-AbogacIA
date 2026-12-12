@@ -11,7 +11,9 @@ from pathlib import Path
 try:  # python-dotenv es opcional: si no está, se usan las variables del sistema.
     from dotenv import load_dotenv
 
-    load_dotenv()
+    # Los tests no leen el .env del equipo: sus resultados no deben depender del perfil o el backend locales.
+    if os.getenv("ABOGACIA_TESTS") != "1":
+        load_dotenv()
 except ImportError:  # pragma: no cover
     pass
 
@@ -72,7 +74,14 @@ MAX_REINTENTOS = int(os.getenv("MAX_REINTENTOS", "2"))
 LLM_BACKEND = os.getenv("LLM_BACKEND", "ollama").strip().lower()
 OLLAMA_URL = os.getenv("OLLAMA_URL", "http://localhost:11434").rstrip("/")
 LLM_URL = os.getenv("LLM_URL", "http://localhost:1234/v1").rstrip("/")  # solo backend "openai"
-LLM_API_KEY = os.getenv("LLM_API_KEY", "local")
+# La clave se lee de LLM_API_KEY o, si se indica LLM_API_KEY_VAR, de la variable con ese nombre
+# (por ejemplo GOOGLE_AI_STUDIO_API_KEY). Así pueden convivir en el .env las claves de Groq y de Google.
+LLM_API_KEY_VAR = os.getenv("LLM_API_KEY_VAR", "LLM_API_KEY").strip() or "LLM_API_KEY"
+LLM_API_KEY = os.getenv(LLM_API_KEY_VAR) or "local"
+# Solo backend "openai": esfuerzo de razonamiento (low/medium/high) para modelos que piensan (Gemini, gpt-oss).
+LLM_REASONING_EFFORT = os.getenv("LLM_REASONING_EFFORT", "").strip().lower()
+# Intentos ante HTTP 429/5xx. El plan gratuito de Gemini limita peticiones por minuto: conviene subirlo.
+LLM_MAX_INTENTOS = int(os.getenv("LLM_MAX_INTENTOS", "5"))
 
 # Perfiles según el equipo. Los nombres son valores por defecto de la biblioteca de Ollama:
 # compruébalos con `ollama list` y cámbialos en .env si prefieres otros.

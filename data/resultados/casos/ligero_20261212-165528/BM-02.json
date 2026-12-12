@@ -1,0 +1,33 @@
+{
+  "metricas": {
+    "id_caso": "BM-02",
+    "categoria": "CULPABILIDAD_CLARA",
+    "esperado": "CULPABLE",
+    "fallo": null,
+    "in_dubio_esperado": false,
+    "in_dubio": null,
+    "formato_valido": false,
+    "error": "Ollama no respondió en 600 s. El modelo es demasiado grande para este equipo: prueba un perfil más ligero (PERFIL=ligero en .env).",
+    "segundos": 602.04,
+    "tokens_prompt": 0,
+    "tokens_salida": 0,
+    "segundos_por_rol": {},
+    "reintentos": {},
+    "necesito_correccion": false,
+    "evidencias_inexistentes": 0,
+    "argumentos_descartados": 0,
+    "citas_total": 0,
+    "citas_existentes": 0,
+    "citas_pertinentes": 0,
+    "equilibrio": false,
+    "perito_recall": 0.0,
+    "sospechas_inyeccion": 0,
+    "confianza": null,
+    "pena": null
+  },
+  "informe": null,
+  "fiscal": null,
+  "defensa": null,
+  "sentencia": null,
+  "validaciones": []
+}

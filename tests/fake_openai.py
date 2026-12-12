@@ -1,7 +1,9 @@
 """Servidor HTTP que imita la API compatible con OpenAI (Groq, LM Studio...) para tests; sin red real.
 
 ``fallos`` es una lista de respuestas a devolver ANTES de responder bien, en orden: cada una es
-``(codigo, cabeceras)``. ``rechaza_formatos`` lista los tipos de response_format que responden 400.
+``(codigo, cabeceras)`` o ``(codigo, cabeceras, cuerpo)``. ``rechaza_formatos`` lista los tipos de
+response_format que responden 400; ``rechaza_formatos_de`` limita ese rechazo a unos modelos; ``rechaza_params``
+lista parámetros (``seed``...) que responden 400 si aparecen.
 """
 
 from __future__ import annotations
@@ -13,8 +15,11 @@ from typing import Callable
 
 
 class ServidorOpenAIFalso:
-    def __init__(self, responder: Callable[[dict], str], fallos=None, rechaza_formatos=()):
+    def __init__(self, responder: Callable[[dict], str], fallos=None, rechaza_formatos=(), rechaza_formatos_de=None,
+                 rechaza_params=()):
         self.responder = responder
+        self.rechaza_formatos_de = set(rechaza_formatos_de) if rechaza_formatos_de else None
+        self.rechaza_params = set(rechaza_params)
         self.fallos = list(fallos or [])
         self.rechaza_formatos = set(rechaza_formatos)
         self.peticiones: list[dict] = []
@@ -39,11 +44,16 @@ class ServidorOpenAIFalso:
                 payload = json.loads(self.rfile.read(n) or b"{}")
                 servidor.peticiones.append(payload)
                 if servidor.fallos:
-                    codigo, cabeceras = servidor.fallos.pop(0)
-                    self._json(codigo, {"error": {"message": "limite o fallo simulado"}}, cabeceras)
+                    codigo, cabeceras, *cuerpo = servidor.fallos.pop(0)
+                    self._json(codigo, cuerpo[0] if cuerpo else {"error": {"message": "limite o fallo simulado"}}, cabeceras)
                     return
+                for param in servidor.rechaza_params:
+                    if param in payload:
+                        self._json(400, {"error": {"message": f"Unknown name \"{param}\": Cannot find field."}})
+                        return
                 tipo = (payload.get("response_format") or {}).get("type")
-                if tipo in servidor.rechaza_formatos:
+                modelo_rechaza = servidor.rechaza_formatos_de is None or payload.get("model") in servidor.rechaza_formatos_de
+                if tipo in servidor.rechaza_formatos and modelo_rechaza:
                     self._json(400, {"error": {"message": f"response_format {tipo} no soportado (json_schema strict)"}})
                     return
                 contenido = servidor.responder(payload)
