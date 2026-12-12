@@ -59,28 +59,40 @@ def construir_indice(
     lote: int = 32,
     verbose: bool = True,
 ) -> chromadb.Collection:
-    """(Re)crea la colección y la llena con los fragmentos."""
+    """(Re)crea la colección y la llena con los fragmentos.
+
+    Los embeddings se calculan ANTES de tocar la colección existente: si Ollama falla a mitad
+    (apagado, sin memoria...) el índice anterior queda intacto en vez de perderse o quedar a medias.
+    """
+    if not chunks:
+        raise ValueError("No hay fragmentos que indexar (¿está vacío articulos.jsonl?).")
+    inicio = time.time()
+    vectores: list[list[float]] = []
+    for i in range(0, len(chunks), lote):
+        vectores += embedder.documentos([c.texto for c in chunks[i : i + lote]])
+        if verbose:
+            print(f"  {min(i + lote, len(chunks))}/{len(chunks)} fragmentos calculados ({time.time() - inicio:.0f} s)", flush=True)
+    dimension = len(vectores[0])
     db = cliente(ruta)
     try:
         db.delete_collection(coleccion)
     except Exception:  # no existía
         pass
-    col = db.create_collection(
-        coleccion,
-        metadata={"hnsw:space": "cosine", "embedding_model": embedder.nombre},
-    )
-    inicio = time.time()
+    metadatos = {"hnsw:space": "cosine", "embedding_model": embedder.nombre, "embedding_dim": dimension}
+    for atributo in ("prefijo_consulta", "prefijo_documento"):
+        if getattr(embedder, atributo, ""):
+            metadatos[atributo] = getattr(embedder, atributo)
+    col = db.create_collection(coleccion, metadata=metadatos)
     for i in range(0, len(chunks), lote):
         grupo = chunks[i : i + lote]
         col.add(
             ids=[c.id for c in grupo],
             documents=[c.texto for c in grupo],
             metadatas=[c.metadatos() for c in grupo],
-            embeddings=embedder.documentos([c.texto for c in grupo]),
+            embeddings=vectores[i : i + lote],
         )
-        if verbose:
-            hechos = min(i + lote, len(chunks))
-            print(f"  {hechos}/{len(chunks)} fragmentos indexados ({time.time() - inicio:.0f} s)", flush=True)
+    if verbose:
+        print(f"  {len(chunks)} fragmentos indexados ({time.time() - inicio:.0f} s)", flush=True)
     return col
 
 

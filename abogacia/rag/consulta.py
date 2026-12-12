@@ -78,7 +78,12 @@ class ConsultaLegal:
         embedder = self._embedder
         if embedder is None:
             try:
-                embedder = crear_embedder(modelo_indice) if modelo_indice else embedder_por_defecto()
+                if modelo_indice:
+                    meta = coleccion.metadata or {}
+                    prefijos = {k: meta[k] for k in ("prefijo_consulta", "prefijo_documento") if k in meta}
+                    embedder = crear_embedder(modelo_indice, **prefijos)
+                else:
+                    embedder = embedder_por_defecto()
             except ImportError:  # índice creado con sentence-transformers y esa librería no está instalada
                 if obligatorio:
                     raise
@@ -94,11 +99,27 @@ class ConsultaLegal:
         return True
 
     def _ranking_vectorial(self, consulta: str, n: int) -> list[tuple[str, float]]:
-        res = self._coleccion.query(
-            query_embeddings=[self._embedder.consulta(consulta)],
-            n_results=min(n * 3, self._coleccion.count()),
-            include=["metadatas", "distances"],
-        )
+        total = self._coleccion.count()
+        if total == 0:
+            self.aviso = "El índice vectorial está vacío: reindexa con `python -m scripts.indexar`."
+            return []
+        vector = self._embedder.consulta(consulta)
+        dim_indice = (self._coleccion.metadata or {}).get("embedding_dim")
+        if dim_indice and len(vector) != dim_indice:
+            raise RuntimeError(
+                f"El modelo {self._embedder.nombre} da vectores de dimensión {len(vector)} y el índice es de {dim_indice}: "
+                "reindexa con `python -m scripts.indexar`."
+            )
+        try:
+            res = self._coleccion.query(
+                query_embeddings=[vector], n_results=min(n * 3, total), include=["metadatas", "distances"]
+            )
+        except Exception as e:  # índices antiguos sin embedding_dim: Chroma protesta por la dimensión
+            if "dimension" in str(e).lower():
+                raise RuntimeError(
+                    f"Las dimensiones del modelo ({len(vector)}) y del índice no coinciden: reindexa con `python -m scripts.indexar`."
+                ) from e
+            raise
         vistos: dict[str, float] = {}
         for meta, dist in zip(res["metadatas"][0], res["distances"][0]):
             vistos.setdefault(meta["articulo_id"], round(1 - dist, 4))
@@ -121,6 +142,8 @@ class ConsultaLegal:
             return self._buscar(consulta, k, modo)
 
     def _buscar(self, consulta: str, k: int, modo: str) -> list[Resultado]:
+        if k <= 0 or not consulta.strip():
+            return []
         n = max(k * 4, 20)
         vectorial: list[tuple[str, float]] = []
         if modo in ("hibrido", "vectorial", "auto"):

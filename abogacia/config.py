@@ -57,6 +57,9 @@ def nombre_embeddings(backend: str, modelo: str | None) -> str:
 
 
 EMBEDDING_MODEL = nombre_embeddings(EMBEDDING_BACKEND, os.getenv("EMBEDDING_MODEL"))
+# Prefijos opcionales para modelos que los exigen (solo backend ollama). bge-m3: vacíos. Se guardan en el índice al indexar.
+EMBEDDING_PREFIJO_CONSULTA = os.getenv("EMBEDDING_PREFIJO_CONSULTA", "").replace("\\n", "\n")
+EMBEDDING_PREFIJO_DOCUMENTO = os.getenv("EMBEDDING_PREFIJO_DOCUMENTO", "").replace("\\n", "\n")
 EMBEDDING_DEVICE = os.getenv("EMBEDDING_DEVICE", "cpu")  # "cuda"/"mps" solo con sentence-transformers
 
 # Troceado: un fragmento por artículo salvo que supere este tamaño (en caracteres).

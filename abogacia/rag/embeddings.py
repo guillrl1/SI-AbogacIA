@@ -46,12 +46,24 @@ class OllamaEmbedder:
     índice recuerde con qué backend se creó.
     """
 
-    def __init__(self, modelo: str = "bge-m3", url: Optional[str] = None, lote: int = 16, timeout: float = 300):
+    def __init__(
+        self,
+        modelo: str = "bge-m3",
+        url: Optional[str] = None,
+        lote: int = 16,
+        timeout: float = 300,
+        prefijo_consulta: Optional[str] = None,
+        prefijo_documento: Optional[str] = None,
+    ):
         self.modelo = modelo
         self.nombre = f"ollama:{modelo}"
         self.url = (url or config.OLLAMA_URL).rstrip("/")
         self.lote = lote
         self.timeout = timeout
+        # Algunos modelos (e5, qwen3-embedding...) piden un prefijo/instrucción distinto en consultas y documentos.
+        # bge-m3 no lo necesita: por defecto no se añade nada. Se guardan en el índice para reutilizarlos al consultar.
+        self.prefijo_consulta = config.EMBEDDING_PREFIJO_CONSULTA if prefijo_consulta is None else prefijo_consulta
+        self.prefijo_documento = config.EMBEDDING_PREFIJO_DOCUMENTO if prefijo_documento is None else prefijo_documento
 
     def _embed(self, textos: list[str]) -> list[list[float]]:
         try:
@@ -66,17 +78,28 @@ class OllamaEmbedder:
             raise EmbeddingError(f"Falta el modelo de embeddings: ejecuta `ollama pull {self.modelo}`")
         if r.status_code != 200:
             raise EmbeddingError(f"Ollama devolvió HTTP {r.status_code} al calcular embeddings: {r.text[:200]}")
+        try:
+            vectores = r.json()["embeddings"]
+        except (ValueError, KeyError, TypeError) as e:
+            raise EmbeddingError(f"Respuesta de Ollama no válida al calcular embeddings con {self.modelo}.") from e
+        if not isinstance(vectores, list) or len(vectores) != len(textos) or any(not v for v in vectores):
+            raise EmbeddingError(
+                f"Ollama devolvió embeddings vacíos o incompletos con {self.modelo} "
+                f"({len(vectores) if isinstance(vectores, list) else '?'} para {len(textos)} textos)."
+            )
         salida = []
-        for v in r.json()["embeddings"]:
+        for v in vectores:
             norma = math.sqrt(sum(x * x for x in v)) or 1.0
             salida.append([x / norma for x in v])
         return salida
 
     def documentos(self, textos: list[str]) -> list[list[float]]:
+        if self.prefijo_documento:
+            textos = [self.prefijo_documento + t for t in textos]
         return [v for i in range(0, len(textos), self.lote) for v in self._embed(textos[i : i + self.lote])]
 
     def consulta(self, texto: str) -> list[float]:
-        return self._embed([texto])[0]
+        return self._embed([self.prefijo_consulta + texto])[0]
 
 
 class SentenceTransformerEmbedder:
@@ -134,10 +157,13 @@ class HashEmbedder:
         return self._vector(texto)
 
 
-def crear_embedder(nombre: str) -> Embedder:
-    """Reconstruye el embedder a partir del nombre guardado en el índice (``ollama:bge-m3`` o un modelo HF)."""
+def crear_embedder(nombre: str, prefijo_consulta: Optional[str] = None, prefijo_documento: Optional[str] = None) -> Embedder:
+    """Reconstruye el embedder a partir del nombre guardado en el índice (``ollama:bge-m3`` o un modelo HF).
+
+    Los prefijos (si el índice los guardó) tienen prioridad sobre los de ``.env``.
+    """
     if nombre.startswith("ollama:"):
-        return OllamaEmbedder(nombre.split(":", 1)[1])
+        return OllamaEmbedder(nombre.split(":", 1)[1], prefijo_consulta=prefijo_consulta, prefijo_documento=prefijo_documento)
     return SentenceTransformerEmbedder(nombre)
 
 
