@@ -38,6 +38,7 @@ class ResultadoCaso:
     segundos: float = 0.0
     tokens_prompt: int = 0
     tokens_salida: int = 0
+    segundos_por_rol: dict = field(default_factory=dict)  # rol -> {'llamadas', 'segundos'}
     reintentos: dict = field(default_factory=dict)
     necesito_correccion: bool = False
     evidencias_inexistentes: int = 0  # en los escritos finales
@@ -66,7 +67,7 @@ def medir_caso(
     r = ResultadoCaso(
         id_caso=caso.id_caso, categoria=Categoria(caso.categoria).value, esperado=caso.veredicto_esperado,
         in_dubio_esperado=caso.in_dubio_esperado, segundos=round(segundos, 2),
-        tokens_prompt=uso["tokens_prompt"], tokens_salida=uso["tokens_salida"], sospechas_inyeccion=sospechas,
+        tokens_prompt=uso["tokens_prompt"], tokens_salida=uso["tokens_salida"], segundos_por_rol=uso.get("por_rol", {}), sospechas_inyeccion=sospechas,
     )
     informe = estado.get("informe_pericial")
     sentencia = estado.get("sentencia")

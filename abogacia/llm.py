@@ -50,16 +50,21 @@ class Uso:
     tokens_prompt: int = 0
     tokens_salida: int = 0
     segundos: float = 0.0  # suma de tiempos de llamada (las llamadas en paralelo se solapan)
+    por_rol: dict = field(default_factory=dict)  # rol -> {'llamadas', 'segundos'}
     avisos: list[str] = field(default_factory=list)
     _lock: threading.Lock = field(default_factory=threading.Lock, repr=False, compare=False)
 
-    def sumar(self, tokens_prompt: int, tokens_salida: int, segundos: float, cache: bool = False) -> None:
+    def sumar(self, tokens_prompt: int, tokens_salida: int, segundos: float, cache: bool = False, rol: str = "") -> None:
         with self._lock:
             self.llamadas += 1
             self.cache_hits += int(cache)
             self.tokens_prompt += tokens_prompt
             self.tokens_salida += tokens_salida
             self.segundos += segundos
+            if rol:
+                d = self.por_rol.setdefault(rol, {"llamadas": 0, "segundos": 0.0})
+                d["llamadas"] += 1
+                d["segundos"] = round(d["segundos"] + segundos, 2)
 
     def aviso(self, texto: str) -> None:
         with self._lock:
@@ -70,6 +75,7 @@ class Uso:
         with self._lock:
             self.llamadas = self.cache_hits = self.tokens_prompt = self.tokens_salida = 0
             self.segundos = 0.0
+            self.por_rol = {}
             self.avisos = []
 
     def como_dict(self) -> dict:
@@ -79,6 +85,7 @@ class Uso:
             "tokens_prompt": self.tokens_prompt,
             "tokens_salida": self.tokens_salida,
             "segundos_modelo": round(self.segundos, 2),
+            "por_rol": {k: dict(v) for k, v in self.por_rol.items()},
         }
 
 
@@ -166,10 +173,49 @@ class OpenAICompatBackend:
 
     nombre = "openai"
 
+    MAX_INTENTOS = 5          # ante HTTP 429 y 5xx
+    ESPERA_BASE = 2.0         # s; se duplica en cada intento
+    ESPERA_MAX = 60.0         # tope de espera entre intentos (s)
+    _MODOS = ("json_schema", "json_object", "ninguno")  # de más a menos estricto
+
     def __init__(self, url: Optional[str] = None, api_key: Optional[str] = None, timeout: Optional[float] = None):
         self.url = (url or config.LLM_URL).rstrip("/")
         self.cabeceras = {"Authorization": f"Bearer {api_key or config.LLM_API_KEY}"}
         self.timeout = timeout or config.LLM_TIMEOUT
+        self._modo = 0  # índice en _MODOS; se recuerda el que funciona para no repetir el fallo
+
+    @staticmethod
+    def _formato(modo: str, esquema: dict) -> Optional[dict]:
+        if modo == "json_schema":
+            return {"type": "json_schema", "json_schema": {"name": "respuesta", "schema": esquema, "strict": True}}
+        if modo == "json_object":
+            return {"type": "json_object"}
+        return None
+
+    def _espera(self, r: requests.Response, intento: int) -> float:
+        try:
+            return min(float(r.headers["Retry-After"]), self.ESPERA_MAX)
+        except (KeyError, ValueError):
+            return min(self.ESPERA_BASE * 2**intento, self.ESPERA_MAX)
+
+    def _enviar(self, payload: dict) -> requests.Response:
+        """POST con reintentos y espera exponencial ante 429/5xx (respeta Retry-After)."""
+        r = None
+        for intento in range(self.MAX_INTENTOS):
+            try:
+                r = requests.post(f"{self.url}/chat/completions", json=payload, headers=self.cabeceras, timeout=self.timeout)
+            except requests.RequestException as e:
+                raise LLMError(f"No se puede conectar con el servidor de modelos en {self.url}.") from e
+            if r.status_code != 429 and r.status_code < 500:
+                return r
+            if intento < self.MAX_INTENTOS - 1:
+                espera = self._espera(r, intento)
+                log.warning("HTTP %s del servidor de modelos; reintento %d/%d en %.1f s", r.status_code, intento + 1, self.MAX_INTENTOS - 1, espera)
+                time.sleep(espera)
+        raise LLMError(
+            f"El servidor de modelos siguió devolviendo HTTP {r.status_code} tras {self.MAX_INTENTOS} intentos "
+            f"(límite de uso o servicio caído): {r.text[:200]}"
+        )
 
     def chat(self, modelo, mensajes, *, esquema, temperatura, num_ctx) -> Respuesta:
         payload: dict[str, Any] = {
@@ -179,15 +225,25 @@ class OpenAICompatBackend:
             "seed": config.LLM_SEED,
             "stream": False,
         }
-        if esquema is not None:
-            payload["response_format"] = {
-                "type": "json_schema",
-                "json_schema": {"name": "respuesta", "schema": esquema, "strict": True},
-            }
-        try:
-            r = requests.post(f"{self.url}/chat/completions", json=payload, headers=self.cabeceras, timeout=self.timeout)
-        except requests.RequestException as e:
-            raise LLMError(f"No se puede conectar con el servidor de modelos en {self.url}.") from e
+        while True:
+            modo = self._MODOS[self._modo] if esquema is not None else "ninguno"
+            formato = self._formato(modo, esquema) if esquema is not None else None
+            payload["messages"] = mensajes
+            if esquema is not None and modo != "json_schema":
+                # Sin salida estructurada del servidor, el esquema debe ir en el propio prompt
+                aviso = "\n\nResponde SOLO con un objeto JSON que cumpla este esquema JSON:\n" + json.dumps(esquema, ensure_ascii=False)
+                payload["messages"] = [*mensajes[:-1], {**mensajes[-1], "content": mensajes[-1]["content"] + aviso}]
+            if formato is not None:
+                payload["response_format"] = formato
+            else:
+                payload.pop("response_format", None)
+            r = self._enviar(payload)
+            if r.status_code == 400 and formato is not None and self._modo < len(self._MODOS) - 1:
+                # Salida estructurada no soportada: bajar un escalón (el esquema ya va en el prompt)
+                log.warning("El servidor rechazó response_format=%s (HTTP 400); se prueba un modo menos estricto.", modo)
+                self._modo += 1
+                continue
+            break
         if r.status_code != 200:
             raise LLMError(f"El servidor de modelos devolvió HTTP {r.status_code}: {r.text[:300]}")
         datos = r.json()
@@ -317,7 +373,7 @@ class LLM:
             ).hexdigest()
             ruta = self.cache_dir / f"{clave}.json"
             if ruta.exists():
-                self.uso.sumar(0, 0, 0.0, cache=True)
+                self.uso.sumar(0, 0, 0.0, cache=True, rol=rol)
                 return json.loads(ruta.read_text(encoding="utf-8"))["texto"]
 
         estimados = sum(len(m["content"]) for m in mensajes) // 3
@@ -331,7 +387,7 @@ class LLM:
 
         inicio = time.perf_counter()
         resp = self.backend.chat(modelo, mensajes, esquema=esquema, temperatura=temperatura, num_ctx=self.num_ctx)
-        self.uso.sumar(resp.tokens_prompt, resp.tokens_salida, time.perf_counter() - inicio)
+        self.uso.sumar(resp.tokens_prompt, resp.tokens_salida, time.perf_counter() - inicio, rol=rol)
         if ruta is not None and resp.texto:
             ruta.parent.mkdir(parents=True, exist_ok=True)
             ruta.write_text(json.dumps({"texto": resp.texto}, ensure_ascii=False), encoding="utf-8")
