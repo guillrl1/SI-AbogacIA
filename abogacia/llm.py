@@ -110,9 +110,9 @@ _THINK = re.compile(r"<think>.*?</think>", re.DOTALL)
 class OllamaBackend:
     nombre = "ollama"
 
-    def __init__(self, url: str = config.OLLAMA_URL, timeout: float = config.LLM_TIMEOUT):
-        self.url = url.rstrip("/")
-        self.timeout = timeout
+    def __init__(self, url: Optional[str] = None, timeout: Optional[float] = None):
+        self.url = (url or config.OLLAMA_URL).rstrip("/")
+        self.timeout = timeout or config.LLM_TIMEOUT
 
     def _post(self, ruta: str, payload: dict) -> requests.Response:
         try:
@@ -166,10 +166,10 @@ class OpenAICompatBackend:
 
     nombre = "openai"
 
-    def __init__(self, url: str = config.LLM_URL, api_key: str = config.LLM_API_KEY, timeout: float = config.LLM_TIMEOUT):
-        self.url = url.rstrip("/")
-        self.cabeceras = {"Authorization": f"Bearer {api_key}"}
-        self.timeout = timeout
+    def __init__(self, url: Optional[str] = None, api_key: Optional[str] = None, timeout: Optional[float] = None):
+        self.url = (url or config.LLM_URL).rstrip("/")
+        self.cabeceras = {"Authorization": f"Bearer {api_key or config.LLM_API_KEY}"}
+        self.timeout = timeout or config.LLM_TIMEOUT
 
     def chat(self, modelo, mensajes, *, esquema, temperatura, num_ctx) -> Respuesta:
         payload: dict[str, Any] = {

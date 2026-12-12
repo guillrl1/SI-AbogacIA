@@ -114,7 +114,8 @@ def crear_parte(rol: str, llm: LLM, consulta: Optional[ConsultaLegal], usar_rag:
                 + prompts.errores_a_texto(errores, informe)
                 + "\n\nTu escrito anterior:\n"
                 + prompts.escrito_a_texto(previo, rol)
-                + "\n\nDevuelve el escrito COMPLETO corregido, sin repetir esos errores."
+                + "\n\nDevuelve el escrito COMPLETO corregido, sin repetir esos errores. Mantén los argumentos marcados «(réplica)» "
+                "(corregidos si tienen errores) con \"replica\": true."
             )
         else:
             partes.append(f"Redacta tu escrito para {_OBJETIVO[rol]}.")

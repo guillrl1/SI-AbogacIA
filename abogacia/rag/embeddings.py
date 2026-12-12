@@ -18,7 +18,7 @@ from __future__ import annotations
 import hashlib
 import math
 import re
-from typing import Protocol
+from typing import Optional, Protocol
 
 import requests
 
@@ -46,10 +46,10 @@ class OllamaEmbedder:
     índice recuerde con qué backend se creó.
     """
 
-    def __init__(self, modelo: str = "bge-m3", url: str = config.OLLAMA_URL, lote: int = 16, timeout: float = 300):
+    def __init__(self, modelo: str = "bge-m3", url: Optional[str] = None, lote: int = 16, timeout: float = 300):
         self.modelo = modelo
         self.nombre = f"ollama:{modelo}"
-        self.url = url.rstrip("/")
+        self.url = (url or config.OLLAMA_URL).rstrip("/")
         self.lote = lote
         self.timeout = timeout
 

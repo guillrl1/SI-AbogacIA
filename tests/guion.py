@@ -87,6 +87,7 @@ FISCAL_OK = {
     "argumentos": [
         {"texto": "El acusado tomó el móvil con ánimo de lucro.", "evidencias": ["E1", "E2", "E4"], "articulos": ["art_234"]},
         {"texto": "Retirar la SIM demuestra la intención de quedarse el terminal.", "evidencias": ["E4", "E5"], "articulos": ["art_234"]},
+        {"texto": "La SIM retirada contradice la versión de devolverlo.", "evidencias": ["E4"], "articulos": [], "replica": True},
     ],
 }
 DEFENSA = {
