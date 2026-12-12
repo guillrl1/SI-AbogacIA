@@ -249,7 +249,12 @@ def test_pasa_a_la_reserva_y_se_queda_en_ella():
         llm.estructurado("partes", "s", "u", X)
     assert [p["model"] for p in srv.peticiones] == ["openai/gpt-oss-120b", "openai/gpt-oss-20b", "openai/gpt-oss-20b"]
     assert llm.modelos["partes"] == "openai/gpt-oss-20b" and llm.modelos["perito"] == "openai/gpt-oss-120b"
-    assert llm.cambios == [{"rol": "partes", "de": "openai/gpt-oss-120b", "a": "openai/gpt-oss-20b", "motivo": "cuota diaria"}]
+    assert len(llm.cambios) == 1
+    assert {k: llm.cambios[0][k] for k in ("rol", "de", "a", "motivo")} == {
+        "rol": "partes", "de": "openai/gpt-oss-120b", "a": "openai/gpt-oss-20b", "motivo": "cuota diaria"}
+    assert "caso" in llm.cambios[0] and llm.cambios[0]["hora"]
+    # para depurar: el uso anota qué modelo respondió de verdad (solo cuentan las llamadas que terminan bien)
+    assert llm.uso.como_dict()["por_rol"]["partes"]["modelos"] == {"openai/gpt-oss-20b": 2}
     assert any("se sigue con openai/gpt-oss-20b" in a for a in llm.uso.avisos)
 
 

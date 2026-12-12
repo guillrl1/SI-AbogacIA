@@ -81,7 +81,7 @@ class Uso:
     avisos: list[str] = field(default_factory=list)
     _lock: threading.Lock = field(default_factory=threading.Lock, repr=False, compare=False)
 
-    def sumar(self, tokens_prompt: int, tokens_salida: int, segundos: float, cache: bool = False, rol: str = "") -> None:
+    def sumar(self, tokens_prompt: int, tokens_salida: int, segundos: float, cache: bool = False, rol: str = "", modelo: str = "") -> None:
         with self._lock:
             self.llamadas += 1
             self.cache_hits += int(cache)
@@ -93,6 +93,9 @@ class Uso:
                 d["llamadas"] += 1
                 d["segundos"] = round(d["segundos"] + segundos, 2)
                 d["tokens"] = d.get("tokens", 0) + tokens_prompt + tokens_salida
+                if modelo:  # qué modelo respondió de verdad (cambia si hay modelo de reserva)
+                    ms = d.setdefault("modelos", {})
+                    ms[modelo] = ms.get(modelo, 0) + 1
 
     def reintento_formato(self, rol: str) -> None:
         with self._lock:
@@ -118,7 +121,7 @@ class Uso:
             "tokens_prompt": self.tokens_prompt,
             "tokens_salida": self.tokens_salida,
             "segundos_modelo": round(self.segundos, 2),
-            "por_rol": {k: dict(v) for k, v in self.por_rol.items()},
+            "por_rol": {k: {**v, **({"modelos": dict(v["modelos"])} if "modelos" in v else {})} for k, v in self.por_rol.items()},
             "reintentos_formato": dict(self.reintentos_formato),
         }
 
@@ -512,6 +515,7 @@ class LLM:
         self.reservas = {r: list(v) for r, v in (reservas if reservas is not None else
                                                  {r: config.reservas_de(r) for r in self.modelos}).items()}
         self.agotados: set[str] = set()
+        self.caso_actual: str = ""  # lo rellena el benchmark para anotar en qué caso ocurre un cambio
         self.cambios: list[dict] = []  # cambios de modelo en esta ejecución (para el informe)
         self._lock_modelos = threading.Lock()
         self.cache = cache
@@ -533,7 +537,7 @@ class LLM:
             ).hexdigest()
             ruta = self.cache_dir / f"{clave}.json"
             if ruta.exists():
-                self.uso.sumar(0, 0, 0.0, cache=True, rol=rol)
+                self.uso.sumar(0, 0, 0.0, cache=True, rol=rol, modelo=modelo)
                 return json.loads(ruta.read_text(encoding="utf-8"))["texto"]
 
         estimados = sum(len(m["content"]) for m in mensajes) // 3
@@ -555,7 +559,7 @@ class LLM:
                 if siguiente is None:
                     raise
                 modelo = siguiente
-        self.uso.sumar(resp.tokens_prompt, resp.tokens_salida, time.perf_counter() - inicio, rol=rol)
+        self.uso.sumar(resp.tokens_prompt, resp.tokens_salida, time.perf_counter() - inicio, rol=rol, modelo=modelo)
         if ruta is not None and resp.texto:
             ruta.parent.mkdir(parents=True, exist_ok=True)
             ruta.write_text(json.dumps({"texto": resp.texto}, ensure_ascii=False), encoding="utf-8")
@@ -587,7 +591,8 @@ class LLM:
                     continue
                 self.modelos[rol] = candidato
                 motivo = "cuota diaria" if error.diario else "límite de uso"
-                self.cambios.append({"rol": rol, "de": agotado, "a": candidato, "motivo": motivo})
+                self.cambios.append({"rol": rol, "de": agotado, "a": candidato, "motivo": motivo,
+                                 "caso": self.caso_actual, "hora": time.strftime("%H:%M:%S")})
                 aviso = f"{rol}: {agotado} agotó su {motivo}; se sigue con {candidato}."
                 log.warning(aviso)
                 self.uso.aviso(aviso)

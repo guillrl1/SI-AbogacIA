@@ -140,6 +140,7 @@ def evaluar_caso(pipeline: Pipeline, caso: CasoBenchmark, detalle: Optional[dict
     """Ejecuta un caso y lo mide. Si se pasa ``detalle``, lo rellena con el texto generado."""
     exp = preparar_expediente(caso.expediente)
     pipeline.llm.uso.reiniciar()
+    pipeline.llm.caso_actual = caso.id_caso
     inicio = time.perf_counter()
     estado: dict = {}
     error = ""
@@ -310,11 +311,20 @@ def informe_markdown(datos: dict) -> str:
     )
     n = res["casos"]
     nota_p95 = f" (con {n} casos, el p95 es el caso más lento)" if n < 20 else ""
-    incidencias = [f"Cambio de modelo ({c['rol']}): {c['de']} → {c['a']} por {c['motivo']}" for c in meta.get("cambios_de_modelo") or []]
+    incidencias = [f"Cambio de modelo ({c['rol']}): {c['de']} → {c['a']} por {c['motivo']}" + (f" (caso {c['caso']}, {c.get('hora', '?')})" if c.get("caso") else "") for c in meta.get("cambios_de_modelo") or []]
     incidencias += meta.get("incidencias_servidor") or []
     bloque_incidencias = (
         "\n## Incidencias del servidor\n\n" + "\n".join(f"- {i}" for i in incidencias) + "\n" if incidencias else ""
     )
+    def _modelos(c: dict) -> str:
+        roles = c.get("segundos_por_rol") or {}
+        partes = [f"{r}: " + ", ".join(f"{m} ×{k}" for m, k in (roles[r].get("modelos") or {}).items())
+                  for r in ("perito", "partes", "juez") if (roles.get(r) or {}).get("modelos")]
+        return "; ".join(partes)
+
+    modelos_caso = [f"- {c['id_caso']}: {_modelos(c)}" for c in datos["casos"] if _modelos(c)]
+    if modelos_caso:
+        bloque_incidencias += "\n## Modelos que respondieron en cada caso\n\n" + "\n".join(modelos_caso) + "\n"
     penas = res.get("penas_en_referencia")
     fuera = ", ".join(res.get("penas_fuera_de_referencia") or []) or "ninguna"
     discrepa = ", ".join(res.get("in_dubio_discrepa") or []) or "ninguno"
