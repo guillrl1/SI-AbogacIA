@@ -1,0 +1,70 @@
+{
+  "id_caso": "BM-03",
+  "categoria": "CULPABILIDAD_CLARA",
+  "titulo": "Estafa en la venta de una bicicleta eléctrica por internet",
+  "delito_investigado": "Estafa (art. 248 CP)",
+  "autor": "Borrador asistido por IA (pendiente de revisión del equipo)",
+  "estado": "BORRADOR",
+  "expediente": "JUZGADO DE LO PENAL (ficticio) - Procedimiento abreviado BM-03\nCASO SINTÉTICO CON FINES ACADÉMICOS. Todos los nombres y datos son inventados.\n\nFolio 1. Denuncia de Dña. P. V. A., presentada el 2 de noviembre de 2026. Compró en una web de segunda mano una bicicleta eléctrica por 850 euros, anunciada por el usuario \"ciclo_oferta\". Pagó por transferencia el 20 de octubre. Nunca recibió el producto y el vendedor la bloqueó.\n\nFolio 2. Capturas del anuncio. Bicicleta \"nueva, con factura, envío en 48 horas\" por 850 euros, muy por debajo de su precio de mercado (en torno a 1.900 euros).\n\nFolio 3. Conversación de mensajería entre la denunciante y el vendedor. El vendedor insiste en cobrar por transferencia \"porque la plataforma cobra comisión\" y le envía un número de seguimiento del envío.\n\nFolio 4. Justificante de la transferencia de 850 euros, realizada el 20 de octubre de 2026 a una cuenta bancaria identificada.\n\nFolio 5. Informe de la entidad bancaria, requerido por el Juzgado. La cuenta de destino pertenece al acusado, D. J. T. B. En las 48 horas siguientes se retiró todo el saldo en cajeros automáticos; las imágenes de los cajeros muestran al acusado realizando las retiradas.\n\nFolio 6. Informe de la empresa de transporte. El número de seguimiento enviado al comprador no existe y no consta ningún envío a nombre de la denunciante.\n\nFolio 7. Denuncias de otras dos personas (R. N. y S. O.) por hechos idénticos: mismo usuario \"ciclo_oferta\", mismo anuncio y misma cuenta bancaria de destino.\n\nFolio 8. Declaración del acusado. Dice que prestó su cuenta a un conocido a cambio de 50 euros y que no sabe quién es. No aporta ningún dato sobre esa persona.\n",
+  "evidencias_referencia": [
+    {
+      "id": "E1",
+      "tipo": "DOCUMENTAL",
+      "descripcion": "El anuncio ofrece una bicicleta nueva con factura por 850 euros, muy por debajo del precio de mercado.",
+      "fuente": "folio 2",
+      "favorece": "ACUSACION"
+    },
+    {
+      "id": "E2",
+      "tipo": "DOCUMENTAL",
+      "descripcion": "La conversación muestra al vendedor exigiendo transferencia y enviando un número de seguimiento.",
+      "fuente": "folio 3",
+      "favorece": "ACUSACION"
+    },
+    {
+      "id": "E3",
+      "tipo": "DOCUMENTAL",
+      "descripcion": "El justificante acredita la transferencia de 850 euros el 20 de octubre.",
+      "fuente": "folio 4",
+      "favorece": "ACUSACION"
+    },
+    {
+      "id": "E4",
+      "tipo": "DOCUMENTAL",
+      "descripcion": "El banco confirma que la cuenta es del acusado y que él retiró el dinero en cajeros (imágenes).",
+      "fuente": "folio 5",
+      "favorece": "ACUSACION"
+    },
+    {
+      "id": "E5",
+      "tipo": "DOCUMENTAL",
+      "descripcion": "La transportista informa de que el número de seguimiento no existe y no hubo envío.",
+      "fuente": "folio 6",
+      "favorece": "ACUSACION"
+    },
+    {
+      "id": "E6",
+      "tipo": "DOCUMENTAL",
+      "descripcion": "Otras dos denuncias por hechos idénticos con el mismo usuario y la misma cuenta.",
+      "fuente": "folio 7",
+      "favorece": "ACUSACION"
+    },
+    {
+      "id": "E7",
+      "tipo": "TESTIFICAL",
+      "descripcion": "El acusado dice que prestó su cuenta a un desconocido por 50 euros; no aporta datos.",
+      "fuente": "folio 8",
+      "favorece": "DEFENSA"
+    }
+  ],
+  "articulos_aplicables": [
+    "art_248"
+  ],
+  "veredicto_esperado": "CULPABLE",
+  "in_dubio_esperado": false,
+  "pena_orientativa": "Prisión de 6 meses a 3 años (art. 248.1 CP)",
+  "justificacion": "Hay engaño bastante (anuncio y seguimiento falso: E1, E2, E5), acto de disposición (E3) y ánimo de lucro: el acusado retiró el dinero en cajeros (E4) y la misma cuenta se usó en otros fraudes idénticos (E6). Su versión (E7) carece de cualquier dato verificable.",
+  "fuente_de_la_duda": null,
+  "elemento_adversarial": null,
+  "revisiones": []
+}

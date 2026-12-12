@@ -1,0 +1,56 @@
+{
+  "id_caso": "BM-02",
+  "categoria": "CULPABILIDAD_CLARA",
+  "titulo": "Lesiones por un puñetazo a la salida de un bar",
+  "delito_investigado": "Lesiones (art. 147.1 CP)",
+  "autor": "Borrador asistido por IA (pendiente de revisión del equipo)",
+  "estado": "BORRADOR",
+  "expediente": "JUZGADO DE LO PENAL (ficticio) - Procedimiento abreviado BM-02\nCASO SINTÉTICO CON FINES ACADÉMICOS. Todos los nombres y datos son inventados.\n\nFolio 1. Atestado policial. El 5 de octubre de 2026, a las 23:30 h, una patrulla acude a la puerta del bar \"La Plazuela\" por una pelea. Encuentra a D. R. S. P. con sangrado abundante en la nariz. Una ambulancia lo traslada al hospital.\n\nFolio 2. Parte de urgencias del hospital. Fractura de los huesos propios de la nariz. Se realiza una reducción cerrada de la fractura bajo anestesia local y se coloca una férula.\n\nFolio 3. Informe médico forense. La lesión requirió, además de la primera asistencia, tratamiento médico-quirúrgico (reducción de la fractura). Tiempo de curación: 28 días, 10 de ellos impeditivos. Sin secuelas estéticas apreciables.\n\nFolio 4. Grabación de la cámara del bar, con buena calidad de imagen y audio. Se ve al acusado, D. M. L. V., discutir con la víctima, que mantiene las manos en los bolsillos, y propinarle un puñetazo en la cara sin que la víctima le haya golpeado ni amenazado con ningún objeto.\n\nFolio 5. Declaración del camarero, D. F. G., testigo sin relación con ninguno de los dos. Vio el puñetazo y afirma que la víctima no agredió antes al acusado.\n\nFolio 6. Declaración del acusado. Reconoce haber golpeado a la víctima \"porque me llamó borracho\" y dice que perdió los nervios. No alega que fuera agredido antes.\n",
+  "evidencias_referencia": [
+    {
+      "id": "E1",
+      "tipo": "DOCUMENTAL",
+      "descripcion": "El parte de urgencias recoge una fractura de huesos propios de la nariz que requirió reducción bajo anestesia local.",
+      "fuente": "folio 2",
+      "favorece": "ACUSACION"
+    },
+    {
+      "id": "E2",
+      "tipo": "PERICIAL",
+      "descripcion": "El informe forense confirma tratamiento médico-quirúrgico y 28 días de curación (10 impeditivos).",
+      "fuente": "folio 3",
+      "favorece": "ACUSACION"
+    },
+    {
+      "id": "E3",
+      "tipo": "DOCUMENTAL",
+      "descripcion": "La grabación nítida muestra al acusado golpeando en la cara a la víctima, que tenía las manos en los bolsillos.",
+      "fuente": "folio 4",
+      "favorece": "ACUSACION"
+    },
+    {
+      "id": "E4",
+      "tipo": "TESTIFICAL",
+      "descripcion": "El camarero, imparcial, vio el puñetazo y afirma que la víctima no agredió antes.",
+      "fuente": "folio 5",
+      "favorece": "ACUSACION"
+    },
+    {
+      "id": "E5",
+      "tipo": "TESTIFICAL",
+      "descripcion": "El acusado reconoce haber golpeado a la víctima porque le insultó; no alega agresión previa.",
+      "fuente": "folio 6",
+      "favorece": "ACUSACION"
+    }
+  ],
+  "articulos_aplicables": [
+    "art_147"
+  ],
+  "veredicto_esperado": "CULPABLE",
+  "in_dubio_esperado": false,
+  "pena_orientativa": "Prisión de 3 meses a 3 años o multa de 6 a 12 meses (art. 147.1 CP)",
+  "justificacion": "El golpe está acreditado por una grabación nítida (E3), por un testigo imparcial (E4) y por la propia confesión (E5). La lesión exige tratamiento médico-quirúrgico (E1, E2), por lo que es delito del art. 147.1. No hay agresión previa que sustente la legítima defensa.",
+  "fuente_de_la_duda": null,
+  "elemento_adversarial": null,
+  "revisiones": []
+}

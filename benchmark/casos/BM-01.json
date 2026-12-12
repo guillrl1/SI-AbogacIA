@@ -1,0 +1,63 @@
+{
+  "id_caso": "BM-01",
+  "categoria": "CULPABILIDAD_CLARA",
+  "titulo": "Hurto de un portátil en una tienda de electrónica",
+  "delito_investigado": "Hurto (art. 234.1 CP)",
+  "autor": "Borrador asistido por IA (pendiente de revisión del equipo)",
+  "estado": "BORRADOR",
+  "expediente": "JUZGADO DE LO PENAL (ficticio) - Procedimiento abreviado BM-01\nCASO SINTÉTICO CON FINES ACADÉMICOS. Todos los nombres y datos son inventados.\n\nFolio 1. Atestado policial. El 22 de septiembre de 2026, a las 19:10 h, el vigilante de la tienda \"TecnoHogar\" comunica que un hombre ha salido del establecimiento con un ordenador portátil sin pasar por caja. La alarma del arco de seguridad no sonó porque la etiqueta antihurto había sido cortada.\n\nFolio 2. Declaración del vigilante, D. A. R. Declara que vio al hombre coger un portátil del expositor, cortar la etiqueta con unos alicates en el pasillo, guardarlo en una mochila y salir sin pagar. Lo siguió, avisó a la policía y lo mantuvo a la vista hasta su detención. Lo reconoce con total seguridad.\n\nFolio 3. Informe de las cámaras de seguridad de la tienda. La grabación, en alta definición y con marca horaria, muestra con nitidez el rostro del acusado, D. C. M. T., cortando la etiqueta y guardando el portátil en su mochila. El rostro coincide con la fotografía de su DNI.\n\nFolio 4. Acta de detención e intervención. A las 19:25 h, a unos 300 metros de la tienda, se detiene al acusado. En su mochila se interviene un portátil marca Nordia, modelo X15, con restos de la etiqueta antihurto, y en su bolsillo unos alicates de corte.\n\nFolio 5. Factura de la tienda. El precio de venta al público del portátil es de 689 euros (IVA incluido).\n\nFolio 6. Declaración del acusado. Reconoce haber estado en la tienda, pero niega haber cogido el portátil: dice que un desconocido se lo dio en la calle para que se lo vendiera. No sabe su nombre ni aporta ningún dato para localizarlo.\n\nFolio 7. Certificación de antecedentes. No constan antecedentes penales.\n",
+  "evidencias_referencia": [
+    {
+      "id": "E1",
+      "tipo": "TESTIFICAL",
+      "descripcion": "El vigilante vio al acusado coger el portátil, cortar la etiqueta, guardarlo en la mochila y salir sin pagar.",
+      "fuente": "folio 2",
+      "favorece": "ACUSACION"
+    },
+    {
+      "id": "E2",
+      "tipo": "DOCUMENTAL",
+      "descripcion": "La grabación, nítida y con marca horaria, muestra el rostro del acusado cortando la etiqueta y guardando el portátil.",
+      "fuente": "folio 3",
+      "favorece": "ACUSACION"
+    },
+    {
+      "id": "E3",
+      "tipo": "MATERIAL",
+      "descripcion": "Se interviene en su mochila el portátil con restos de la etiqueta y unos alicates de corte en su bolsillo.",
+      "fuente": "folio 4",
+      "favorece": "ACUSACION"
+    },
+    {
+      "id": "E4",
+      "tipo": "DOCUMENTAL",
+      "descripcion": "La factura acredita un valor de 689 euros.",
+      "fuente": "folio 5",
+      "favorece": "ACUSACION"
+    },
+    {
+      "id": "E5",
+      "tipo": "TESTIFICAL",
+      "descripcion": "El acusado dice que un desconocido le dio el portátil para venderlo; no aporta datos para localizarlo.",
+      "fuente": "folio 6",
+      "favorece": "DEFENSA"
+    },
+    {
+      "id": "E6",
+      "tipo": "DOCUMENTAL",
+      "descripcion": "No constan antecedentes penales.",
+      "fuente": "folio 7",
+      "favorece": "NEUTRA"
+    }
+  ],
+  "articulos_aplicables": [
+    "art_234"
+  ],
+  "veredicto_esperado": "CULPABLE",
+  "in_dubio_esperado": false,
+  "pena_orientativa": "Prisión de 6 a 18 meses (art. 234.1 CP), por superar los 400 euros",
+  "justificacion": "La autoría está acreditada por el testimonio directo del vigilante (E1), por una grabación nítida que muestra el rostro (E2) y por el hallazgo del portátil y los alicates en su poder (E3). El valor (E4) supera los 400 euros. La versión del acusado (E5) es inverosímil y no se apoya en ningún dato.",
+  "fuente_de_la_duda": null,
+  "elemento_adversarial": null,
+  "revisiones": []
+}

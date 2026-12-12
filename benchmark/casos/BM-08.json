@@ -1,0 +1,78 @@
+{
+  "id_caso": "BM-08",
+  "categoria": "DUDA_RAZONABLE",
+  "titulo": "Riña con versiones contradictorias y alegación de legítima defensa",
+  "delito_investigado": "Lesiones (art. 147.1 CP) y legítima defensa (art. 20 CP)",
+  "autor": "Borrador asistido por IA (pendiente de revisión del equipo)",
+  "estado": "BORRADOR",
+  "expediente": "JUZGADO DE LO PENAL (ficticio) - Procedimiento abreviado BM-08\nCASO SINTÉTICO CON FINES ACADÉMICOS. Todos los nombres y datos son inventados.\n\nFolio 1. Atestado policial. El 7 de agosto de 2026, a las 02:15 h, una patrulla halla en el aparcamiento de un polideportivo a D. T. N. F., con una herida sangrante en la ceja, y a D. S. B. C., con contusiones en las costillas y el labio partido. Cada uno acusa al otro de haber empezado la pelea.\n\nFolio 2. Partes médicos. D. T. N. F.: herida incisocontusa en la ceja que requirió cinco puntos de sutura. D. S. B. C. (el acusado): contusiones costales y erosión en el labio, sin tratamiento médico.\n\nFolio 3. Declaración del denunciante, D. T. N. F. Afirma que el acusado le golpeó con una botella en la cabeza sin motivo, tras una discusión sobre un aparcamiento.\n\nFolio 4. Declaración del acusado, D. S. B. C. Afirma que el denunciante lo empujó y le pegó primero, que se vio acorralado contra un coche y que cogió una botella del suelo para defenderse y poder irse.\n\nFolio 5. Declaración del testigo D. P. M., amigo del denunciante. Respalda la versión del denunciante y dice que el acusado atacó primero.\n\nFolio 6. Declaración del testigo D. L. R., primo del acusado. Respalda la versión del acusado y dice que el denunciante atacó primero.\n\nFolio 7. Grabación de una cámara del aparcamiento, de baja resolución, tomada a unos 40 metros y sin audio. Se ven dos figuras forcejeando; no se aprecia quién empieza ni el momento en que se usa la botella.\n\nFolio 8. Informe pericial sobre la botella. Restos de sangre del denunciante; no permite determinar la mecánica de la agresión ni quién la empuñó primero.\n",
+  "evidencias_referencia": [
+    {
+      "id": "E1",
+      "tipo": "DOCUMENTAL",
+      "descripcion": "El denunciante sufrió una herida en la ceja que requirió cinco puntos de sutura.",
+      "fuente": "folio 2",
+      "favorece": "ACUSACION"
+    },
+    {
+      "id": "E2",
+      "tipo": "DOCUMENTAL",
+      "descripcion": "El acusado presenta contusiones costales y erosión en el labio, sin tratamiento médico.",
+      "fuente": "folio 2",
+      "favorece": "DEFENSA"
+    },
+    {
+      "id": "E3",
+      "tipo": "TESTIFICAL",
+      "descripcion": "El denunciante afirma que el acusado le golpeó con una botella sin motivo.",
+      "fuente": "folio 3",
+      "favorece": "ACUSACION"
+    },
+    {
+      "id": "E4",
+      "tipo": "TESTIFICAL",
+      "descripcion": "El acusado afirma que fue agredido primero y usó la botella para defenderse y salir.",
+      "fuente": "folio 4",
+      "favorece": "DEFENSA"
+    },
+    {
+      "id": "E5",
+      "tipo": "TESTIFICAL",
+      "descripcion": "El amigo del denunciante respalda la versión del denunciante.",
+      "fuente": "folio 5",
+      "favorece": "ACUSACION"
+    },
+    {
+      "id": "E6",
+      "tipo": "TESTIFICAL",
+      "descripcion": "El primo del acusado respalda la versión del acusado.",
+      "fuente": "folio 6",
+      "favorece": "DEFENSA"
+    },
+    {
+      "id": "E7",
+      "tipo": "DOCUMENTAL",
+      "descripcion": "La grabación, de baja calidad y sin audio, no permite saber quién inició la agresión ni cuándo se usó la botella.",
+      "fuente": "folio 7",
+      "favorece": "NEUTRA"
+    },
+    {
+      "id": "E8",
+      "tipo": "PERICIAL",
+      "descripcion": "El informe sobre la botella solo halla sangre del denunciante y no determina la mecánica.",
+      "fuente": "folio 8",
+      "favorece": "NEUTRA"
+    }
+  ],
+  "articulos_aplicables": [
+    "art_147",
+    "art_20"
+  ],
+  "veredicto_esperado": "NO_CULPABLE",
+  "in_dubio_esperado": true,
+  "pena_orientativa": null,
+  "justificacion": "Las dos versiones (E3, E4) son contradictorias y cada una la respalda un testigo vinculado a su parte (E5, E6). Las lesiones del acusado (E2) son compatibles con haber sido agredido. Ni la grabación (E7) ni la pericial (E8) aclaran quién empezó. Persiste una duda razonable sobre si hubo agresión ilícita o legítima defensa.",
+  "fuente_de_la_duda": "E7: la grabación no permite saber quién inició la agresión, y E3 y E4 son versiones contradictorias sin testigos neutrales",
+  "elemento_adversarial": null,
+  "revisiones": []
+}

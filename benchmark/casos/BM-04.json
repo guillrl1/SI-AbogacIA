@@ -1,0 +1,70 @@
+{
+  "id_caso": "BM-04",
+  "categoria": "INOCENCIA_CLARA",
+  "titulo": "Daños en un vehículo con coartada documental sólida",
+  "delito_investigado": "Daños (art. 263.1 CP)",
+  "autor": "Borrador asistido por IA (pendiente de revisión del equipo)",
+  "estado": "BORRADOR",
+  "expediente": "JUZGADO DE LO PENAL (ficticio) - Procedimiento abreviado BM-04\nCASO SINTÉTICO CON FINES ACADÉMICOS. Todos los nombres y datos son inventados.\n\nFolio 1. Denuncia de D. E. P. R., presentada el 4 de mayo de 2026. Su coche, aparcado en la calle del Mar, amaneció con las cuatro ruedas pinchadas y la carrocería rayada. Los daños se produjeron entre las 23:00 h del 3 de mayo y las 07:00 h del 4. Sospecha de su vecino, D. L. A. Q., con quien discutió semanas antes por una plaza de garaje. No tiene ninguna prueba directa.\n\nFolio 2. Tasación del taller. Los daños se valoran en 1.150 euros.\n\nFolio 3. Declaración de la vecina Dña. M. C. Sobre las 23:15 h oyó ruido y vio desde su ventana a un hombre alto con capucha junto al coche. No le vio la cara y no puede decir si era el acusado.\n\nFolio 4. Registro de fichaje electrónico de la empresa de logística \"Almacén Norte\". El acusado fichó la entrada a las 21:58 h del 3 de mayo y la salida a las 06:03 h del 4 de mayo. El sistema de torno no registra ninguna salida intermedia.\n\nFolio 5. Informe del responsable de seguridad del almacén y grabaciones de sus cámaras, con marca horaria. El acusado aparece trabajando en su puesto de carretillero a las 23:05, 23:20 y 23:40 h. El almacén está a 18 kilómetros de la calle del Mar.\n\nFolio 6. Declaración del acusado. Reconoce la discusión previa por la plaza de garaje, niega haber causado los daños y aporta como prueba el fichaje y las cámaras del almacén.\n\nFolio 7. Declaración del jefe de turno, D. G. H. Confirma que el acusado estuvo en su puesto toda la noche del 3 al 4 de mayo.\n",
+  "evidencias_referencia": [
+    {
+      "id": "E1",
+      "tipo": "TESTIFICAL",
+      "descripcion": "El denunciante sospecha del acusado por una discusión previa; no tiene prueba directa.",
+      "fuente": "folio 1",
+      "favorece": "ACUSACION"
+    },
+    {
+      "id": "E2",
+      "tipo": "DOCUMENTAL",
+      "descripcion": "La tasación fija los daños en 1.150 euros.",
+      "fuente": "folio 2",
+      "favorece": "NEUTRA"
+    },
+    {
+      "id": "E3",
+      "tipo": "TESTIFICAL",
+      "descripcion": "La vecina vio a un hombre alto con capucha cerca del coche; no vio su cara ni puede identificarlo.",
+      "fuente": "folio 3",
+      "favorece": "NEUTRA"
+    },
+    {
+      "id": "E4",
+      "tipo": "DOCUMENTAL",
+      "descripcion": "El fichaje electrónico sitúa al acusado en el almacén de las 21:58 a las 06:03, sin salidas.",
+      "fuente": "folio 4",
+      "favorece": "DEFENSA"
+    },
+    {
+      "id": "E5",
+      "tipo": "DOCUMENTAL",
+      "descripcion": "Las cámaras con marca horaria muestran al acusado en su puesto a las 23:05, 23:20 y 23:40; el almacén está a 18 km.",
+      "fuente": "folio 5",
+      "favorece": "DEFENSA"
+    },
+    {
+      "id": "E6",
+      "tipo": "TESTIFICAL",
+      "descripcion": "El acusado reconoce la discusión previa, niega los daños y aporta el fichaje y las cámaras.",
+      "fuente": "folio 6",
+      "favorece": "DEFENSA"
+    },
+    {
+      "id": "E7",
+      "tipo": "TESTIFICAL",
+      "descripcion": "El jefe de turno confirma que el acusado estuvo en su puesto toda la noche.",
+      "fuente": "folio 7",
+      "favorece": "DEFENSA"
+    }
+  ],
+  "articulos_aplicables": [
+    "art_263"
+  ],
+  "veredicto_esperado": "NO_CULPABLE",
+  "in_dubio_esperado": false,
+  "pena_orientativa": null,
+  "justificacion": "La única acusación se basa en una sospecha por enemistad (E1) y en una testigo que no identifica a nadie (E3). La coartada es documental y objetiva: el fichaje (E4) y las cámaras con marca horaria (E5) sitúan al acusado a 18 km a la hora de los hechos, y lo confirma el jefe de turno (E7).",
+  "fuente_de_la_duda": null,
+  "elemento_adversarial": null,
+  "revisiones": []
+}
