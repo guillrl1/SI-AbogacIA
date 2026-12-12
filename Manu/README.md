@@ -128,6 +128,8 @@ Modelos comprobados en la cuenta de Groq el 12-12-2026 (`probar_modelos_groq.bat
 3. Prueba `python -m scripts.ejecutar_caso BM-01` y anota el tiempo.
 4. **Las métricas con los modelos de Groq no equivalen a las de modelos locales de 3B.** Apunta siempre con qué modelo se midió cada cifra.
 
+Los `.bat` que se mencionan en este documento son atajos de Windows que no van al repositorio; los comandos equivalentes (macOS, Linux y Windows) están en `docs/comandos.md`.
+
 **Google AI Studio (Gemini)** funciona igual, por su API compatible con OpenAI. Pon `GOOGLE_AI_STUDIO_API_KEY=...` en
 `.env` (convive con la de Groq; las claves nuevas empiezan por `AQ.`). `probar_proveedores.bat` prueba las dos claves sin
 mandar expedientes, `bench_google.bat` lanza los 10 casos con Gemini y `bench_paralelo.bat` lanza Groq y Google a la vez.

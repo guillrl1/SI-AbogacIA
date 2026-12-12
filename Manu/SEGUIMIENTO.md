@@ -202,6 +202,8 @@ Fallos de razonamiento, que las métricas no detectan:
 
 ## Archivos añadidos en esta carpeta
 
+**Los `.bat` son atajos de Windows, solo existen en tu equipo y están en `.gitignore` (no van al repositorio).** Los comandos equivalentes para macOS, Linux y Windows están en `docs/comandos.md`.
+
 | Archivo | Para qué | ¿En `.gitignore`? |
 |---|---|---|
 | `medir_benchmark.bat`, `preparar_modelos.bat`, `medir_recuperacion.bat` | benchmark local, modelos e índice, medir la recuperación | no |
