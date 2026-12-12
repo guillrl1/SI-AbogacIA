@@ -51,6 +51,14 @@ class ServidorOllamaFalso:
                     contenido = servidor.responder(payload)
                     self._json(200, {"message": {"role": "assistant", "content": contenido},
                                      "prompt_eval_count": 120, "eval_count": 60, "done": True})
+                elif self.path == "/api/pull":
+                    cuerpo = (json.dumps({"status": "pulling manifest"}) + "\n"
+                              + json.dumps({"status": "downloading", "total": 100, "completed": 50}) + "\n"
+                              + json.dumps({"status": "success"}) + "\n").encode()
+                    self.send_response(200)
+                    self.send_header("Content-Length", str(len(cuerpo)))
+                    self.end_headers()
+                    self.wfile.write(cuerpo)
                 elif self.path == "/api/embed":
                     entradas = payload["input"]
                     entradas = [entradas] if isinstance(entradas, str) else entradas

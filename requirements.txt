@@ -2,15 +2,20 @@
 pydantic>=2.7
 langgraph>=0.2
 python-dotenv>=1.0
+requests>=2.31          # cliente HTTP de Ollama (modelos de lenguaje y embeddings locales)
 
 # RAG
 chromadb>=0.5
-sentence-transformers>=3.0
 
 # Interfaz e ingesta
-streamlit>=1.40
+streamlit>=1.50
 pandas>=2.0
 pymupdf>=1.24
+reportlab>=4.0          # exportación de la sentencia a PDF y PDFs del benchmark
 
 # Pruebas
 pytest>=8.0
+
+# OPCIONAL: embeddings con sentence-transformers en lugar de Ollama (descarga PyTorch, ~2 GB más)
+#   Actívalo con EMBEDDING_BACKEND=sentence-transformers en .env
+# sentence-transformers>=3.0
