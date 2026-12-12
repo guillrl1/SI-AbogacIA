@@ -14,6 +14,7 @@ traduce la interfaz: el razonamiento de los agentes sigue en español. La lógic
 
 from __future__ import annotations
 
+import hashlib
 import sys
 import time
 from pathlib import Path
@@ -32,6 +33,7 @@ from abogacia.ids import numero_legible  # noqa: E402
 from abogacia.ingesta import extraer_texto, preparar_expediente  # noqa: E402
 from abogacia.llm import LLMError, crear_backend  # noqa: E402
 from abogacia.pipeline import Opciones, Pipeline  # noqa: E402
+from abogacia.traduccion import modelo_traduccion, traducir_sentencia, traduccion_activa  # noqa: E402
 from abogacia.schemas import Escrito, ResultadoValidacion, SentenciaJudicial  # noqa: E402
 from app.i18n import (  # noqa: E402
     IDIOMAS, NOMBRE_IDIOMA, TEXTOS, backend_en_nube, criterio, idioma, mensaje_backend, t,
@@ -123,12 +125,47 @@ def pintar_validacion(v: ResultadoValidacion) -> None:
         st.warning(t("val.devuelto", parte=parte, fallos=fallos, intento=v.intento))
 
 
-def pintar_sentencia(s: SentenciaJudicial, estado: dict, stats: dict) -> None:
+def traduccion_de(s: SentenciaJudicial):
+    """Botón y selector de la traducción al inglés (solo en la interfaz inglesa). Devuelve la sentencia que se muestra
+    y si es la traducida. La traducción se guarda en session_state: no se repite al cambiar de idioma y volver."""
+    if idioma() != "en" or not traduccion_activa():
+        return s, False
+    guardadas = st.session_state.setdefault("traducciones", {})
+    clave = hashlib.sha1(s.model_dump_json().encode()).hexdigest()
+    res = guardadas.get(clave)
+    if res is None or not res.traducida:
+        hueco = st.empty()
+        if hueco.button(t("trad.boton"), help=t("trad.ayuda"), key="traducir"):
+            with st.spinner(t("trad.spinner", modelo=modelo_traduccion())):
+                res = guardadas[clave] = traducir_sentencia(s)
+            if res.traducida:
+                hueco.empty()
+            if res.traducida:
+                st.session_state["vista_sentencia"] = "trad"
+    if res is None:
+        return s, False
+    if res.codigo:
+        st.warning(t(f"trad.err.{res.codigo}", modelo=res.modelo))
+    if not res.traducida:
+        return s, False
+    if res.textos_traducidos < res.textos_total:
+        st.caption(t("trad.parcial", n=res.textos_traducidos, total=res.textos_total))
+    vista = st.radio(t("trad.vista"), ["trad", "orig"], key="vista_sentencia", horizontal=True,
+                     format_func=lambda v: TEXTOS["en"]["trad.ver_traduccion" if v == "trad" else "trad.ver_original"])
+    if vista == "trad":
+        st.info(f"ℹ️ {t('trad.nota', modelo=res.modelo)}")
+        return res.sentencia, True
+    return s, False
+
+
+def pintar_sentencia(original: SentenciaJudicial, estado: dict, stats: dict) -> None:
     st.subheader(t("sent.titulo"))
+    s = original
     # En español se muestra el aviso que el código mete en la sentencia; en inglés, su traducción.
     st.warning(f"⚠️ {s.aviso if idioma() == 'es' else t('aviso_sentencia')}")
     if idioma() == "en":
         st.info(f"ℹ️ {t('nota_razonamiento')}")
+    s, es_traduccion = traduccion_de(original)
     c1, c2, c3 = st.columns(3)
     c1.metric(t("sent.fallo"), texto_de("fallo", s.fallo))
     c2.metric(t("sent.confianza"), texto_de("confianza", s.nivel_de_confianza))
@@ -163,9 +200,9 @@ def pintar_sentencia(s: SentenciaJudicial, estado: dict, stats: dict) -> None:
     b1, b2, _ = st.columns([1, 1, 3])
     nombre = t("archivo.sentencia")
     b1.download_button(t("btn.pdf"), sentencia_a_pdf(s, estado.get("informe_pericial"), estado.get("escrito_fiscal"),
-                                                     estado.get("escrito_defensa"), idioma=idioma()),
+                                                     estado.get("escrito_defensa"), idioma=idioma(), traducida=es_traduccion),
                        file_name=f"{nombre}_{s.id_caso}.pdf", mime="application/pdf", width="stretch")
-    b2.download_button(t("btn.json"), s.model_dump_json(indent=2), file_name=f"{nombre}_{s.id_caso}.json",
+    b2.download_button(t("btn.json"), original.model_dump_json(indent=2), file_name=f"{nombre}_{original.id_caso}.json",
                        mime="application/json", width="stretch")
 
 

@@ -30,6 +30,7 @@ _ETIQUETAS = {
         "descripcion": "Descripción", "pretension": "Pretensión", "pena_solicitada": "Pena solicitada", "art": "art.",
         "pie": "Documento generado por AbogacIA, un prototipo académico. Sujeto a revisión humana.",
         "aviso_extra": "", "nota": "",
+        "nota_traduccion": "",
     },
     "en": {
         "titulo": "Proposed judgment", "fallo": "Verdict", "pena": "Sentence imposed", "sin_pena": "none (acquittal)",
@@ -46,6 +47,8 @@ _ETIQUETAS = {
                        "and must be reviewed by a professional.",
         "nota": "The reasoning is generated in Spanish because the sources (the Spanish Criminal Code and the case files) "
                 "are in Spanish.",
+        "nota_traduccion": "The judgment text (not the annexes) is an automatic translation by a local model. "
+                           "The Spanish original is the one that counts.",
     },
 }
 _FALLO = {"es": {"CULPABLE": "CULPABLE", "NO_CULPABLE": "NO CULPABLE"}, "en": {"CULPABLE": "GUILTY", "NO_CULPABLE": "NOT GUILTY"}}
@@ -64,8 +67,12 @@ def sentencia_a_pdf(
     fiscal: Optional[Escrito] = None,
     defensa: Optional[Escrito] = None,
     idioma: str = "es",
+    traducida: bool = False,
 ) -> bytes:
-    """PDF de la propuesta de sentencia. ``idioma`` ("es" por defecto, o "en") solo cambia las etiquetas fijas."""
+    """PDF de la propuesta de sentencia. ``idioma`` ("es" por defecto, o "en") cambia las etiquetas fijas.
+
+    ``traducida=True`` indica que ``sentencia`` es una traducción automática (ver ``abogacia.traduccion``): en inglés se
+    añade una nota. Los anexos (informe y escritos) siguen en español."""
     idioma = idioma if idioma in _ETIQUETAS else "es"
     L = _ETIQUETAS[idioma]
     base = getSampleStyleSheet()
@@ -83,6 +90,7 @@ def sentencia_a_pdf(
         *([_p(L["aviso_extra"], aviso)] if L["aviso_extra"] else []),
         _p(sentencia.aviso, aviso),  # el aviso legal que lleva la sentencia (en español) no se quita nunca
         *([_p(L["nota"], pequeno)] if L["nota"] else []),
+        *([_p(L["nota_traduccion"], aviso)] if traducida and L["nota_traduccion"] else []),
         Table(
             [
                 [L["fallo"], _FALLO[idioma].get(sentencia.fallo, sentencia.fallo)],

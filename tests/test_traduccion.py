@@ -1,0 +1,155 @@
+"""Traducción de la sentencia con un Ollama simulado: IDs y fallo intactos, fallbacks y backend en la nube."""
+
+import json
+
+import pytest
+
+from abogacia import config, traduccion
+from abogacia.schemas import SentenciaJudicial
+from abogacia.traduccion import conserva_ids, traducir_sentencia
+from tests.fake_ollama import ServidorOllamaFalso
+from tests.guion import SENTENCIA_CULPABLE
+
+MODELO = "gemma3:4b"
+MODELOS = ["llama3.2:3b", MODELO]
+
+
+def sentencia(**cambios) -> SentenciaJudicial:
+    datos = json.loads(json.dumps(SENTENCIA_CULPABLE))
+    datos["id_caso"] = "EXP-T"
+    datos["hechos_probados"][0]["evidencias"] = ["E1", "E2"]
+    datos["hechos_probados"][0]["descripcion"] = "El acusado estaba en la cafetería (E1, E2)."
+    datos["fundamentos_de_derecho"][0].update(texto="Delito de hurto del art_234 del Código Penal.", articulos=["art_234"])
+    datos.update(cambios)
+    return SentenciaJudicial.model_validate(datos)
+
+
+def textos_de(payload: dict) -> list[str]:
+    return json.loads(payload["messages"][-1]["content"])["textos"]
+
+
+def en(payload: dict) -> str:
+    return json.dumps({"traducciones": [f"EN: {x}" for x in textos_de(payload)]})
+
+
+@pytest.fixture(autouse=True)
+def entorno(monkeypatch):
+    monkeypatch.delenv("TRADUCCION_MODELO", raising=False)
+    monkeypatch.delenv("TRADUCCION_ACTIVA", raising=False)
+
+
+def test_traduce_y_conserva_ids_fallo_y_citas(monkeypatch):
+    s = sentencia()
+    with ServidorOllamaFalso(en, MODELOS) as srv:
+        monkeypatch.setattr(config, "OLLAMA_URL", srv.url)
+        r = traducir_sentencia(s)
+        payload = srv.peticiones[0][1]
+    assert r.traducida and not r.avisos and r.textos_traducidos == r.textos_total
+    assert payload["model"] == MODELO and payload["options"]["temperature"] == 0.0
+    assert payload["format"]["required"] == ["traducciones"]  # salida con JSON Schema
+    assert "judgment" in payload["messages"][0]["content"] and "Public Prosecutor" in payload["messages"][0]["content"]
+    t = r.sentencia
+    assert t.hechos_probados[0].descripcion.startswith("EN: ") and "E1, E2" in t.hechos_probados[0].descripcion
+    assert t.hechos_probados[0].evidencias == ["E1", "E2"]
+    assert t.fundamentos_de_derecho[0].articulos == ["art_234"] and "art_234" in t.fundamentos_de_derecho[0].texto
+    assert t.pena_impuesta.startswith("EN: ")
+    assert (t.fallo, t.nivel_de_confianza, t.aviso) == (s.fallo, s.nivel_de_confianza, s.aviso)
+    assert t.aplicacion_in_dubio_pro_reo == s.aplicacion_in_dubio_pro_reo
+    assert s.hechos_probados[0].descripcion.startswith("El acusado")  # la original no se toca
+
+
+def test_un_texto_que_pierde_un_id_se_queda_en_espanol(monkeypatch):
+    def responder(payload):
+        return json.dumps({"traducciones": [x.replace("E1, E2", "the evidence") if "E1" in x else f"EN: {x}"
+                                            for x in textos_de(payload)]})
+
+    s = sentencia()
+    with ServidorOllamaFalso(responder, MODELOS) as srv:
+        monkeypatch.setattr(config, "OLLAMA_URL", srv.url)
+        r = traducir_sentencia(s)
+    assert r.traducida and r.codigo == "ids" and r.avisos
+    assert r.sentencia.hechos_probados[0].descripcion == s.hechos_probados[0].descripcion
+    assert r.sentencia.fundamentos_de_derecho[0].texto.startswith("EN: ")
+    assert s.hechos_probados[0].descripcion in r.textos_conservados
+
+
+def test_conserva_ids_detecta_ids_y_numeros():
+    assert conserva_ids("Pruebas E1 y E12, art_31_bis, 6 meses", "Evidence E12 and E1, art_31_bis, 6 months")
+    assert not conserva_ids("Prueba E1", "Evidence E2")
+    assert not conserva_ids("Prueba E1", "Evidence")
+    assert not conserva_ids("art_234", "article 234")
+    assert not conserva_ids("6 meses", "months")
+
+
+def test_longitud_distinta_reintenta_y_luego_devuelve_el_original(monkeypatch):
+    llamadas = []
+
+    def responder(payload):
+        llamadas.append(1)
+        return json.dumps({"traducciones": ["solo uno"]})
+
+    s = sentencia()
+    with ServidorOllamaFalso(responder, MODELOS) as srv:
+        monkeypatch.setattr(config, "OLLAMA_URL", srv.url)
+        r = traducir_sentencia(s)
+    assert len(llamadas) == 2  # intento + 1 reintento
+    assert not r.traducida and r.codigo == "formato" and r.avisos
+    assert r.sentencia == s
+
+
+def test_un_reintento_puede_arreglar_la_longitud(monkeypatch):
+    n = []
+
+    def responder(payload):
+        n.append(1)
+        return json.dumps({"traducciones": []}) if len(n) == 1 else en(payload)
+
+    with ServidorOllamaFalso(responder, MODELOS) as srv:
+        monkeypatch.setattr(config, "OLLAMA_URL", srv.url)
+        r = traducir_sentencia(sentencia())
+    assert r.traducida and not r.avisos and len(n) == 2
+
+
+def test_lotes_largos_se_trocean(monkeypatch):
+    monkeypatch.setattr(traduccion, "MAX_TEXTOS_LOTE", 2)
+    with ServidorOllamaFalso(en, MODELOS) as srv:
+        monkeypatch.setattr(config, "OLLAMA_URL", srv.url)
+        r = traducir_sentencia(sentencia())
+        lotes = [len(textos_de(p)) for ruta, p in srv.peticiones if ruta == "/api/chat"]
+    assert r.traducida and len(lotes) > 1 and sum(lotes) == r.textos_total and max(lotes) <= 2
+
+
+def test_ollama_caido_devuelve_el_original(monkeypatch):
+    monkeypatch.setattr(config, "OLLAMA_URL", "http://127.0.0.1:9")
+    s = sentencia()
+    r = traducir_sentencia(s)
+    assert not r.traducida and r.sentencia == s and r.codigo == "ollama"
+    assert "Ollama" in r.avisos[0]
+
+
+def test_modelo_no_instalado(monkeypatch):
+    with ServidorOllamaFalso(en, ["llama3.2:3b"]) as srv:
+        monkeypatch.setattr(config, "OLLAMA_URL", srv.url)
+        r = traducir_sentencia(sentencia())
+    assert not r.traducida and r.codigo == "modelo" and "ollama pull gemma3:4b" in r.avisos[0]
+
+
+def test_variables_de_entorno(monkeypatch):
+    monkeypatch.setenv("TRADUCCION_MODELO", "qwen2.5:3b")
+    with ServidorOllamaFalso(en, ["qwen2.5:3b"]) as srv:
+        monkeypatch.setattr(config, "OLLAMA_URL", srv.url)
+        assert traducir_sentencia(sentencia()).traducida
+        assert srv.peticiones[0][1]["model"] == "qwen2.5:3b"
+        monkeypatch.setenv("TRADUCCION_ACTIVA", "0")
+        n = len(srv.peticiones)
+        r = traducir_sentencia(sentencia())
+        assert not r.traducida and r.codigo == "desactivada" and len(srv.peticiones) == n
+
+
+def test_con_backend_openai_la_traduccion_va_a_ollama(monkeypatch):
+    monkeypatch.setattr(config, "LLM_BACKEND", "openai")
+    monkeypatch.setattr(config, "LLM_URL", "https://api.groq.com/openai/v1")  # nunca se llama
+    with ServidorOllamaFalso(en, MODELOS) as srv:
+        monkeypatch.setattr(config, "OLLAMA_URL", srv.url)
+        r = traducir_sentencia(sentencia())
+        assert r.traducida and srv.peticiones and all(ruta == "/api/chat" for ruta, _ in srv.peticiones)
