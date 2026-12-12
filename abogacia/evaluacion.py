@@ -310,7 +310,8 @@ def informe_markdown(datos: dict) -> str:
     )
     n = res["casos"]
     nota_p95 = f" (con {n} casos, el p95 es el caso más lento)" if n < 20 else ""
-    incidencias = meta.get("incidencias_servidor") or []
+    incidencias = [f"Cambio de modelo ({c['rol']}): {c['de']} → {c['a']} por {c['motivo']}" for c in meta.get("cambios_de_modelo") or []]
+    incidencias += meta.get("incidencias_servidor") or []
     bloque_incidencias = (
         "\n## Incidencias del servidor\n\n" + "\n".join(f"- {i}" for i in incidencias) + "\n" if incidencias else ""
     )

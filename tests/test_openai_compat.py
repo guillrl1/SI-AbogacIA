@@ -208,3 +208,77 @@ def test_json_generado_que_no_cumple_el_esquema_no_baja_de_modo():
     assert b._modos.get("m", 0) == 0
     assert llm.uso.como_dict()["reintentos_formato"] == {"perito": 1}
     assert any("no cumple el esquema" in i for i in b.incidencias)
+
+
+# --- Modelos de reserva (12-12) -------------------------------------------------------------------
+
+from abogacia.llm import LLMLimiteError, familia  # noqa: E402
+
+_TPD = {"error": {"message": "Rate limit reached for model `qwen/qwen3.8-27b` on tokens per day (TPD): Limit 200000, "
+                             "Used 198573, Requested 2942. Please try again in 10m54.48s."}}
+
+
+@pytest.mark.parametrize("modelo,fam", [("openai/gpt-oss-120b", "gpt-oss"), ("openai/gpt-oss-20b", "gpt-oss"),
+                                        ("qwen/qwen3.8-27b", "qwen"), ("qwen2.5:3b", "qwen"), ("llama3.2:3b", "llama"),
+                                        ("gemma3:4b", "gemma"), ("gemini-3.8-flash", "gemini"), ("allam-2-7b", "allam")])
+def test_familia(modelo, fam):
+    assert familia(modelo) == fam
+
+
+def test_limite_diario_no_espera(sin_esperas):
+    with ServidorOpenAIFalso(lambda p: "{}", fallos=[(429, {}, _TPD)]) as srv:
+        with pytest.raises(LLMLimiteError) as e:
+            _chat(srv)
+    assert e.value.diario and sin_esperas == [] and len(srv.peticiones) == 1
+
+
+def _llm_con_reservas(srv, modelos, reservas):
+    return LLM(OpenAICompatBackend(srv.url, api_key="k", timeout=5), modelos, cache=False, reservas=reservas)
+
+
+def test_pasa_a_la_reserva_y_se_queda_en_ella():
+    from pydantic import BaseModel
+
+    class X(BaseModel):
+        x: str
+
+    with ServidorOpenAIFalso(lambda p: '{"x": "ok"}', fallos=[(429, {}, _TPD)]) as srv:
+        llm = _llm_con_reservas(srv, {"perito": "openai/gpt-oss-120b", "partes": "openai/gpt-oss-120b", "juez": "qwen/qwen3.8-27b"},
+                                {"partes": ["openai/gpt-oss-20b"]})
+        assert llm.estructurado("partes", "s", "u", X).x == "ok"
+        llm.estructurado("partes", "s", "u", X)
+    assert [p["model"] for p in srv.peticiones] == ["openai/gpt-oss-120b", "openai/gpt-oss-20b", "openai/gpt-oss-20b"]
+    assert llm.modelos["partes"] == "openai/gpt-oss-20b" and llm.modelos["perito"] == "openai/gpt-oss-120b"
+    assert llm.cambios == [{"rol": "partes", "de": "openai/gpt-oss-120b", "a": "openai/gpt-oss-20b", "motivo": "cuota diaria"}]
+    assert any("se sigue con openai/gpt-oss-20b" in a for a in llm.uso.avisos)
+
+
+def test_reserva_de_la_misma_familia_que_el_juez_se_descarta():
+    from pydantic import BaseModel
+
+    class X(BaseModel):
+        x: str
+
+    with ServidorOpenAIFalso(lambda p: '{"x": "ok"}', fallos=[(429, {}, _TPD)]) as srv:
+        llm = _llm_con_reservas(srv, {"perito": "a", "partes": "qwen/qwen3.8-27b", "juez": "openai/gpt-oss-120b"},
+                                {"partes": ["openai/gpt-oss-20b"]})
+        with pytest.raises(LLMLimiteError):
+            llm.estructurado("partes", "s", "u", X)
+    assert llm.modelos["partes"] == "qwen/qwen3.8-27b" and llm.cambios == []
+    assert any("no queda ningún modelo de reserva válido" in a for a in llm.uso.avisos)
+
+
+def test_sin_reservas_el_error_llega_como_antes():
+    with ServidorOpenAIFalso(lambda p: "{}", fallos=[(429, {}, _TPD)]) as srv:
+        llm = _llm_con_reservas(srv, {"perito": "m", "partes": "m", "juez": "j"}, {})
+        with pytest.raises(LLMError, match="cuota diaria"):
+            llm._llamar("partes", MSGS, ESQ)
+
+
+def test_aviso_si_juez_y_partes_son_de_la_misma_familia():
+    llm = LLM(OpenAICompatBackend("http://x/v1", api_key="k"), {"perito": "a", "partes": "gemini-3.8-flash", "juez": "gemini-3.8-flash"},
+              reservas={})
+    assert llm.avisos_de_diseno() and "misma familia" in llm.avisos_de_diseno()[0]
+    llm2 = LLM(OpenAICompatBackend("http://x/v1", api_key="k"), {"perito": "a", "partes": "qwen/qwen3.8-27b", "juez": "openai/gpt-oss-120b"},
+               reservas={})
+    assert llm2.avisos_de_diseno() == []

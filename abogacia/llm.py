@@ -38,6 +38,32 @@ class LLMError(RuntimeError):
     """Fallo del modelo o del servidor (con un mensaje pensado para el usuario)."""
 
 
+class LLMLimiteError(LLMError):
+    """El modelo agotó su cuota (HTTP 429 que no se resuelve esperando). ``diario``: el límite es por día."""
+
+    def __init__(self, mensaje: str, modelo: str = "", diario: bool = False):
+        super().__init__(mensaje)
+        self.modelo = modelo
+        self.diario = diario
+
+
+# Familias de modelo: el Juez debe ser de una familia distinta a la de Fiscal y Defensa («otro proveedor» del Acta).
+_FAMILIAS = ("gpt-oss", "qwen", "llama", "gemma", "gemini", "mistral", "mixtral", "allam", "kimi", "deepseek", "glm",
+             "phi", "nemotron", "claude", "command")
+
+
+def familia(modelo: str) -> str:
+    """Familia de un modelo por su nombre: 'openai/gpt-oss-120b' -> 'gpt-oss', 'qwen2.5:3b' -> 'qwen'."""
+    nombre = modelo.lower().rsplit("/", 1)[-1]
+    for f in _FAMILIAS:
+        if nombre.startswith(f):
+            return f
+    return re.split(r"[-:._\d]", nombre, maxsplit=1)[0] or nombre
+
+
+_LIMITE_DIARIO = re.compile(r"per day|\b[TR]PD\b|per_?day|PerDay", re.IGNORECASE)
+
+
 # ---------------------------------------------------------------------------
 # Contabilidad de uso (tokens y tiempo)
 # ---------------------------------------------------------------------------
@@ -50,7 +76,7 @@ class Uso:
     tokens_prompt: int = 0
     tokens_salida: int = 0
     segundos: float = 0.0  # suma de tiempos de llamada (las llamadas en paralelo se solapan)
-    por_rol: dict = field(default_factory=dict)  # rol -> {'llamadas', 'segundos'}
+    por_rol: dict = field(default_factory=dict)  # rol -> {'llamadas', 'segundos', 'tokens'}
     reintentos_formato: dict = field(default_factory=dict)  # rol -> respuestas que no validaron
     avisos: list[str] = field(default_factory=list)
     _lock: threading.Lock = field(default_factory=threading.Lock, repr=False, compare=False)
@@ -63,9 +89,10 @@ class Uso:
             self.tokens_salida += tokens_salida
             self.segundos += segundos
             if rol:
-                d = self.por_rol.setdefault(rol, {"llamadas": 0, "segundos": 0.0})
+                d = self.por_rol.setdefault(rol, {"llamadas": 0, "segundos": 0.0, "tokens": 0})
                 d["llamadas"] += 1
                 d["segundos"] = round(d["segundos"] + segundos, 2)
+                d["tokens"] = d.get("tokens", 0) + tokens_prompt + tokens_salida
 
     def reintento_formato(self, rol: str) -> None:
         with self._lock:
@@ -269,6 +296,13 @@ class OpenAICompatBackend:
             limites = self._limites(r)
             if r.status_code == 429:
                 self._anotar(f"429 {payload.get('model')}: {limites or self._cuerpo(r, 160)}")
+                if _LIMITE_DIARIO.search(r.text or ""):
+                    # Cuota diaria agotada: esperar no sirve (Groq pide 10 minutos o más). Se avisa ya, para que
+                    # LLM pase a un modelo de reserva si lo hay.
+                    raise LLMLimiteError(
+                        f"El modelo '{payload.get('model')}' agotó su cuota diaria (HTTP 429): {self._cuerpo(r, 600)}",
+                        modelo=payload.get("model", ""), diario=True,
+                    )
             if intento < self.max_intentos - 1:
                 espera = self._espera(r, intento)
                 log.warning(
@@ -277,10 +311,13 @@ class OpenAICompatBackend:
                     f" | límites: {limites}" if limites else "",
                 )
                 time.sleep(espera)
-        raise LLMError(
+        mensaje = (
             f"El servidor de modelos siguió devolviendo HTTP {r.status_code} tras {self.max_intentos} intentos "
-            f"(límite de uso o servicio caído): {self._cuerpo(r, 300)}"
+            f"(límite de uso o servicio caído): {self._cuerpo(r, 600)}"
         )
+        if r.status_code == 429:
+            raise LLMLimiteError(mensaje, modelo=payload.get("model", ""))
+        raise LLMError(mensaje)
 
     def chat(self, modelo, mensajes, *, esquema, temperatura, num_ctx) -> Respuesta:
         payload: dict[str, Any] = {
@@ -342,7 +379,7 @@ class OpenAICompatBackend:
                     continue
             break
         if r.status_code != 200:
-            raise LLMError(f"El servidor de modelos devolvió HTTP {r.status_code}: {self._cuerpo(r, 300)}")
+            raise LLMError(f"El servidor de modelos devolvió HTTP {r.status_code}: {self._cuerpo(r, 600)}")
         datos = r.json()
         texto = _THINK.sub("", datos["choices"][0]["message"].get("content") or "").strip()
         uso = datos.get("usage") or {}
@@ -467,9 +504,16 @@ class LLM:
         cache_dir: Path = config.CACHE_DIR,
         reintentos_formato: int = config.LLM_REINTENTOS_FORMATO,
         num_ctx: int = config.NUM_CTX,
+        reservas: Optional[dict[str, list[str]]] = None,
     ):
         self.backend = backend
-        self.modelos = modelos or {r: config.modelo_de(r) for r in ("perito", "partes", "juez")}
+        self.modelos = dict(modelos or {r: config.modelo_de(r) for r in ("perito", "partes", "juez")})
+        # Modelos de reserva por rol (MODELO_RESERVA_<ROL>): se usan cuando el modelo del rol agota su cuota.
+        self.reservas = {r: list(v) for r, v in (reservas if reservas is not None else
+                                                 {r: config.reservas_de(r) for r in self.modelos}).items()}
+        self.agotados: set[str] = set()
+        self.cambios: list[dict] = []  # cambios de modelo en esta ejecución (para el informe)
+        self._lock_modelos = threading.Lock()
         self.cache = cache
         self.cache_dir = Path(cache_dir)
         self.reintentos_formato = reintentos_formato
@@ -502,12 +546,64 @@ class LLM:
             self.uso.aviso(aviso)
 
         inicio = time.perf_counter()
-        resp = self.backend.chat(modelo, mensajes, esquema=esquema, temperatura=temperatura, num_ctx=self.num_ctx)
+        while True:
+            try:
+                resp = self.backend.chat(modelo, mensajes, esquema=esquema, temperatura=temperatura, num_ctx=self.num_ctx)
+                break
+            except LLMLimiteError as e:
+                siguiente = self._pasar_a_reserva(rol, modelo, e)
+                if siguiente is None:
+                    raise
+                modelo = siguiente
         self.uso.sumar(resp.tokens_prompt, resp.tokens_salida, time.perf_counter() - inicio, rol=rol)
         if ruta is not None and resp.texto:
             ruta.parent.mkdir(parents=True, exist_ok=True)
             ruta.write_text(json.dumps({"texto": resp.texto}, ensure_ascii=False), encoding="utf-8")
         return resp.texto
+
+    # --- modelos de reserva ----------------------------------------------------
+
+    def _rival(self, rol: str) -> Optional[str]:
+        """Rol cuya familia de modelo no puede coincidir con la de ``rol`` (Juez frente a partes)."""
+        return {"juez": "partes", "partes": "juez"}.get(rol)
+
+    def _pasar_a_reserva(self, rol: str, agotado: str, error: LLMLimiteError) -> Optional[str]:
+        """Cambia el modelo de ``rol`` por su primera reserva válida; None si no queda ninguna.
+
+        El cambio dura el resto de la ejecución (la cuota diaria no vuelve en minutos). Es seguro con Fiscal y
+        Defensa en paralelo: si el otro hilo ya cambió el modelo, se usa el nuevo.
+        """
+        with self._lock_modelos:
+            if self.modelos.get(rol) != agotado:
+                return self.modelos.get(rol)
+            self.agotados.add(agotado)
+            rival = self._rival(rol)
+            familia_rival = familia(self.modelos[rival]) if rival and rival in self.modelos else None
+            for candidato in self.reservas.get(rol, []):
+                if candidato in self.agotados or candidato == agotado:
+                    continue
+                if familia_rival and familia(candidato) == familia_rival:
+                    log.warning("Reserva %s descartada para %s: misma familia que %s (%s).", candidato, rol, rival, familia_rival)
+                    continue
+                self.modelos[rol] = candidato
+                motivo = "cuota diaria" if error.diario else "límite de uso"
+                self.cambios.append({"rol": rol, "de": agotado, "a": candidato, "motivo": motivo})
+                aviso = f"{rol}: {agotado} agotó su {motivo}; se sigue con {candidato}."
+                log.warning(aviso)
+                self.uso.aviso(aviso)
+                return candidato
+            aviso = (f"{rol}: {agotado} agotó su cuota y no queda ningún modelo de reserva válido"
+                     + (f" (el Juez y las partes deben ser de familias distintas)" if rival else "") + ".")
+            log.warning(aviso)
+            self.uso.aviso(aviso)
+            return None
+
+    def avisos_de_diseno(self) -> list[str]:
+        """Comprobaciones del diseño que no impiden ejecutar (se muestran como aviso)."""
+        if "juez" in self.modelos and "partes" in self.modelos and familia(self.modelos["juez"]) == familia(self.modelos["partes"]):
+            return [f"El Juez ({self.modelos['juez']}) es de la misma familia que Fiscal y Defensa "
+                    f"({self.modelos['partes']}): el Acta pide un Juez de otro proveedor."]
+        return []
 
     # --- salida estructurada con reintentos --------------------------------
 

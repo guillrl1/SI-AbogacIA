@@ -79,6 +79,11 @@ def main() -> None:
         raise SystemExit("No se puede ejecutar:\n  - " + "\n  - ".join(problemas) + "\nComprueba el entorno: python -m scripts.comprobar_entorno")
     if pipeline.consulta.aviso:
         print(f"Aviso: {pipeline.consulta.aviso}")
+    for aviso in pipeline.llm.avisos_de_diseno():
+        print(f"Aviso: {aviso}")
+    reservas = {r: v for r, v in pipeline.llm.reservas.items() if v}
+    if reservas:
+        print(f"Modelos de reserva: {reservas}")
 
     print(f"Modelos: {opciones.modelos_efectivos()}  |  réplica={args.replica} rag={not args.sin_rag} validador={not args.sin_validador}")
     etiqueta = args.etiqueta or "run"
@@ -103,6 +108,8 @@ def main() -> None:
         "proveedor": proveedor(config.LLM_BACKEND, config.LLM_URL),
         "reasoning_effort": config.LLM_REASONING_EFFORT or None,
         "incidencias_servidor": list(getattr(pipeline.llm.backend, "incidencias", [])),
+        "reservas": {r: v for r, v in pipeline.llm.reservas.items() if v},
+        "cambios_de_modelo": list(pipeline.llm.cambios),
     }
     ruta = guardar(resultados, meta, config.RESULTADOS_DIR, etiqueta=args.etiqueta)
     informe = informe_markdown({"meta": meta, "resumen": resumir(resultados), "casos": [r.__dict__ for r in resultados]})

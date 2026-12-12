@@ -107,6 +107,15 @@ def modelo_de(rol: str, perfil: str | None = None) -> str:
     return os.getenv(f"MODELO_{rol.upper()}") or PERFILES[perfil or PERFIL][rol]
 
 
+def reservas_de(rol: str) -> list[str]:
+    """Modelos de reserva de un rol (MODELO_RESERVA_<ROL>, separados por comas), en orden de preferencia.
+
+    Se usan cuando el modelo del rol agota su cuota (por ejemplo, los 200.000 tokens diarios de Groq). Nunca se
+    elige una reserva que deje al Juez en la misma familia de modelo que Fiscal y Defensa.
+    """
+    return [m.strip() for m in os.getenv(f"MODELO_RESERVA_{rol.upper()}", "").split(",") if m.strip()]
+
+
 # Ventana de contexto. El valor por defecto de Ollama (2048-4096) truncaría el expediente en silencio.
 NUM_CTX = int(os.getenv("NUM_CTX", "8192"))
 KEEP_ALIVE = os.getenv("KEEP_ALIVE", "15m")
