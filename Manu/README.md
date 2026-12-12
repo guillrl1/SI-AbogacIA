@@ -52,8 +52,13 @@ Esto demuestra que las piezas están bien conectadas. **No demuestra que un mode
 - **Problema serio:** unos 6 min por caso. El benchmark de 10 casos tarda cerca de una hora. Es demasiado lento para iterar.
   Causas probables (hipótesis, aún sin perfilar): tres modelos distintos que se cargan y descargan en 8 GB de RAM, el Juez
   corriendo parte en CPU (con `NUM_CTX=8192`) y muchas llamadas por caso.
-- Cuando esta carpeta se escribió, **el benchmark completo seguía en marcha y no hay métricas aún**. Mira `data/resultados/` en
-  la rama (tras `git pull`) por si ya hay resultados reales.
+- **Estado a las 15:06 UTC del 12-12-2026:** el benchmark completo de 10 casos seguía ejecutándose en el Mac de Guillermo
+  (llevaba más de una hora, con la salida en búfer, así que no se veía el avance) y **no hay métricas todavía**. La sesión de Claude
+  que lo lanzó **no ha subido ningún commit** a la rama. Mira `data/resultados/` tras `git pull` por si ya hay resultados reales;
+  si no los hay, el benchmark habrá que relanzarlo (ver `TAREAS.md`, tareas 2 y 4).
+- **Cambios de código pedidos y aún sin hacer:** esa sesión rechazó (con razón) un encargo recibido de otra sesión porque no podía
+  comprobar quién lo enviaba, así que **no existe todavía** el reintento ante 429/5xx ni la reserva para `json_schema`, ni el
+  perfil `rapido`, ni el progreso con `flush`. Son las tareas 1 y 2 de `TAREAS.md`.
 
 ### Datos reales medidos hasta ahora
 - Recuperación solo por palabras clave (BM25), 23 consultas: acierto@1 11/23 (48 %), acierto@5 16/23 (70 %), MRR 0,552
@@ -100,9 +105,10 @@ Más detalle en `docs/modelos_locales.md`.
 ## 4. Modo opcional con Groq (nube gratuita)
 
 Es para que el benchmark vaya en segundos y se pueda iterar. **Rompe la regla "todo en local" y los expedientes salen de tu
-equipo**, así que úsalo solo con los casos ficticios del benchmark. Una sesión de Claude en el Mac de Guillermo está dejando
-el código listo (reintento ante límites 429 y reserva si el servidor no admite `json_schema`). Mira en `git log` si ya está
-subido; si no, es la tarea 1 de `TAREAS.md`.
+equipo**, así que úsalo solo con los casos ficticios del benchmark. El cliente `OpenAICompatBackend` ya
+envía `response_format` con `json_schema` estricto y la clave en `Authorization`, pero **todavía no reintenta ante 429/5xx ni
+tiene reserva si el servidor rechaza `json_schema`**: eso es la tarea 1 de `TAREAS.md` y conviene hacerlo antes de lanzar el
+benchmark con Groq (los límites del plan gratuito son fáciles de alcanzar). Comprueba en `git log` si alguien lo ha subido ya.
 
 1. Crea una cuenta en `console.groq.com` y genera una clave API gratuita (no la compartas ni la subas).
 2. En tu `.env` (que está en `.gitignore`) añade:
