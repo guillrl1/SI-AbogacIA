@@ -113,7 +113,7 @@ abogacia/
 app/prototipo.py          interfaz Streamlit
 scripts/                  comandos de la sección "Uso"
 benchmark/casos/          los 10 casos (BM-01..BM-10) en JSON; benchmark/pdf/ sus expedientes en PDF
-data/processed/           Código Penal procesado; data/resultados/ métricas generadas (no se versionan por defecto)
+data/processed/           Código Penal procesado; data/resultados/ métricas del benchmark (se versionan: sirven para el informe)
 docs/                     arquitectura, RAG, benchmark, modelos locales, estado y diagramas
 tests/                    pruebas con pytest (incluye un servidor Ollama simulado)
 ```

@@ -14,7 +14,11 @@ Las cifras del informe deben salir de ejecutar el código (`docs/benchmark.md`),
 | Ingesta y protección frente a prompt injection | `tests/test_ingesta.py`; BM-09 dispara el detector y los otros 9 casos no |
 | RAG: troceado, índice, búsqueda híbrida, respaldo a BM25, embeddings vía Ollama | `tests/test_rag.py`, `tests/test_codigo_penal_real.py` |
 | Interfaz (demo y modo local) y exportación a PDF | `tests/test_app.py` (AppTest de Streamlit), `tests/test_evaluacion_e2e.py` |
-| Scripts de entorno e instalación de modelos | `tests/test_scripts.py` |
+| Scripts de entorno e instalación de modelos; compatibilidad con un `.env` antiguo (`EMBEDDING_MODEL=BAAI/bge-m3`) | `tests/test_scripts.py` |
+| Presupuesto de contexto: ningún prompt supera `NUM_CTX` con el expediente al límite y artículos largos | `tests/test_agentes.py` |
+| Citas a otras normas («LO 10/1995», «art. 24 de la Constitución») no se confunden con artículos del Código Penal | `tests/test_agentes.py`, `tests/test_ids.py` |
+| Índice de H2 creado con sentence-transformers sin esa librería instalada: degrada a palabras clave con aviso | `tests/test_rag.py` |
+| Suite completa con Python 3.11 y 3.13 en un entorno limpio con solo `requirements.txt` (sin PyTorch) | ejecutada al desarrollar |
 | Calidad de la búsqueda por palabras clave sobre el Código Penal real | `python -m scripts.evaluar_recuperacion --modo palabras` (16/23 en acierto@5) |
 
 El LLM simulado (`tests/guion.py`) devuelve respuestas fijas: demuestra que los cables, los formatos y el bucle de corrección

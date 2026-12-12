@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from dataclasses import replace
+
 from abogacia.ingesta import INSTRUCCION_DATOS
 from abogacia.schemas import ErrorValidacion, Escrito, InformePericial
 
@@ -83,6 +85,24 @@ def escrito_a_texto(escrito: Escrito, etiqueta: str) -> str:
         marca = " (réplica)" if a.es_replica else ""
         lineas.append(f"  {i}.{marca} {a.texto} [{citas}]")
     return "\n".join(lineas)
+
+
+def recortar_articulos(resultados, presupuesto: int, max_por_articulo: int = 1500, minimo: int = 400):
+    """Los artículos (mejores primero) que caben en ``presupuesto`` caracteres; el último puede ir truncado.
+
+    La ventana de contexto de los modelos locales es corta y Ollama trunca en silencio lo que no cabe, así que
+    el recorte se hace aquí, de forma explícita y empezando por los artículos menos relevantes.
+    """
+    salida = []
+    for r in resultados:
+        cabecera = len(r.articulo_id) + len(r.ubicacion) + 8  # "id — ubicación\n" y separadores
+        espacio = min(max_por_articulo, presupuesto - cabecera - 8)  # 8: la marca " […]" si se trunca
+        if espacio < minimo:
+            break
+        texto = r.texto if len(r.texto) <= espacio else r.texto[:espacio].rsplit(" ", 1)[0] + " […]"
+        salida.append(replace(r, texto=texto))
+        presupuesto -= len(texto) + cabecera
+    return salida
 
 
 def articulos_a_texto(resultados, max_chars: int = 1500) -> str:

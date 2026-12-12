@@ -39,9 +39,22 @@ CHROMA_COLECCION = os.getenv("CHROMA_COLECCION", "codigo_penal")
 #   ollama (por defecto): `ollama pull bge-m3`; no necesita PyTorch.
 #   sentence-transformers: descarga BAAI/bge-m3 (~2,3 GB) de Hugging Face; requiere `pip install sentence-transformers`.
 EMBEDDING_BACKEND = os.getenv("EMBEDDING_BACKEND", "ollama").strip().lower()
-EMBEDDING_MODEL = os.getenv(
-    "EMBEDDING_MODEL", "bge-m3" if EMBEDDING_BACKEND == "ollama" else "BAAI/bge-m3"
-)
+
+
+def nombre_embeddings(backend: str, modelo: str | None) -> str:
+    """Nombre del modelo de embeddings para el backend elegido.
+
+    Un ``.env`` antiguo trae ``EMBEDDING_MODEL=BAAI/bge-m3`` (nombre de Hugging Face); con Ollama el mismo
+    modelo se llama ``bge-m3``, así que se traduce en lugar de intentar ``ollama pull BAAI/bge-m3``.
+    """
+    if not modelo:
+        return "bge-m3" if backend == "ollama" else "BAAI/bge-m3"
+    if backend == "ollama" and "/" in modelo:
+        return modelo.rsplit("/", 1)[-1].lower()
+    return modelo
+
+
+EMBEDDING_MODEL = nombre_embeddings(EMBEDDING_BACKEND, os.getenv("EMBEDDING_MODEL"))
 EMBEDDING_DEVICE = os.getenv("EMBEDDING_DEVICE", "cpu")  # "cuda"/"mps" solo con sentence-transformers
 
 # Troceado: un fragmento por artículo salvo que supere este tamaño (en caracteres).
@@ -94,8 +107,14 @@ LLM_REINTENTOS_FORMATO = int(os.getenv("LLM_REINTENTOS_FORMATO", "2"))
 LLM_CACHE = os.getenv("LLM_CACHE", "0") == "1"
 CACHE_DIR = DATA_DIR / "cache"
 
-# Ingesta
-MAX_CHARS_EXPEDIENTE = int(os.getenv("MAX_CHARS_EXPEDIENTE", "14000"))
+# Presupuesto de contexto (el español ocupa ~3-3,5 caracteres por token; se usa 3 para ir del lado seguro).
+CHARS_POR_TOKEN = 3.0
+RESERVA_SALIDA_TOKENS = 1500  # la ventana (num_ctx) también cuenta lo que el modelo escribe
+
+# Ingesta: el expediente puede ocupar como mucho ~45 % de la ventana; el resto es para matriz, artículos e instrucciones.
+MAX_CHARS_EXPEDIENTE = int(
+    os.getenv("MAX_CHARS_EXPEDIENTE", str(int((NUM_CTX - RESERVA_SALIDA_TOKENS) * CHARS_POR_TOKEN * 0.45)))
+)
 
 # Resultados de la evaluación del benchmark
 RESULTADOS_DIR = DATA_DIR / "resultados"

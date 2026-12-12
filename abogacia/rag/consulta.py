@@ -65,23 +65,32 @@ class ConsultaLegal:
     # --- búsqueda -------------------------------------------------------------
 
     def _preparar(self, obligatorio: bool) -> bool:
-        """Abre el índice vectorial. Devuelve False si no existe y no es obligatorio."""
-        if self._coleccion is None:
-            coleccion = abrir_coleccion(self._ruta_indice, self._coleccion_nombre)
-            if coleccion is None:
+        """Abre el índice vectorial. Devuelve False si no se puede usar y no es obligatorio."""
+        if self._coleccion is not None:
+            return True
+        coleccion = abrir_coleccion(self._ruta_indice, self._coleccion_nombre)
+        if coleccion is None:
+            if obligatorio:
+                raise RuntimeError("No hay índice: ejecuta antes `python -m scripts.indexar`.")
+            self.aviso = "Sin índice vectorial (`python -m scripts.indexar`): búsqueda solo por palabras clave."
+            return False
+        modelo_indice = (coleccion.metadata or {}).get("embedding_model")
+        embedder = self._embedder
+        if embedder is None:
+            try:
+                embedder = crear_embedder(modelo_indice) if modelo_indice else embedder_por_defecto()
+            except ImportError:  # índice creado con sentence-transformers y esa librería no está instalada
                 if obligatorio:
-                    raise RuntimeError("No hay índice: ejecuta antes `python -m scripts.indexar`.")
-                self.aviso = "Sin índice vectorial (`python -m scripts.indexar`): búsqueda solo por palabras clave."
-                return False
-            self._coleccion = coleccion
-            modelo_indice = (coleccion.metadata or {}).get("embedding_model")
-            if self._embedder is None:
-                self._embedder = crear_embedder(modelo_indice) if modelo_indice else embedder_por_defecto()
-            elif modelo_indice and modelo_indice != self._embedder.nombre:
-                self._coleccion = None
-                raise RuntimeError(
-                    f"El índice se creó con {modelo_indice} y se está consultando con {self._embedder.nombre}."
+                    raise
+                self.aviso = (
+                    f"El índice se creó con {modelo_indice} (sentence-transformers), que no está instalado: se usa solo "
+                    "la búsqueda por palabras clave. Reindexa con Ollama: `python -m scripts.indexar`."
                 )
+                return False
+        elif modelo_indice and modelo_indice != embedder.nombre:
+            raise RuntimeError(f"El índice se creó con {modelo_indice} y se está consultando con {embedder.nombre}.")
+        # Solo se guarda el estado cuando todo ha ido bien: una llamada posterior no se salta la preparación.
+        self._embedder, self._coleccion = embedder, coleccion
         return True
 
     def _ranking_vectorial(self, consulta: str, n: int) -> list[tuple[str, float]]:

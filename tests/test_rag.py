@@ -119,3 +119,20 @@ def test_embedder_ollama_e_indice(tmp_path, articulos):
     cl2 = ConsultaLegal(tmp_path / "chroma", "test", ruta_jsonl, OllamaEmbedder("bge-m3", "http://127.0.0.1:9", timeout=1))
     assert cl2.buscar("hurto cosas muebles ajenas", 1)[0].articulo_id == "art_234"
     assert "palabras clave" in cl2.aviso
+
+
+def test_indice_de_sentence_transformers_sin_la_libreria_degrada_a_palabras_clave(tmp_path, articulos, monkeypatch):
+    ruta_jsonl = tmp_path / "articulos.jsonl"
+    guardar_jsonl((a.to_dict() for a in articulos), ruta_jsonl)
+    construir_indice(trocear(articulos), HashEmbedder(), tmp_path / "chroma", "test", verbose=False)
+
+    def sin_libreria(nombre):
+        raise ImportError("No module named 'sentence_transformers'")
+
+    monkeypatch.setattr("abogacia.rag.consulta.crear_embedder", sin_libreria)
+    cl = ConsultaLegal(tmp_path / "chroma", "test", ruta_jsonl)  # sin embedder: lo reconstruye desde el índice
+    for _ in range(2):  # la segunda llamada no debe saltarse la preparación ni fallar con AttributeError
+        assert cl.buscar("hurto de cosas muebles ajenas", k=2)[0].articulo_id == "art_234"
+    assert "sentence-transformers" in cl.aviso and "scripts.indexar" in cl.aviso
+    with pytest.raises(ImportError):
+        cl.buscar("hurto", modo="vectorial")

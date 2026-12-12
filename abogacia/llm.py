@@ -381,6 +381,10 @@ class LLM:
 
     # --- utilidades -----------------------------------------------------------
 
+    def presupuesto_chars(self) -> int:
+        """Caracteres de prompt que caben en la ventana dejando sitio a la respuesta del modelo."""
+        return int((self.num_ctx - config.RESERVA_SALIDA_TOKENS) * config.CHARS_POR_TOKEN)
+
     def modelos_instalados(self) -> list[str]:
         return self.backend.modelos()
 

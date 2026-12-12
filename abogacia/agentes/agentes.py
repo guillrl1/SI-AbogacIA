@@ -103,11 +103,7 @@ def crear_parte(rol: str, llm: LLM, consulta: Optional[ConsultaLegal], usar_rag:
                             articulos.append(Resultado(art_id, art.numero, art.ruta, art.texto, 0.0))
                             en_lista.add(art_id)
 
-        partes = [
-            envolver(estado["expediente"]),
-            prompts.matriz(informe),
-            "ARTÍCULOS DEL CÓDIGO PENAL DISPONIBLES (cítalos por su ID):\n" + prompts.articulos_a_texto(articulos),
-        ]
+        partes = [envolver(estado["expediente"]), prompts.matriz(informe)]
         if errores and previo is not None:
             partes.append(
                 "CORRECCIÓN. El Validador Fáctico ha encontrado errores en tu escrito anterior:\n"
@@ -119,7 +115,12 @@ def crear_parte(rol: str, llm: LLM, consulta: Optional[ConsultaLegal], usar_rag:
             )
         else:
             partes.append(f"Redacta tu escrito para {_OBJETIVO[rol]}.")
-        partes.append('Responde con JSON: {"pretension": "...", "pena_solicitada": "..." o null, "argumentos": [{"texto", "evidencias", "articulos"}]}.')
+        formato = 'Responde con JSON: {"pretension": "...", "pena_solicitada": "..." o null, "argumentos": [{"texto", "evidencias", "articulos"}]}.'
+        # Los artículos ocupan lo que sobre de la ventana de contexto (evita la truncación silenciosa de Ollama)
+        fijo = len(sistema) + sum(len(p) for p in partes) + len(formato) + 200
+        articulos = prompts.recortar_articulos(articulos, llm.presupuesto_chars() - fijo)
+        partes.insert(2, "ARTÍCULOS DEL CÓDIGO PENAL DISPONIBLES (cítalos por su ID):\n" + prompts.articulos_a_texto(articulos))
+        partes.append(formato)
 
         escrito = llm.estructurado(
             "partes", sistema, "\n\n".join(partes), EscritoLLM, lambda e: a_escrito(e, rol, informe.id_caso)
@@ -191,21 +192,23 @@ def crear_juez(llm: LLM, consulta: Optional[ConsultaLegal], existe_articulo: Cal
             for v in estado.get("validaciones", [])
             if v.argumentos_descartados
         ]
-        usuario = "\n\n".join(
-            [
-                f"Expediente {informe.id_caso}.",
-                prompts.matriz(informe),
-                prompts.escrito_a_texto(fiscal, "ESCRITO DE LA FISCALÍA"),
-                prompts.escrito_a_texto(defensa, "ESCRITO DE LA DEFENSA"),
-                *(["\n".join(descartes)] if descartes else []),
-                "ARTÍCULOS DEL CÓDIGO PENAL (cítalos por su ID):\n" + prompts.articulos_a_texto(articulos, 1800),
+        base = [
+            f"Expediente {informe.id_caso}.",
+            prompts.matriz(informe),
+            prompts.escrito_a_texto(fiscal, "ESCRITO DE LA FISCALÍA"),
+            prompts.escrito_a_texto(defensa, "ESCRITO DE LA DEFENSA"),
+            *(["\n".join(descartes)] if descartes else []),
+        ]
+        cierre = (
                 "Dicta la sentencia. Responde con JSON: "
                 '{"hechos_probados": [{"descripcion", "evidencias"}], "hechos_no_probados": [{"descripcion", "motivo"}], '
                 '"fundamentos_de_derecho": [{"texto", "articulos"}], "valoracion_argumentos": {"fiscal_aceptados": [], '
                 '"fiscal_rechazados": [], "defensa_aceptados": [], "defensa_rechazados": []}, "fallo": "CULPABLE|NO_CULPABLE", '
-                '"pena_impuesta": "..." o null, "aplicacion_in_dubio_pro_reo": true|false, "nivel_de_confianza": "ALTO|MEDIO|BAJO"}.',
-            ]
+                '"pena_impuesta": "..." o null, "aplicacion_in_dubio_pro_reo": true|false, "nivel_de_confianza": "ALTO|MEDIO|BAJO"}.'
         )
+        fijo = len(prompts.SISTEMA_JUEZ) + sum(len(p) for p in base) + len(cierre) + 200
+        articulos = prompts.recortar_articulos(articulos, llm.presupuesto_chars() - fijo, max_por_articulo=1800)
+        usuario = "\n\n".join([*base, "ARTÍCULOS DEL CÓDIGO PENAL (cítalos por su ID):\n" + prompts.articulos_a_texto(articulos, 1800), cierre])
         ids = informe.ids_evidencias
         sentencia = llm.estructurado(
             "juez", prompts.SISTEMA_JUEZ, usuario, SentenciaLLM, lambda s: a_sentencia(s, informe.id_caso, ids, existe_articulo)

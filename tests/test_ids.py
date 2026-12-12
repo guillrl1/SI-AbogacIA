@@ -30,3 +30,11 @@ def test_es_id_y_numero_legible():
     assert not es_id_articulo("art_234_xyz")
     assert not es_id_articulo("234")
     assert numero_legible("art_570_quater") == "570 quater"
+
+
+def test_un_ano_no_se_lee_como_articulo():
+    import pytest
+
+    with pytest.raises(ValueError):
+        normalizar_id_articulo("1995")
+    assert normalizar_id_articulo("art. 234.1") == "art_234"

@@ -13,6 +13,17 @@ import re
 from abogacia.ids import normalizar_id_articulo
 
 _RE_EVIDENCIA = re.compile(r"\bE\s*0*(\d+)\b", re.IGNORECASE)
+# Referencias a otras normas ("LO 10/1995, de 23 de noviembre", "Ley 1/2000", "RD 39/2015"): no son artículos.
+_RE_NORMA = re.compile(
+    r"\b(?:ley\s+org[aá]nica|ley|l\.?\s?o\.?|real\s+decreto(?:[- ]ley)?|r\.?\s?d\.?(?:l\.?)?|lecrim|lec)\s*(?:n[uú]m\.?\s*)?"
+    r"\d+\s*/\s*\d{2,4}(?:\s*,?\s*de\s+\d{1,2}\s+de\s+[a-záéíóúñ]+(?:\s+de\s+\d{4})?)?|\b\d+\s*/\s*\d{2,4}\b",
+    re.IGNORECASE,
+)
+# Artículos de otras normas: no se pueden confundir con artículos del Código Penal.
+_RE_OTRA_NORMA = re.compile(
+    r"enjuiciamiento|\blecrim\b|\blec\b|constituci[oó]n|\bce\b|c[oó]digo\s+civil|\bcc\b|estatuto|\bltsv\b|ley\s+de\b",
+    re.IGNORECASE,
+)
 _RE_SEPARADOR = re.compile(r"\s*(?:[,;/]|\by\b|\be\b)\s*", re.IGNORECASE)
 
 
@@ -35,6 +46,9 @@ def normalizar_articulos(citas: list[str]) -> list[str]:
     """
     salida: list[str] = []
     for cita in citas:
+        if _RE_OTRA_NORMA.search(str(cita)):
+            continue
+        cita = _RE_NORMA.sub(" ", str(cita))  # fuera las referencias a otras leyes antes de buscar números
         # "arts. 20, 21 y 22": cada número es un artículo; si no hay lista, se normaliza la cita entera
         partes = [p for p in _RE_SEPARADOR.split(str(cita)) if p.strip()]
         for parte in partes or [str(cita)]:

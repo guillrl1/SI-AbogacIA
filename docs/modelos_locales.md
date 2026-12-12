@@ -74,7 +74,7 @@ Ajustes útiles:
 | Variable | Para qué |
 |---|---|
 | `NUM_CTX=8192` | Ventana de contexto. Ollama usa por defecto una mucho menor y **truncaría el expediente en silencio**. |
-| `MAX_CHARS_EXPEDIENTE` | Recorta expedientes muy largos para que quepan en la ventana. |
+| `MAX_CHARS_EXPEDIENTE` | Recorta expedientes muy largos (por defecto ~45 % de la ventana: ~9000 caracteres con `NUM_CTX=8192`). Los artículos del Código Penal se recortan solos para que el prompt completo quepa en `NUM_CTX` (`tests/test_agentes.py` lo comprueba con el caso peor). |
 | `LLM_TIMEOUT` | Sube el límite en equipos lentos. |
 | `LLM_CACHE=1` | Guarda las respuestas en `data/cache/`; repetir una demo es instantáneo. |
 | `OLLAMA_MAX_LOADED_MODELS`, `OLLAMA_NUM_PARALLEL` | Variables de Ollama: cuántos modelos mantiene cargados y cuántas peticiones a la vez. |

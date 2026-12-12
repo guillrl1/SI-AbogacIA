@@ -135,3 +135,50 @@ def test_modelo_que_no_devuelve_json_da_error_claro(consulta):
     agentes = crear_agentes_llm(llm, consulta, consulta.existe_articulo)
     with pytest.raises(LLMError, match="perito"):
         construir_grafo(consulta.existe_articulo, agentes=agentes).invoke({"expediente": EXPEDIENTE})
+
+
+def test_referencias_a_otras_normas_no_son_articulos():
+    # "LO 10/1995" no debe leerse como art_10 (existe) ni "1995" como art_995
+    assert normalizar_articulos(["LO 10/1995", "Ley Orgánica 10/1995, de 23 de noviembre", "Real Decreto 39/2015", "1995"]) == []
+    assert normalizar_articulos(["art. 21.4 de la LO 10/1995"]) == ["art_21"]
+    assert normalizar_articulos(["LECrim art. 579", "art. 24 de la Constitución"]) == []
+    assert normalizar_articulos(["art. 234.1 CP", "Artículo 570 quáter", "arts. 20, 21 y 22"]) == [
+        "art_234", "art_570_quater", "art_20", "art_21", "art_22",
+    ]
+
+
+def test_los_prompts_caben_en_la_ventana_de_contexto(consulta):
+    """Ollama trunca en silencio lo que no cabe: con el expediente al límite y artículos largos, nada debe pasar de NUM_CTX."""
+    import json
+
+    from abogacia import config
+    from abogacia.ingesta import preparar_expediente
+
+    guion = Guion()
+    evidencias = [
+        {"tipo": "TESTIFICAL", "descripcion": "Declaración extensa " * 30, "fuente": f"folio {i}", "favorece": "ACUSACION"}
+        for i in range(1, 13)
+    ]
+    tamanos: dict[str, int] = {}
+
+    def responder(modelo, mensajes, esquema):
+        rol = Guion.rol(mensajes)
+        tamanos[rol] = max(tamanos.get(rol, 0), sum(len(m["content"]) for m in mensajes))
+        if rol == "PERITO":
+            return json.dumps({"hechos": ["hecho"], "evidencias": evidencias})
+        if rol in ("FISCAL", "DEFENSA") and "Formula entre 2 y 4 consultas" in mensajes[1]["content"]:
+            # consultas que recuperan los artículos más largos del Código (personas jurídicas, penas...)
+            return json.dumps({"consultas": ["responsabilidad penal de las personas jurídicas", "delitos de tráfico de drogas",
+                                              "organizaciones y grupos criminales", "penas privativas de libertad"]})
+        return guion(modelo, mensajes, esquema)
+
+    llm = LLM(FakeBackend(responder), {"perito": "p", "partes": "q", "juez": "j"})
+    agentes = crear_agentes_llm(llm, consulta, consulta.existe_articulo)
+    expediente = preparar_expediente("Folio 1. EXP-2026-1. " + ("Texto del expediente con muchos datos. " * 800)).texto
+    assert len(expediente) <= config.MAX_CHARS_EXPEDIENTE
+    construir_grafo(consulta.existe_articulo, agentes=agentes, replica=True).invoke({"expediente": expediente})
+
+    limite = llm.num_ctx * config.CHARS_POR_TOKEN - config.RESERVA_SALIDA_TOKENS * config.CHARS_POR_TOKEN
+    for rol, chars in tamanos.items():
+        assert chars <= limite, f"{rol}: {chars} caracteres > presupuesto {limite:.0f}"
+    assert not llm.uso.avisos

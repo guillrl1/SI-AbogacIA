@@ -38,3 +38,24 @@ def test_comprobar_entorno_con_modelos_instalados(monkeypatch, capsys):
             comprobar_entorno.main()
     salida = capsys.readouterr().out
     assert e.value.code == 0 and "Todo listo" in salida and "Benchmark: 10 casos" in salida
+
+
+def test_env_antiguo_con_nombre_de_hugging_face():
+    # El .env.example anterior traía EMBEDDING_MODEL=BAAI/bge-m3: con Ollama el modelo se llama bge-m3
+    assert config.nombre_embeddings("ollama", "BAAI/bge-m3") == "bge-m3"
+    assert config.nombre_embeddings("ollama", "bge-m3") == "bge-m3"
+    assert config.nombre_embeddings("ollama", None) == "bge-m3"
+    assert config.nombre_embeddings("sentence-transformers", "BAAI/bge-m3") == "BAAI/bge-m3"
+    assert config.nombre_embeddings("sentence-transformers", None) == "BAAI/bge-m3"
+
+
+def test_instalar_modelos_sigue_si_falla_uno(monkeypatch, capsys):
+    with ServidorOllamaFalso(lambda p: "") as srv:
+        monkeypatch.setattr(config, "OLLAMA_URL", srv.url)
+        monkeypatch.setattr(config, "EMBEDDING_MODEL", "modelo-roto:1b")  # el servidor simulado lo rechaza
+        monkeypatch.setattr("sys.argv", ["instalar_modelos", "--perfil", "ligero"])
+        with pytest.raises(SystemExit) as e:
+            instalar_modelos.main()
+        pulls = [p["model"] for ruta, p in srv.peticiones if ruta == "/api/pull"]
+    assert {"llama3.2:3b", "qwen2.5:3b", "gemma3:4b"} <= set(pulls)  # los LLM se descargaron igualmente
+    assert "modelo-roto:1b" in str(e.value)

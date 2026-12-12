@@ -26,7 +26,7 @@ _SUFIJO = "|".join(SUFIJOS_LATINOS)
 
 # "Artículo 234 bis", "art. 234bis", "arts 234", "234 BIS"...
 PATRON_CITA = re.compile(
-    rf"(?:art(?:[íi]culo|s)?\.?\s*)?(\d{{1,3}})\s*(?:\.\s*)?({_SUFIJO})?\b",
+    rf"(?:art(?:[íi]culo|s)?\.?\s*)?(?<!\d)(\d{{1,3}})\s*(?:\.\s*)?({_SUFIJO})?\b",
     re.IGNORECASE,
 )
 

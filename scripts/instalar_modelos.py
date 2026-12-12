@@ -14,19 +14,23 @@ import requests
 from abogacia import config
 
 
+class ErrorDescarga(Exception):
+    pass
+
+
 def descargar(modelo: str) -> None:
     print(f"\n▼ ollama pull {modelo}")
     try:
         with requests.post(f"{config.OLLAMA_URL}/api/pull", json={"model": modelo, "stream": True}, stream=True, timeout=None) as r:
             if r.status_code != 200:
-                raise SystemExit(f"Ollama devolvió HTTP {r.status_code}: {r.text[:200]}")
+                raise ErrorDescarga(f"Ollama devolvió HTTP {r.status_code}: {r.text[:200]}")
             ultimo = ""
             for linea in r.iter_lines():
                 if not linea:
                     continue
                 d = json.loads(linea)
                 if "error" in d:
-                    raise SystemExit(f"Error al descargar {modelo}: {d['error']}")
+                    raise ErrorDescarga(d["error"])
                 estado = d.get("status", "")
                 if d.get("total"):
                     estado += f" {100 * d.get('completed', 0) / d['total']:.0f}%"
@@ -46,8 +50,18 @@ def main() -> None:
     if not args.sin_embeddings and config.EMBEDDING_BACKEND == "ollama":
         modelos.add(config.EMBEDDING_MODEL)
     print(f"Perfil '{args.perfil}': {', '.join(sorted(modelos))}")
+    fallidos: dict[str, str] = {}
     for m in sorted(modelos):
-        descargar(m)
+        try:
+            descargar(m)
+        except ErrorDescarga as e:  # un modelo que falla no impide descargar los demás
+            fallidos[m] = str(e)
+            print(f"  ✗ {m}: {e}")
+    if fallidos:
+        raise SystemExit(
+            "\nNo se pudieron descargar: " + ", ".join(f"{m} ({e})" for m, e in fallidos.items())
+            + "\nComprueba el nombre con https://ollama.com/library o cambia MODELO_* / EMBEDDING_MODEL en .env."
+        )
     print("\nListo. Siguiente paso: python -m scripts.indexar   (índice vectorial del Código Penal)")
 
 
