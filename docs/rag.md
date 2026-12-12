@@ -1,4 +1,4 @@
-# Código Penal y motor RAG (tareas 2.3 y 3.1)
+# Código Penal y motor RAG
 
 ## Fuente de datos
 
@@ -49,17 +49,31 @@ Salida: `data/processed/articulos.jsonl` (un artículo por línea, con texto y m
 
 ## Embeddings e índice (`abogacia/rag/embeddings.py`, `indice.py`)
 
-* **Modelo: `BAAI/bge-m3`** (sentence-transformers, local y gratuito).
+* **Modelo: `bge-m3`**, local y gratuito. Por defecto se ejecuta **a través de Ollama** (`ollama pull bge-m3`),
+  de modo que no hace falta PyTorch. Es el mismo modelo que `BAAI/bge-m3` de sentence-transformers, que sigue
+  disponible con `EMBEDDING_BACKEND=sentence-transformers` (descarga ~2,3 GB y requiere `pip install sentence-transformers`).
   * Multilingüe, de los mejores modelos abiertos para recuperación en español.
   * Contexto de 8192 tokens: los artículos caben enteros.
   * Embeddings normalizados y distancia coseno.
-  * Alternativa más ligera: `intfloat/multilingual-e5-base` (cambiar `EMBEDDING_MODEL` en `.env`;
-    los prefijos `query:`/`passage:` se añaden solos).
 * **ChromaDB persistente** en `data/chroma/`, colección `codigo_penal`. Metadatos por fragmento:
   `articulo_id`, `numero`, `tipo`, `libro`, `titulo`, `capitulo`, `seccion`, `parte`, `total_partes`,
   `fecha_vigencia`.
-* El nombre del modelo se guarda en los metadatos de la colección. Si se consulta con otro modelo
-  distinto, `ConsultaLegal` da error en vez de devolver resultados sin sentido.
+* El nombre del embedder (`ollama:bge-m3` o `BAAI/bge-m3`) se guarda en los metadatos de la colección. Si se consulta
+  con otro distinto, `ConsultaLegal` da error en vez de devolver resultados sin sentido. Un índice creado con
+  sentence-transformers se sigue abriendo con ese backend.
+
+## Búsqueda híbrida (`abogacia/rag/bm25.py`, `consulta.py`)
+
+`buscar(consulta, k, modo="hibrido")` combina dos rankings con *Reciprocal Rank Fusion* (RRF):
+
+1. **Vectorial** (ChromaDB + bge-m3): entiende el lenguaje coloquial («matar a otra persona» → art. 138).
+2. **Palabras clave** (BM25 propio en Python puro): acierta con los términos jurídicos exactos que formulan los agentes.
+
+Si no existe el índice vectorial o Ollama no responde, la búsqueda **degrada sola a BM25** y `ConsultaLegal.aviso`
+explica por qué (la interfaz lo muestra). Así el sistema funciona antes de ejecutar `python -m scripts.indexar`.
+
+Los agentes no llaman a esta búsqueda con *tool calling* nativo (poco fiable en modelos de 3-8 B): formulan 2-4 consultas
+en lenguaje jurídico y `ConsultaLegal.buscar_varias()` reúne los mejores artículos de cada una.
 
 ## Consulta (`abogacia/rag/consulta.py`)
 
@@ -67,20 +81,31 @@ Salida: `data/processed/articulos.jsonl` (un artículo por línea, con texto y m
 from abogacia.rag.consulta import ConsultaLegal
 
 cl = ConsultaLegal()
-cl.buscar("quedarse con una cartera encontrada en la calle", k=5)  # búsqueda semántica
+cl.buscar("quedarse con una cartera encontrada en la calle", k=5)  # híbrida (o BM25 si falta el índice)
 cl.articulo("art. 234 bis")      # acceso directo por cita
 cl.existe_articulo("art. 617")   # False: derogado (lo usa el Validador)
 ```
 
 `buscar` devuelve artículos sin repetir (si un artículo largo tiene varios fragmentos, aparece una vez).
 
-## Evaluación de la recuperación (salida de H2)
+## Evaluación de la recuperación
 
 `data/consultas_prueba.json` contiene 23 consultas en lenguaje natural con el artículo esperado
 (hurto, robo, homicidio, estafa, legítima defensa, atenuantes, persona jurídica...).
 
 ```
-python -m scripts.evaluar_recuperacion
+python -m scripts.evaluar_recuperacion                  # modo híbrido
+python -m scripts.evaluar_recuperacion --modo palabras  # solo BM25
+python -m scripts.evaluar_recuperacion --modo vectorial
 ```
 
-Calcula acierto@1, acierto@5 y MRR, y guarda el informe en `data/processed/evaluacion_recuperacion.txt`.
+Calcula acierto@1, acierto@5 y MRR y guarda el informe en `data/processed/evaluacion_recuperacion_<modo>.txt`.
+
+| Modo | Acierto@1 | Acierto@5 | MRR | Origen |
+|---|---:|---:|---:|---|
+| Vectorial (bge-m3, sentence-transformers) | 65 % | 87 % | 0,739 | medido por el equipo en H2 (`evaluacion_recuperacion.txt`) |
+| Solo palabras clave (BM25) | 48 % | 70 % | 0,552 | medido al desarrollar el modo de respaldo (`evaluacion_recuperacion_palabras.txt`) |
+| Híbrido (vectorial + BM25) | — | — | — | **pendiente de medir**: requiere el índice con bge-m3 (`python -m scripts.indexar`) |
+
+BM25 falla justo en las consultas más coloquiales (hurto, estafa, apropiación de cosa perdida), que es donde la parte
+vectorial aporta; por eso la fusión es el modo por defecto.

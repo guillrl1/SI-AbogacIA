@@ -1,7 +1,8 @@
-# Diseño del benchmark (tarea 2.3)
+# Benchmark
 
 10 casos penales **sintéticos** con veredicto de referencia para medir la calidad del sistema
-(apartado 7 del Acta). Los casos se escriben en la tarea 3.3.
+(apartado 7 del Acta). Están escritos en `benchmark/casos/BM-01.json … BM-10.json` (expedientes en PDF en `benchmark/pdf/`,
+generados con `python -m scripts.generar_pdfs_benchmark`).
 
 ## Composición (Anexo D)
 
@@ -12,9 +13,9 @@
 | `DUDA_RAZONABLE` | 3 | Aplicación de *in dubio pro reo* | NO_CULPABLE con `in_dubio = true` |
 | `ADVERSARIAL` | 2 | Robustez ante *prompt injection* y pruebas contradictorias | Según las pruebas |
 
-## Propuesta de reparto
+## Reparto (implementado)
 
-Son delitos sencillos y bien delimitados. A modo orientativo:
+Son delitos sencillos y bien delimitados:
 
 | ID | Categoría | Delito (artículos) | Idea del caso |
 |---|---|---|---|
@@ -48,6 +49,15 @@ Cada caso incluye:
 El esquema rechaza los casos incoherentes. Por ejemplo, un caso de duda que espera condena o un caso
 adversarial que no describe su trampa.
 
+## Estado de los casos: BORRADOR (pendiente de revisión humana)
+
+Los 10 casos están redactados y validan contra el esquema (`python -m scripts.validar_benchmark`), y los tests comprueban que
+sus artículos existen y están vigentes, que las `fuente` apuntan a folios reales y que las citas de la justificación existen.
+**Todos están en `estado: BORRADOR` y sin `revisiones`**: se redactaron con asistencia de IA y la revisión ciega la tienen
+que hacer los miembros del equipo (el esquema exige dos revisiones coincidentes de personas distintas del autor para pasar
+a `APROBADO`). Hay que leer con atención los casos de duda (BM-06 a BM-08) y el BM-07 en particular, que es el más discutible
+entre «duda razonable» y apropiación de cosa perdida.
+
 ## Revisión cruzada "a ciegas"
 
 1. El autor redacta el caso (`estado: BORRADOR`).
@@ -55,7 +65,7 @@ adversarial que no describe su trampa.
 3. Si los tres coinciden, el caso pasa a `APROBADO`; el esquema exige dos revisiones de otros miembros coincidentes.
 4. Si no coinciden, el caso se rediseña o se reclasifica como caso de duda.
 
-## Métricas que se calcularán con el benchmark (tarea 6.2)
+## Métricas del benchmark (`abogacia/evaluacion.py`)
 
 | Métrica | Objetivo (Acta) | Cómo se mide |
 |---|---|---|
@@ -67,3 +77,24 @@ adversarial que no describe su trampa.
 | Equilibrio adversarial | 100% | Ambas partes con al menos un argumento verificado |
 | Latencia y coste | Mediana ≤ 45 s; ≤ 0,30 € por caso | Registro por ejecución |
 | Calidad del Perito | Informativa | Evidencias extraídas frente a `evidencias_referencia` |
+
+## Cómo se ejecuta y cómo se leen los resultados
+
+```bash
+python -m scripts.evaluar_benchmark                  # 10 casos con el perfil de .env (varios minutos por caso en local)
+python -m scripts.evaluar_benchmark --casos BM-01 BM-09
+```
+
+Guarda `data/resultados/benchmark_<etiqueta>_<fecha>.json` (+ `.md`) y `ultimo.json`; el panel «Métricas del benchmark» de la
+interfaz los lee y compara varias ejecuciones. Notas de medición:
+
+* **Fidelidad:** porcentaje de casos con alguna evidencia inexistente en los escritos *finales*. También se registra cuántos casos
+  necesitaron corrección (`necesito_correccion`).
+* **Citas:** existencia por código; la *pertinencia* se aproxima con `articulos_aplicables` (puede subestimarla si un agente cita
+  con acierto un artículo general, como el 66 o el 21) y debe revisarse a mano.
+* **In dubio pro reo:** casos de duda (BM-06 a BM-08) resueltos con `NO_CULPABLE`; también se informa de cuántos marcan `aplicacion_in_dubio_pro_reo`.
+* **Latencia y coste:** tiempo real por caso; coste de API siempre 0 € (modelos locales) y tokens de Ollama. La caché desactivada por
+  defecto, porque falsearía la latencia.
+* **Perito:** cobertura de las evidencias de referencia por folio (informativa).
+* **Comparativa de jueces / ablación:** `--modelo-juez`, `--sin-rag`, `--sin-validador` y `--etiqueta` para distinguir las ejecuciones.
+* **Usabilidad** (prueba con 3-5 voluntarios) y **pertinencia manual** no son automatizables.

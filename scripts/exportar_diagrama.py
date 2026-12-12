@@ -11,9 +11,10 @@ from abogacia.grafo import diagrama_mermaid
 
 
 def main() -> None:
-    salida = RAIZ / "docs" / "grafo_langgraph.mmd"
-    salida.write_text(diagrama_mermaid(), encoding="utf-8")
-    print(f"Diagrama guardado en {salida}")
+    for nombre, replica in (("grafo_langgraph.mmd", False), ("grafo_langgraph_replica.mmd", True)):
+        salida = RAIZ / "docs" / nombre
+        salida.write_text(diagrama_mermaid(replica), encoding="utf-8")
+        print(f"Diagrama guardado en {salida}")
 
 
 if __name__ == "__main__":

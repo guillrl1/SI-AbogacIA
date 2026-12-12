@@ -1,4 +1,4 @@
-# Arquitectura: grafo LangGraph y esquemas de datos (tarea 2.2)
+# Arquitectura: grafo LangGraph, agentes y esquemas de datos
 
 ## Flujo del grafo
 
@@ -22,14 +22,17 @@ flowchart TD
     juez --> END([Sentencia])
 ```
 
-| Nodo | Implementación actual | Tarea pendiente |
+| Nodo | Implementación | Modelo (perfil `estandar`) |
 |---|---|---|
-| `perito` | *stub*: devuelve el caso de demostración | 4.2: LLM ligero + `InformePericial` |
-| `fiscal`, `defensor` | *stub*: el Fiscal comete un error a propósito (cita `E7`) para probar el bucle | 4.2: LLM + herramienta RAG + `Escrito` |
-| `validador` | **real y determinista** (`abogacia/grafo/validador.py`) | 5.1: completar casos límite |
-| `juez` | *stub*: sentencia del caso de demostración | 5.2: LLM de otro proveedor + `SentenciaJudicial` |
+| `perito` | LLM con salida estructurada (`InformeLLM`); el código asigna los IDs `E1..En` y el `id_caso` | `llama3.2:3b` |
+| `fiscal`, `defensor` | LLM en dos pasos: formula consultas al Código Penal → búsqueda híbrida → redacta el `Escrito` | `qwen2.5:7b` (ambos) |
+| `replica` (opcional) | Una réplica breve de cada parte, en paralelo, entre los escritos y el Validador | `qwen2.5:7b` |
+| `validador` | **Determinista, sin IA** (`abogacia/grafo/validador.py`) | — |
+| `juez` | LLM de otra familia; recibe solo la matriz y los escritos ya verificados (no el expediente en bruto) | `llama3.1:8b` |
 
-Código: `abogacia/grafo/` (`estado.py`, `nodos.py`, `validador.py`, `construir.py`).
+Código: `abogacia/grafo/` (grafo, estado, validador), `abogacia/agentes/` (prompts, esquemas para el LLM, agentes),
+`abogacia/llm.py` (cliente de modelos locales). Con `construir_grafo()` sin argumentos se usan los *agentes de
+demostración* (`grafo/nodos.py`, caso sintético fijo): sirven para probar el grafo y la interfaz sin ningún modelo.
 
 ### Decisiones de diseño
 
@@ -43,6 +46,24 @@ Código: `abogacia/grafo/` (`estado.py`, `nodos.py`, `validador.py`, `construir.
   tras el segundo fallo el Validador **descarta los argumentos no verificables** (`depurar_escrito`)
   y el flujo continúa hacia el Juez.
 * **El Juez solo ve material verificado**: recibe los escritos tal como quedan después del Validador.
+* **Réplica opcional.** Con `construir_grafo(replica=True)` se inserta el nodo `replica` entre las partes y el Validador
+  (diagrama en `grafo_langgraph_replica.mmd`). Sus argumentos llevan `es_replica = True` y los valida el mismo Validador.
+  Tras una corrección el nodo se reactiva pero no repite (`replica_realizada`).
+* **Ablación.** `usar_validador=False` deja el Validador solo como registro (no corrige ni descarta) y `usar_rag=False`
+  en los agentes quita la consulta legal; sirven para medir el impacto de cada pieza.
+* **Fiscal y Defensor en dos pasos, sin *tool calling* nativo.** En modelos locales de 3-8 B el *tool calling* es poco fiable.
+  El agente formula 2-4 consultas en lenguaje jurídico (salida estructurada), el código recupera los artículos
+  (`ConsultaLegal.buscar_varias`) y se redacta el escrito con los artículos y la lista de evidencias válidas a la vista.
+  Las consultas se guardan en el estado y se reutilizan al corregir.
+* **Citas normalizadas antes de validar.** Los modelos escriben «art. 234.1 CP» o «E 3»; `agentes/citas.py` las convierte a
+  `art_234` y `E3` antes de construir el esquema estricto, para que el Validador vea la cita y compruebe si existe en
+  lugar de que Pydantic tire el escrito entero.
+* **Lo que calcula el código, no el modelo:** los IDs de evidencia, `id_caso`, el `aviso` y `verificado_rag` de cada
+  fundamento (comprueba cada artículo contra el índice). Si el Juez cita una evidencia o un artículo inexistente, o dicta una
+  sentencia incoherente (condena sin pena, *in dubio* con condena), se le devuelve el error y reintenta (máx. 2).
+* **El expediente es un dato no confiable** (`abogacia/ingesta.py`): se sanea, se entrega entre `<<<EXPEDIENTE … FIN_EXPEDIENTE>>>`,
+  los prompts dicen que no obedezcan órdenes que aparezcan dentro y se avisa en la interfaz si hay frases de inyección.
+  El Juez ni siquiera recibe el expediente en bruto.
 * **Los nodos devuelven solo lo que cambian.** Las claves que escriben varios nodos usan *reducers*
   (`_combinar_dict`, `operator.add`) para que las escrituras en paralelo no se pisen.
 
@@ -52,7 +73,10 @@ Código: `abogacia/grafo/` (`estado.py`, `nodos.py`, `validador.py`, `construir.
 |---|---|---|
 | `expediente` | `str` | entrada |
 | `informe_pericial` | `InformePericial` | Perito |
-| `escrito_fiscal` / `escrito_defensa` | `Escrito` | Fiscal / Defensor (y Validador al depurar) |
+| `id_caso` | `str` | entrada (opcional; si falta, el Perito lo deduce del expediente) |
+| `consultas_legales` | `dict[rol, list[str]]` | Fiscal / Defensor |
+| `replica_realizada` | `bool` | nodo `replica` |
+| `escrito_fiscal` / `escrito_defensa` | `Escrito` | Fiscal / Defensor (y réplica, y Validador al depurar) |
 | `pendiente_validacion` | `dict[rol, bool]` | partes (True) y Validador (False) |
 | `errores_pendientes` | `dict[rol, list[ErrorValidacion]]` | Validador |
 | `reintentos` | `dict[rol, int]` | Validador |
@@ -72,12 +96,14 @@ Todos son modelos Pydantic v2 con `extra="forbid"`: se usarán como *structured 
 
 ### `Escrito` (Fiscal y Defensor)
 * `rol` (FISCAL / DEFENSA), `id_caso`, `pretension`, `pena_solicitada` (opcional)
-* `argumentos: list[Argumento]`: `texto`, `evidencias` (IDs) y `articulos` (IDs normalizados
-  `art_234`, `art_234_bis`; ver `abogacia/ids.py`).
+* `argumentos: list[Argumento]`: `texto`, `evidencias` (IDs), `articulos` (IDs normalizados
+  `art_234`, `art_234_bis`; ver `abogacia/ids.py`) y `es_replica`.
 
 ### `ResultadoValidacion` (Validador)
-* `rol`, `intento`, `errores: list[ErrorValidacion]` (`EVIDENCIA_INEXISTENTE` o `ARTICULO_INEXISTENTE`,
-  `referencia`, índice del `argumento`), `argumentos_descartados`.
+* `rol`, `intento`, `errores: list[ErrorValidacion]` (`EVIDENCIA_INEXISTENTE`, `ARTICULO_INEXISTENTE` o
+  `ARGUMENTO_SIN_CITAS`, con `referencia` e índice del `argumento`), `argumentos_descartados`.
+  Si tras agotar los reintentos no queda ningún argumento, se conserva uno con el texto de `ARGUMENTO_VACIO`
+  («La parte no presentó argumentos verificables») para que el Juez lo sepa; la métrica de equilibrio adversarial lo cuenta como parte sin argumentos.
 
 ### `SentenciaJudicial` (Juez, Anexo B)
 * `hechos_probados` (con los IDs que los acreditan), `hechos_no_probados` (con motivo),
