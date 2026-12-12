@@ -1,8 +1,9 @@
 """Modelos de embeddings.
 
-Por defecto se usa **BAAI/bge-m3** con ``sentence-transformers``: gratuito, local,
-multilingüe (muy bueno en español) y con contexto de hasta 8192 tokens. Se descarga
-de Hugging Face la primera vez (~2,3 GB) y queda en caché.
+Por defecto se usa **bge-m3** a través de **Ollama** (``ollama pull bge-m3``): gratuito,
+local, multilingüe (muy bueno en español) y con contexto de hasta 8192 tokens, sin
+necesidad de PyTorch. Alternativa: ``EMBEDDING_BACKEND=sentence-transformers`` con
+BAAI/bge-m3, que se descarga de Hugging Face la primera vez (~2,3 GB).
 
 Alternativas configurables con ``EMBEDDING_MODEL`` en ``.env``:
 
@@ -19,7 +20,14 @@ import math
 import re
 from typing import Protocol
 
+import requests
+
+from abogacia import config
 from abogacia.config import EMBEDDING_DEVICE, EMBEDDING_MODEL
+
+
+class EmbeddingError(RuntimeError):
+    """No se pudieron calcular los embeddings (servidor apagado, modelo sin instalar...)."""
 
 
 class Embedder(Protocol):
@@ -28,6 +36,47 @@ class Embedder(Protocol):
     def documentos(self, textos: list[str]) -> list[list[float]]: ...
 
     def consulta(self, texto: str) -> list[float]: ...
+
+
+class OllamaEmbedder:
+    """Embeddings con un modelo de Ollama (por defecto ``bge-m3``: ``ollama pull bge-m3``).
+
+    No requiere PyTorch ni sentence-transformers. Es el mismo bge-m3, así que la calidad
+    de recuperación es equivalente. El nombre lleva el prefijo ``ollama:`` para que el
+    índice recuerde con qué backend se creó.
+    """
+
+    def __init__(self, modelo: str = "bge-m3", url: str = config.OLLAMA_URL, lote: int = 16, timeout: float = 300):
+        self.modelo = modelo
+        self.nombre = f"ollama:{modelo}"
+        self.url = url.rstrip("/")
+        self.lote = lote
+        self.timeout = timeout
+
+    def _embed(self, textos: list[str]) -> list[list[float]]:
+        try:
+            r = requests.post(
+                f"{self.url}/api/embed",
+                json={"model": self.modelo, "input": textos, "keep_alive": config.KEEP_ALIVE},
+                timeout=self.timeout,
+            )
+        except requests.RequestException as e:
+            raise EmbeddingError(f"No se puede conectar con Ollama en {self.url} para calcular embeddings.") from e
+        if r.status_code == 404:
+            raise EmbeddingError(f"Falta el modelo de embeddings: ejecuta `ollama pull {self.modelo}`")
+        if r.status_code != 200:
+            raise EmbeddingError(f"Ollama devolvió HTTP {r.status_code} al calcular embeddings: {r.text[:200]}")
+        salida = []
+        for v in r.json()["embeddings"]:
+            norma = math.sqrt(sum(x * x for x in v)) or 1.0
+            salida.append([x / norma for x in v])
+        return salida
+
+    def documentos(self, textos: list[str]) -> list[list[float]]:
+        return [v for i in range(0, len(textos), self.lote) for v in self._embed(textos[i : i + self.lote])]
+
+    def consulta(self, texto: str) -> list[float]:
+        return self._embed([texto])[0]
 
 
 class SentenceTransformerEmbedder:
@@ -85,5 +134,15 @@ class HashEmbedder:
         return self._vector(texto)
 
 
+def crear_embedder(nombre: str) -> Embedder:
+    """Reconstruye el embedder a partir del nombre guardado en el índice (``ollama:bge-m3`` o un modelo HF)."""
+    if nombre.startswith("ollama:"):
+        return OllamaEmbedder(nombre.split(":", 1)[1])
+    return SentenceTransformerEmbedder(nombre)
+
+
 def embedder_por_defecto() -> Embedder:
-    return SentenceTransformerEmbedder()
+    """Embedder según ``EMBEDDING_BACKEND`` / ``EMBEDDING_MODEL`` de .env."""
+    if config.EMBEDDING_BACKEND == "ollama":
+        return OllamaEmbedder(config.EMBEDDING_MODEL)
+    return SentenceTransformerEmbedder(config.EMBEDDING_MODEL)

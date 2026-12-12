@@ -15,6 +15,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("consulta", nargs="?", help="Texto a buscar")
     parser.add_argument("-k", type=int, default=5)
+    parser.add_argument("--modo", choices=["hibrido", "vectorial", "palabras"], default="hibrido")
     parser.add_argument("--articulo", help="Mostrar un artículo por su número (ej. 'art. 234 bis')")
     args = parser.parse_args()
 
@@ -28,8 +29,11 @@ def main() -> None:
         return
     if not args.consulta:
         parser.error("Indica una consulta o --articulo")
-    for i, r in enumerate(cl.buscar(args.consulta, args.k), start=1):
-        print(f"{i}. {r.articulo_id}  (similitud {r.similitud:.3f})\n   {r.ubicacion}\n   {r.texto[:220]}...\n")
+    resultados = cl.buscar(args.consulta, args.k, args.modo)
+    if cl.aviso:
+        print(f"Aviso: {cl.aviso}\n")
+    for i, r in enumerate(resultados, start=1):
+        print(f"{i}. {r.articulo_id}  (puntuación {r.puntuacion:.4f}, similitud {r.similitud:.3f})\n   {r.ubicacion}\n   {r.texto[:220]}...\n")
 
 
 if __name__ == "__main__":

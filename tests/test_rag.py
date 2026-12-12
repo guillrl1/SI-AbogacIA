@@ -66,3 +66,56 @@ def test_modelo_distinto_al_del_indice(tmp_path, articulos):
     cl = ConsultaLegal(tmp_path / "chroma", "test", ruta_jsonl, HashEmbedder(256))
     with pytest.raises(RuntimeError):
         cl.buscar("hurto")
+
+
+# --- búsqueda híbrida, respaldo por palabras clave y embeddings de Ollama ------------
+
+
+def _consulta_sin_indice(tmp_path, articulos):
+    ruta_jsonl = tmp_path / "articulos.jsonl"
+    guardar_jsonl((a.to_dict() for a in articulos), ruta_jsonl)
+    return ConsultaLegal(tmp_path / "no_existe", "test", ruta_jsonl, HashEmbedder())
+
+
+def test_sin_indice_se_busca_por_palabras_clave(tmp_path, articulos):
+    cl = _consulta_sin_indice(tmp_path, articulos)
+    r = cl.buscar("hurto de cosas muebles ajenas", k=2)
+    assert r and r[0].articulo_id == "art_234"
+    assert "Sin índice vectorial" in cl.aviso
+    with pytest.raises(RuntimeError, match="No hay índice"):
+        cl.buscar("hurto", modo="vectorial")
+
+
+def test_hibrido_fusiona_y_no_repite(tmp_path, articulos):
+    ruta_jsonl = tmp_path / "articulos.jsonl"
+    guardar_jsonl((a.to_dict() for a in articulos), ruta_jsonl)
+    emb = HashEmbedder()
+    construir_indice(trocear(articulos), emb, tmp_path / "chroma", "test", verbose=False)
+    cl = ConsultaLegal(tmp_path / "chroma", "test", ruta_jsonl, emb)
+    r = cl.buscar("tomar cosas muebles ajenas con ánimo de lucro", k=3)
+    ids = [x.articulo_id for x in r]
+    assert ids[0] == "art_234" and len(ids) == len(set(ids))
+    assert r[0].puntuacion > r[-1].puntuacion and r[0].similitud > 0
+    assert cl.aviso == ""
+    varios = cl.buscar_varias(["hurto de cosas muebles", "agravante hurto bis"], k_por_consulta=2, maximo=3)
+    assert len(varios) <= 3 and len({x.articulo_id for x in varios}) == len(varios)
+
+
+def test_embedder_ollama_e_indice(tmp_path, articulos):
+    from abogacia.rag.embeddings import OllamaEmbedder, crear_embedder
+    from tests.fake_ollama import ServidorOllamaFalso
+
+    ruta_jsonl = tmp_path / "articulos.jsonl"
+    guardar_jsonl((a.to_dict() for a in articulos), ruta_jsonl)
+    with ServidorOllamaFalso(lambda p: "") as srv:
+        emb = OllamaEmbedder("bge-m3", srv.url)
+        assert emb.nombre == "ollama:bge-m3"
+        col = construir_indice(trocear(articulos), emb, tmp_path / "chroma", "test", verbose=False)
+        assert col.metadata["embedding_model"] == "ollama:bge-m3"
+        cl = ConsultaLegal(tmp_path / "chroma", "test", ruta_jsonl, emb)
+        assert cl.buscar("hurto cosas muebles ajenas", 1)[0].articulo_id == "art_234"
+        assert crear_embedder("ollama:bge-m3").nombre == "ollama:bge-m3"
+    # Ollama apagado: el modo híbrido sigue funcionando con palabras clave; el vectorial avisa
+    cl2 = ConsultaLegal(tmp_path / "chroma", "test", ruta_jsonl, OllamaEmbedder("bge-m3", "http://127.0.0.1:9", timeout=1))
+    assert cl2.buscar("hurto cosas muebles ajenas", 1)[0].articulo_id == "art_234"
+    assert "palabras clave" in cl2.aviso

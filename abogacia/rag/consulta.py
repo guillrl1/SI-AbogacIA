@@ -13,8 +13,11 @@ from typing import Optional
 from abogacia.config import ARTICULOS_JSONL, CHROMA_COLECCION, CHROMA_DIR
 from abogacia.ids import normalizar_id_articulo
 from abogacia.rag.boe_parser import Articulo
-from abogacia.rag.embeddings import Embedder, embedder_por_defecto
+from abogacia.rag.bm25 import BM25
+from abogacia.rag.embeddings import Embedder, EmbeddingError, crear_embedder, embedder_por_defecto
 from abogacia.rag.indice import abrir_coleccion, leer_articulos
+
+K_RRF = 60  # constante de la fusión por rangos recíprocos (Reciprocal Rank Fusion)
 
 
 @dataclass
@@ -23,7 +26,8 @@ class Resultado:
     numero: str
     ubicacion: str
     texto: str
-    similitud: float
+    similitud: float  # similitud vectorial (0 si el artículo solo salió por palabras clave)
+    puntuacion: float = 0.0  # puntuación de la fusión híbrida
 
 
 class ConsultaLegal:
@@ -39,6 +43,8 @@ class ConsultaLegal:
         self._coleccion_nombre = coleccion
         self._embedder = embedder
         self._coleccion = None
+        self._bm25: Optional[BM25] = None
+        self.aviso: str = ""  # explica por qué se degradó a solo palabras clave, si ocurre
 
     # --- acceso por ID (no necesita el modelo de embeddings) ---------------
 
@@ -54,46 +60,86 @@ class ConsultaLegal:
         art = self.articulo(cita)
         return art is not None and not art.derogado
 
-    # --- búsqueda semántica --------------------------------------------------
+    # --- búsqueda -------------------------------------------------------------
 
-    def _preparar(self) -> None:
+    def _preparar(self, obligatorio: bool) -> bool:
+        """Abre el índice vectorial. Devuelve False si no existe y no es obligatorio."""
         if self._coleccion is None:
-            self._coleccion = abrir_coleccion(self._ruta_indice, self._coleccion_nombre)
-            if self._coleccion is None:
-                raise RuntimeError("No hay índice: ejecuta antes `python -m scripts.indexar`.")
-            modelo_indice = (self._coleccion.metadata or {}).get("embedding_model")
+            coleccion = abrir_coleccion(self._ruta_indice, self._coleccion_nombre)
+            if coleccion is None:
+                if obligatorio:
+                    raise RuntimeError("No hay índice: ejecuta antes `python -m scripts.indexar`.")
+                self.aviso = "Sin índice vectorial (`python -m scripts.indexar`): búsqueda solo por palabras clave."
+                return False
+            self._coleccion = coleccion
+            modelo_indice = (coleccion.metadata or {}).get("embedding_model")
             if self._embedder is None:
-                from abogacia.rag.embeddings import SentenceTransformerEmbedder
-
-                self._embedder = (
-                    SentenceTransformerEmbedder(modelo_indice) if modelo_indice else embedder_por_defecto()
-                )
+                self._embedder = crear_embedder(modelo_indice) if modelo_indice else embedder_por_defecto()
             elif modelo_indice and modelo_indice != self._embedder.nombre:
+                self._coleccion = None
                 raise RuntimeError(
                     f"El índice se creó con {modelo_indice} y se está consultando con {self._embedder.nombre}."
                 )
+        return True
 
-    def buscar(self, consulta: str, k: int = 5) -> list[Resultado]:
-        """Los ``k`` artículos más relevantes (sin repetir artículo)."""
-        self._preparar()
+    def _ranking_vectorial(self, consulta: str, n: int) -> list[tuple[str, float]]:
         res = self._coleccion.query(
             query_embeddings=[self._embedder.consulta(consulta)],
-            n_results=min(k * 3, self._coleccion.count()),
+            n_results=min(n * 3, self._coleccion.count()),
             include=["metadatas", "distances"],
         )
-        vistos: dict[str, Resultado] = {}
+        vistos: dict[str, float] = {}
         for meta, dist in zip(res["metadatas"][0], res["distances"][0]):
-            art_id = meta["articulo_id"]
-            if art_id in vistos:
-                continue
+            vistos.setdefault(meta["articulo_id"], round(1 - dist, 4))
+        return list(vistos.items())[:n]
+
+    def _ranking_palabras(self, consulta: str, n: int) -> list[tuple[str, float]]:
+        if self._bm25 is None:
+            vigentes = [a for a in self._articulos.values() if not a.derogado]
+            self._bm25 = BM25([a.id for a in vigentes], [f"{a.ruta} {a.texto}" for a in vigentes])
+        return self._bm25.buscar(consulta, n)
+
+    def buscar(self, consulta: str, k: int = 5, modo: str = "hibrido") -> list[Resultado]:
+        """Los ``k`` artículos más relevantes (sin repetir artículo).
+
+        ``modo``: "hibrido" (vectorial + BM25 fusionados con RRF; si falta el índice o el
+        servidor de embeddings, solo palabras clave), "vectorial" o "palabras".
+        """
+        n = max(k * 4, 20)
+        vectorial: list[tuple[str, float]] = []
+        if modo in ("hibrido", "vectorial"):
+            try:
+                if self._preparar(obligatorio=(modo == "vectorial")):
+                    vectorial = self._ranking_vectorial(consulta, n)
+            except EmbeddingError as e:
+                if modo == "vectorial":
+                    raise
+                self.aviso = f"{e} Se usa solo la búsqueda por palabras clave."
+        palabras = self._ranking_palabras(consulta, n) if modo in ("hibrido", "palabras") else []
+
+        sim = dict(vectorial)
+        fusion: dict[str, float] = {}
+        for ranking in (vectorial, palabras):
+            for pos, (art_id, _) in enumerate(ranking, start=1):
+                fusion[art_id] = fusion.get(art_id, 0.0) + 1.0 / (K_RRF + pos)
+        orden = sorted(fusion, key=lambda a: -fusion[a])[:k]
+        resultados = []
+        for art_id in orden:
             art = self._articulos[art_id]
-            vistos[art_id] = Resultado(
-                articulo_id=art_id,
-                numero=art.numero,
-                ubicacion=art.ruta,
-                texto=art.texto,
-                similitud=round(1 - dist, 4),
+            resultados.append(
+                Resultado(art_id, art.numero, art.ruta, art.texto, sim.get(art_id, 0.0), round(fusion[art_id], 5))
             )
-            if len(vistos) == k:
-                break
-        return list(vistos.values())
+        return resultados
+
+    def buscar_varias(self, consultas: list[str], k_por_consulta: int = 3, maximo: int = 8) -> list[Resultado]:
+        """Une los resultados de varias consultas (herramienta de consulta legal de los agentes).
+
+        Se reparten por turnos entre las consultas para que cada una aporte sus mejores artículos.
+        """
+        listas = [self.buscar(c, k_por_consulta) for c in consultas if c.strip()]
+        unidos: dict[str, Resultado] = {}
+        for pos in range(k_por_consulta):
+            for lista in listas:
+                if pos < len(lista) and lista[pos].articulo_id not in unidos:
+                    unidos[lista[pos].articulo_id] = lista[pos]
+        return list(unidos.values())[:maximo]
