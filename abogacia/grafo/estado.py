@@ -8,7 +8,8 @@ que no hay conflictos al combinar sus actualizaciones.
 from __future__ import annotations
 
 import operator
-from typing import Annotated, Optional, TypedDict
+from dataclasses import dataclass
+from typing import Annotated, Callable, Optional, TypedDict
 
 from abogacia.schemas import Escrito, ErrorValidacion, InformePericial, ResultadoValidacion, SentenciaJudicial
 
@@ -20,6 +21,7 @@ def _combinar_dict(a: dict, b: dict) -> dict:
 class EstadoJuicio(TypedDict, total=False):
     # Entrada
     expediente: str
+    id_caso: str  # opcional: si falta, el Perito lo deduce del expediente
 
     # Perito
     informe_pericial: Optional[InformePericial]
@@ -27,6 +29,11 @@ class EstadoJuicio(TypedDict, total=False):
     # Partes
     escrito_fiscal: Optional[Escrito]
     escrito_defensa: Optional[Escrito]
+
+    # Consultas al Código Penal que formuló cada parte (se conservan para las correcciones)
+    consultas_legales: Annotated[dict[str, list[str]], _combinar_dict]
+    # Ronda de réplica ya hecha (evita repetirla cuando el bucle de corrección reactiva el nodo)
+    replica_realizada: bool
 
     # Partes cuyo escrito es nuevo o corregido y aún no se ha validado
     pendiente_validacion: Annotated[dict[str, bool], _combinar_dict]
@@ -39,3 +46,17 @@ class EstadoJuicio(TypedDict, total=False):
 
     # Juez
     sentencia: Optional[SentenciaJudicial]
+
+
+Nodo = Callable[[EstadoJuicio], dict]
+
+
+@dataclass
+class Agentes:
+    """Conjunto de nodos que ejecutan los agentes (LLM o demostración)."""
+
+    perito: Nodo
+    fiscal: Nodo
+    defensor: Nodo
+    juez: Nodo
+    replica: Optional[Nodo] = None

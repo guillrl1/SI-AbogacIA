@@ -1,18 +1,16 @@
 """Nodos del grafo.
 
-Perito, Fiscal, Defensor y Juez son de momento *stubs* que devuelven el caso de
-demostración (``abogacia.demo``). Se sustituirán por llamadas reales a LLM con
-salida estructurada en las tareas 4.2 (Perito, Fiscal, Defensor) y 5.2 (Juez),
-manteniendo la misma firma: reciben el estado y devuelven solo lo que cambian.
-
-El Validador Fáctico ya es determinista y real.
+* Agentes **de demostración** (``AGENTES_DEMO``): devuelven el caso sintético de
+  ``abogacia.demo``. Sirven para probar la interfaz y el grafo sin ningún modelo.
+* Agentes **con LLM local**: ``abogacia.agentes.crear_agentes_llm``.
+* El Validador Fáctico es determinista (sin IA) y es el mismo en ambos modos.
 """
 
 from __future__ import annotations
 
 from abogacia import demo
 from abogacia.config import MAX_REINTENTOS
-from abogacia.grafo.estado import EstadoJuicio
+from abogacia.grafo.estado import Agentes, EstadoJuicio
 from abogacia.grafo.validador import VerificadorArticulos, depurar_escrito, validar_escrito
 from abogacia.schemas import ResultadoValidacion
 
@@ -21,7 +19,7 @@ ROL_A_NODO = {"FISCAL": "fiscal", "DEFENSA": "defensor"}
 
 
 # ---------------------------------------------------------------------------
-# Agentes (stubs)
+# Agentes de demostración (sin LLM)
 # ---------------------------------------------------------------------------
 
 
@@ -55,12 +53,17 @@ def juez(estado: EstadoJuicio) -> dict:
     return {"sentencia": demo.SENTENCIA}
 
 
+AGENTES_DEMO = Agentes(perito=perito, fiscal=fiscal, defensor=defensor, juez=juez)
+
+
 # ---------------------------------------------------------------------------
 # Validador Fáctico (determinista)
 # ---------------------------------------------------------------------------
 
 
-def crear_validador(existe_articulo: VerificadorArticulos, max_reintentos: int = MAX_REINTENTOS):
+def crear_validador(existe_articulo: VerificadorArticulos, max_reintentos: int = MAX_REINTENTOS, depurar: bool = True):
+    """``depurar=False`` registra los errores pero no devuelve ni descarta nada (modo ablación)."""
+
     def validador(estado: EstadoJuicio) -> dict:
         informe = estado["informe_pericial"]
         pendientes = estado.get("pendiente_validacion", {})
@@ -81,7 +84,9 @@ def crear_validador(existe_articulo: VerificadorArticulos, max_reintentos: int =
             resultado = ResultadoValidacion(rol=rol, intento=hechos + 1, errores=errores)
             actualizacion["pendiente_validacion"][rol] = False
 
-            if errores and hechos < max_reintentos:
+            if errores and not depurar:
+                pass  # ablación: los errores solo quedan registrados
+            elif errores and hechos < max_reintentos:
                 # Se devuelve el escrito a la parte con la lista de fallos.
                 actualizacion["errores_pendientes"][rol] = errores
                 actualizacion["reintentos"][rol] = hechos + 1

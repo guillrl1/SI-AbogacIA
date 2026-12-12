@@ -1,15 +1,15 @@
 """Validador Fáctico: comprobación determinista (sin LLM) de las citas.
 
-Comprueba que cada evidencia citada existe en la matriz del Perito y que cada
-artículo citado existe en el Código Penal indexado. Versión inicial para que el
-grafo funcione de extremo a extremo; se completa en la tarea 5.1.
+Comprueba que cada evidencia citada existe en la matriz del Perito, que cada
+artículo citado existe (y está vigente) en el Código Penal indexado y que cada
+argumento cita al menos una evidencia o un artículo (trazabilidad).
 """
 
 from __future__ import annotations
 
 from typing import Callable
 
-from abogacia.schemas import Argumento, ErrorValidacion, Escrito, InformePericial
+from abogacia.schemas import ARGUMENTO_VACIO, Argumento, ErrorValidacion, Escrito, InformePericial
 
 VerificadorArticulos = Callable[[str], bool]
 
@@ -22,6 +22,8 @@ def validar_escrito(
     ids_validos = informe.ids_evidencias
     errores: list[ErrorValidacion] = []
     for i, argumento in enumerate(escrito.argumentos):
+        if not argumento.evidencias and not argumento.articulos:
+            errores.append(ErrorValidacion(tipo="ARGUMENTO_SIN_CITAS", referencia="sin citas", argumento=i))
         for ev in argumento.evidencias:
             if ev not in ids_validos:
                 errores.append(ErrorValidacion(tipo="EVIDENCIA_INEXISTENTE", referencia=ev, argumento=i))
@@ -41,5 +43,5 @@ def depurar_escrito(escrito: Escrito, errores: list[ErrorValidacion]) -> tuple[E
     malos = {e.argumento for e in errores}
     buenos = [a for i, a in enumerate(escrito.argumentos) if i not in malos]
     if not buenos:
-        buenos = [Argumento(texto="La parte no presentó argumentos verificables.")]
+        buenos = [Argumento(texto=ARGUMENTO_VACIO)]
     return escrito.model_copy(update={"argumentos": buenos}), len(malos)

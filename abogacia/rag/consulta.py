@@ -6,6 +6,7 @@ Defensor y Juez, y del Validador Fáctico (``existe_articulo``).
 
 from __future__ import annotations
 
+import threading
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Optional
@@ -44,6 +45,7 @@ class ConsultaLegal:
         self._embedder = embedder
         self._coleccion = None
         self._bm25: Optional[BM25] = None
+        self._cerrojo = threading.RLock()  # Fiscal y Defensor consultan en paralelo
         self.aviso: str = ""  # explica por qué se degradó a solo palabras clave, si ocurre
 
     # --- acceso por ID (no necesita el modelo de embeddings) ---------------
@@ -105,6 +107,10 @@ class ConsultaLegal:
         ``modo``: "hibrido" (vectorial + BM25 fusionados con RRF; si falta el índice o el
         servidor de embeddings, solo palabras clave), "vectorial" o "palabras".
         """
+        with self._cerrojo:
+            return self._buscar(consulta, k, modo)
+
+    def _buscar(self, consulta: str, k: int, modo: str) -> list[Resultado]:
         n = max(k * 4, 20)
         vectorial: list[tuple[str, float]] = []
         if modo in ("hibrido", "vectorial"):

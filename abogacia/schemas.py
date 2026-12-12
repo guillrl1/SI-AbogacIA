@@ -92,6 +92,7 @@ class Argumento(Modelo):
     articulos: list[str] = Field(
         default_factory=list, description="IDs de artículo citados (art_234, art_234_bis...)."
     )
+    es_replica: bool = Field(default=False, description="True si el argumento procede de la ronda de réplica.")
 
     @field_validator("evidencias")
     @classmethod
@@ -110,6 +111,9 @@ class Argumento(Modelo):
         return valores
 
 
+ARGUMENTO_VACIO = "La parte no presentó argumentos verificables."
+
+
 class Escrito(Modelo):
     """Escrito de acusación (Fiscal) o de defensa (Defensor)."""
 
@@ -126,8 +130,8 @@ class Escrito(Modelo):
 
 
 class ErrorValidacion(Modelo):
-    tipo: Literal["EVIDENCIA_INEXISTENTE", "ARTICULO_INEXISTENTE"]
-    referencia: str = Field(description="El ID citado que no existe.")
+    tipo: Literal["EVIDENCIA_INEXISTENTE", "ARTICULO_INEXISTENTE", "ARGUMENTO_SIN_CITAS"]
+    referencia: str = Field(description="El ID citado que no existe (o 'sin citas').")
     argumento: int = Field(ge=0, description="Índice del argumento dentro del escrito.")
 
 
