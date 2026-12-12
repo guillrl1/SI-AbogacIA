@@ -74,6 +74,8 @@ python -m scripts.ejecutar_caso BM-01 --pdf sentencia.pdf  # un juicio desde la 
 python -m pytest                                         # tests (no necesitan Ollama)
 ```
 
+La interfaz está en inglés por defecto; el selector «Language / Idioma» de la barra lateral la cambia a español. Solo se traduce la interfaz: el razonamiento de los agentes y el PDF generado siguen en español (las fuentes están en español). Con un backend en la nube (Groq, Google) la interfaz avisa de que el expediente sale del equipo.
+
 ### Evaluación
 
 ```bash
