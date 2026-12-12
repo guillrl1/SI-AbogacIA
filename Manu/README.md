@@ -116,12 +116,15 @@ un modo menos estricto. El plan gratuito tiene límites de tokens por minuto y p
 LLM_BACKEND=openai
 LLM_URL=https://api.groq.com/openai/v1
 LLM_API_KEY=<tu clave>
-MODELO_PERITO=openai/gpt-oss-20b
-MODELO_PARTES=qwen/qwen3.8-27b
-MODELO_JUEZ=openai/gpt-oss-120b
+MODELO_PERITO=openai/gpt-oss-120b
+MODELO_PARTES=openai/gpt-oss-120b
+MODELO_JUEZ=qwen/qwen3.8-27b
+MODELO_RESERVA_PERITO=openai/gpt-oss-20b,qwen/qwen3.8-27b
+MODELO_RESERVA_PARTES=openai/gpt-oss-20b
 ```
+(Es el reparto de `bench_groq.bat`: Juez de otra familia que las partes y reservas para cuando un modelo agota su cuota diaria.)
 
-Modelos comprobados en la documentación de Groq el 12-12-2026. Los embeddings siguen en Ollama (bge-m3). Más fácil: pon solo `LLM_API_KEY` en `.env` y usa `probar_groq.bat`.
+Modelos comprobados en la cuenta de Groq el 12-12-2026 (`probar_modelos_groq.bat`): solo 4 son de texto. Los embeddings siguen en Ollama (bge-m3). Más fácil: pon solo `LLM_API_KEY` en `.env` y usa `probar_groq.bat`.
 3. Prueba `python -m scripts.ejecutar_caso BM-01` y anota el tiempo.
 4. **Las métricas con los modelos de Groq no equivalen a las de modelos locales de 3B.** Apunta siempre con qué modelo se midió cada cifra.
 

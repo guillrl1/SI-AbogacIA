@@ -349,25 +349,63 @@ CRITERIOS_EN = {
     "Latencia (mediana ≤ 45 s, p95 ≤ 60 s)": "Latency (median ≤ 45 s, p95 ≤ 60 s)",
 }
 
-# Mensajes que generan otros módulos (ingesta, llm, rag) en español; en inglés se traducen los conocidos.
-_MENSAJES_EN: list[tuple[re.Pattern, str]] = [
-    (re.compile(r"No se puede conectar con Ollama en (.+)\."), "Cannot connect to Ollama at {0}."),
-    (re.compile(r"No se puede conectar con el servidor de modelos en (.+)\."), "Cannot connect to the model server at {0}."),
-    (re.compile(r"Falta el modelo '(.+)': ejecuta `ollama pull (.+)`"), "Missing model '{0}': run `ollama pull {1}`"),
-    (re.compile(r"El expediente tiene muy poco texto.*"), "The case file has very little text: is it a scanned PDF without text? (OCR is not included)"),
+# Mensajes que generan otros módulos (llm, ingesta, rag, grafo) en español; en inglés se traducen los conocidos.
+# Cada patrón debe cubrir el mensaje completo (fullmatch); si no encaja, el texto se muestra tal cual.
+_ROL_EN = {"perito": "expert witness", "partes": "parties", "juez": "judge", "fiscal": "prosecutor", "defensa": "defence"}
+_MOTIVO_EN = {"cuota diaria": "daily quota", "límite de uso": "usage limit"}
+_MENSAJES_EN: list[tuple[re.Pattern, object]] = [
+    (re.compile(r"No se puede conectar con Ollama en (.+?)\.( ¿Está en marcha\?.*)?", re.DOTALL),
+     lambda url, cola: f"Cannot connect to Ollama at {url}." + (" Is it running? Open the Ollama app or run `ollama serve`." if cola else "")),
+    (re.compile(r"Ollama no respondió en (\d+) s\. .*", re.DOTALL),
+     "Ollama did not respond within {0} s. The model is too large for this machine: try a lighter profile (PERFIL=ligero in .env)."),
+    (re.compile(r"No se puede conectar con el servidor de modelos en (.+?)\.", re.DOTALL),
+     "Cannot connect to the model server at {0}."),
+    (re.compile(r"El modelo '(.+?)' no está instalado\. Ejecuta: ollama pull (.+)", re.DOTALL),
+     "Model '{0}' is not installed. Run: ollama pull {1}"),
+    (re.compile(r"Ollama devolvió HTTP (\d+): (.*)", re.DOTALL), "Ollama returned HTTP {0}: {1}"),
+    (re.compile(r"El servidor de modelos devolvió HTTP (\d+): (.*)", re.DOTALL), "The model server returned HTTP {0}: {1}"),
+    (re.compile(r"El servidor de modelos siguió devolviendo HTTP (\d+) tras (\d+) intentos \(límite de uso o servicio caído\): (.*)", re.DOTALL),
+     "The model server kept returning HTTP {0} after {1} attempts (usage limit or service down): {2}"),
+    (re.compile(r"El modelo '(.+?)' agotó su cuota diaria \(HTTP 429\): (.*)", re.DOTALL),
+     "Model '{0}' used up its daily quota (HTTP 429): {1}"),
+    (re.compile(r"(\w+): (.+?) agotó su (cuota diaria|límite de uso); se sigue con (.+)\.", re.DOTALL),
+     lambda r, a, m, c: f"{_ROL_EN.get(r, r)}: {a} used up its {_MOTIVO_EN[m]}; continuing with {c}."),
+    (re.compile(r"(\w+): (.+?) agotó su cuota y no queda ningún modelo de reserva válido(.*)\.", re.DOTALL),
+     lambda r, a, cola: f"{_ROL_EN.get(r, r)}: {a} used up its quota and no valid fallback model is left"
+                        + (" (the Judge and the parties must be from different model families)" if "Juez" in cola else "") + "."),
+    (re.compile(r"El Juez \((.+?)\) es de la misma familia que Fiscal y Defensa \((.+?)\): el Acta pide un Juez de otro proveedor\.", re.DOTALL),
+     "The Judge ({0}) is from the same model family as Prosecution and Defence ({1}): the project brief requires a Judge from a different provider."),
+    (re.compile(r"El modelo '(.+?)' \((\w+)\) no devolvió una respuesta válida tras (\d+) intentos\. Último error: (.*)", re.DOTALL),
+     lambda m, r, n, err: f"Model '{m}' ({_ROL_EN.get(r, r)}) did not return a valid response after {n} attempts. Last error: {err}"),
+    (re.compile(r"Falta el modelo '(.+)': ejecuta `ollama pull (.+)`", re.DOTALL),
+     "Missing model '{0}': run `ollama pull {1}`"),
+    (re.compile(r"El expediente tiene muy poco texto.*", re.DOTALL),
+     "The case file has very little text: is it a scanned PDF without text? (OCR is not included)"),
     (re.compile(r"El expediente superaba (\d+) caracteres y se ha recortado.*", re.DOTALL),
      "The case file exceeded {0} characters and was truncated to fit the model's context window "
      "(adjustable with MAX_CHARS_EXPEDIENTE and NUM_CTX)."),
     (re.compile(r"El mensaje ocupa ~(\d+) tokens y la ventana es de (\d+):.*", re.DOTALL),
      "The message takes ~{0} tokens and the context window is {1}: the model may truncate it. "
      "Increase NUM_CTX in .env or use a shorter case file."),
+    (re.compile(r"No hay índice: ejecuta antes `python -m scripts\.indexar`\.", re.DOTALL),
+     "No index: run `python -m scripts.indexar` first."),
+    (re.compile(r"Falta PyMuPDF: pip install pymupdf", re.DOTALL), "PyMuPDF is missing: pip install pymupdf"),
+    (re.compile(r"El índice se creó con (.+?) y se está consultando con (.+)\.", re.DOTALL),
+     "The index was built with {0} and is being queried with {1}."),
+    (re.compile(r"El modelo (.+?) da vectores de dimensión (\d+) y el índice es de (\d+): reindexa con `python -m scripts\.indexar`\.", re.DOTALL),
+     "Model {0} produces vectors of dimension {1} but the index has dimension {2}: re-index with `python -m scripts.indexar`."),
+    (re.compile(r"Las dimensiones del modelo \((\d+)\) y del índice no coinciden: reindexa con `python -m scripts\.indexar`\.", re.DOTALL),
+     "The model dimensions ({0}) and the index do not match: re-index with `python -m scripts.indexar`."),
+    (re.compile(r"(.+) Se usa solo la búsqueda por palabras clave\.", re.DOTALL),
+     "{0} Only keyword search is used."),
     (re.compile(r"Sin índice vectorial.*", re.DOTALL),
      "No vector index (`python -m scripts.indexar`): keyword search only."),
+    (re.compile(r"El índice vectorial está vacío: reindexa con `python -m scripts\.indexar`\.", re.DOTALL),
+     "The vector index is empty: re-index with `python -m scripts.indexar`."),
     (re.compile(r"El índice se creó con (.+) \(sentence-transformers\), que no está instalado.*", re.DOTALL),
      "The index was built with {0} (sentence-transformers), which is not installed: keyword search only. "
      "Re-index with Ollama: `python -m scripts.indexar`."),
 ]
-
 
 def idioma() -> str:
     lang = st.session_state.get("lang", IDIOMA_POR_DEFECTO)
@@ -392,10 +430,12 @@ def mensaje_backend(texto: str) -> str:
     """Traduce al inglés los mensajes conocidos de otros módulos; en español, o si no se reconoce, no cambia nada."""
     if idioma() == "es":
         return texto
+    s = texto.strip()
     for patron, plantilla in _MENSAJES_EN:
-        m = patron.fullmatch(texto.strip()) or patron.match(texto.strip())
+        m = patron.fullmatch(s)
         if m:
-            return plantilla.format(*m.groups())
+            grupos = m.groups()
+            return plantilla(*grupos) if callable(plantilla) else plantilla.format(*grupos)
     return texto
 
 

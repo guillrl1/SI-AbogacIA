@@ -293,3 +293,30 @@ def test_la_sentencia_de_la_demo_desaparece_tambien_en_espanol(monkeypatch):
         at.sidebar.radio(key="modo").set_value("local").run()
         assert "resultado" not in at.session_state
         assert any("Se ha ocultado la sentencia anterior" in i.value for i in at.info)
+
+
+MENSAJES_BACKEND_ES = [
+    "No hay índice: ejecuta antes `python -m scripts.indexar`.",
+    "Falta PyMuPDF: pip install pymupdf",
+    "El índice se creó con arctic2 y se está consultando con gemma-300m.",
+    "El modelo gemma-300m da vectores de dimensión 768 y el índice es de 1024: reindexa con `python -m scripts.indexar`.",
+    "Las dimensiones del modelo (1024) y del índice no coinciden: reindexa con `python -m scripts.indexar`.",
+    "El índice vectorial está vacío: reindexa con `python -m scripts.indexar`.",
+    "No se puede conectar con el servidor de modelos en http://localhost:1234/v1.",
+    "Sin índice vectorial (`python -m scripts.indexar`): búsqueda solo por palabras clave.",
+]
+
+
+@pytest.mark.parametrize("mensaje", MENSAJES_BACKEND_ES)
+def test_mensajes_del_backend_se_traducen_al_ingles(monkeypatch, mensaje):
+    monkeypatch.setattr(i18n, "idioma", lambda: "en")
+    salida = i18n.mensaje_backend(mensaje)
+    assert salida != mensaje
+    assert not re.search(r"[áéíóúñ¿¡]", salida)
+    assert i18n.mensaje_backend(mensaje) == salida
+
+
+def test_mensajes_del_backend_en_espanol_no_cambian(monkeypatch):
+    monkeypatch.setattr(i18n, "idioma", lambda: "es")
+    for mensaje in MENSAJES_BACKEND_ES:
+        assert i18n.mensaje_backend(mensaje) == mensaje

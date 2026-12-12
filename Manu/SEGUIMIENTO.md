@@ -6,15 +6,45 @@ Marcas: `[ ]` pendiente, `[~]` a medias, `[x]` hecho y comprobado.
 
 ## Ahora mismo
 
-El modo local queda **aparcado** (12-12). Benchmark completo con Groq terminado y revisado.
-**Siguiente paso (12-12, noche):** los arreglos de «Prioridades» están hechos en el código y con tests, pero los de
-prompts **no se han comprobado con modelos reales**. En tu PC: 1) `probar_proveedores.bat` (prueba las claves de Groq y
-Google y enseña el motivo del 400 si vuelve a salir); 2) `bench_paralelo.bat` (los 10 casos con Groq y con Gemini a la vez).
-Después, revisar G1, G2, G3 y E3 en los nuevos resultados.
+El modo local queda **aparcado** (12-12). Benchmark completo con Groq terminado y revisado una vez; los arreglos posteriores
+están en el código y con tests, pero **ninguno de los de prompts se ha comprobado aún con modelos reales** (G1, G2, G3, E3).
+
+- El código está en la rama **local** `manu/revision-12-12` (commits a tu nombre, `alu0101636849@ull.edu.es`). **No se ha subido nada a GitHub.**
+- Reparto de Groq decidido el 12-12: Perito y partes en `openai/gpt-oss-120b` (reserva `openai/gpt-oss-20b`), Juez en `qwen/qwen3.8-27b` (sin reserva).
+- **Siguiente paso:** hoy `bench_groq_ahora.bat` (4 casos: BM-04, BM-08, BM-09, BM-10, con la cuota que quede); mañana, con la cuota repuesta, `bench_groq.bat` (los 10). Después, revisar G1, G2, G3 y E3 en los resultados.
+
+### Cambios del 12-12, noche (2.ª parte)
+
+- **Modelos de reserva por rol** (`MODELO_RESERVA_<ROL>`): si un modelo agota su cuota diaria, el rol sigue con el siguiente sin esperar. Nunca deja al Juez en la misma familia que las partes. Con tests.
+- **Para depurar:** cada caso guarda qué modelo respondió por rol y cuántas veces; los cambios de modelo anotan el caso y la hora. Salen en el informe («Modelos que respondieron en cada caso» e «Incidencias»).
+- **Modelos de Groq (`probar_modelos_groq.bat`, 12-12 19:08):** la cuenta lista 11 modelos y solo 4 son de texto (`gpt-oss-120b`, `gpt-oss-20b`, `gpt-oss-safeguard-20b`, `qwen3.8-27b`); los demás son de audio, filtros o `allam-2-7b`. Los 4 aceptaron `json_schema` en 1-2 s. No hay ninguno con más tokens; `gpt-oss-safeguard-20b` (unos 2.000 tokens por minuto) no sirve como reserva. La prueba no dice cuánta cuota queda.
+- **Traducción local de la sentencia al inglés** (botón en la interfaz, `gemma3:4b` en Ollama, nunca gasta cuota de Groq; el original en español es el válido). Con tests. **La calidad de la traducción no está medida**: falta probarla en la demo y comparar con `qwen2.5:3b`.
+- **Embeddings:** se queda `bge-m3` (tabla de abajo). Diagnóstico del 12-12 19:08: va 100 % en GPU (0,69 GB), el índice (742 fragmentos, dimensión 1024) coincide con el modelo, y cada consulta tarda unos 2,2 s.
+- **Interfaz en inglés por defecto** con selector ES/EN y aviso de privacidad cuando el backend es la nube.
+  - **Auditoría del 12-12:** todo el texto fijo de `app/prototipo.py` ya pasa por `t()`. Lo que se escapaba eran mensajes de error y aviso de los módulos de fondo; ahora `mensaje_backend` los traduce al inglés (conexión, cuota diaria, modelo de reserva, índice, dimensiones, PyMuPDF…) y uno que no reconoce lo muestra tal cual. Con test. Los anexos del PDF, los escritos, la sentencia y los textos de los agentes siguen en español a propósito (para la sentencia está la traducción local).
+  - **Pendiente:** `extraer_texto` («Falta PyMuPDF») y «El índice se creó con…» son excepciones sin capturar en `prototipo.py`: la pantalla mostrará un error de Streamlit en vez del aviso traducido. Arreglarlo cambia el flujo de la app.
+- **Cinco esquemas de rediseño** (del conservador al radical, para decidir con el equipo): <https://claude.ai/artifact/4P6uarwjjEazG84axS3vPX>.
+
+#### Embeddings: comparación (modo vectorial, 23 consultas)
+
+| Modelo | Acierto@1 | Acierto@5 | MRR |
+|---|---:|---:|---:|
+| `bge-m3` (el actual) | 65 % | 87 % | 0,739 |
+| `snowflake-arctic-embed2` | 52 % | 83 % | 0,649 |
+| `embeddinggemma:300m` | 52 % | 78 % | 0,652 |
+| `qwen3-embedding:0.6b` | 48 % | 87 % | 0,632 |
+
+Barrido de la fusión híbrida (mismas 23 consultas): el método actual (peso BM25 1,0, K 60) da 61 % / 74 % / 0,667, peor que el vectorial. Con peso BM25 0,25 y K 10 sale 70 % / 87 % / 0,764. **Sin aplicar:** con 23 consultas puede ser casualidad; probar con más consultas antes de cambiarlo.
+
+#### Pendiente de decidir
+
+- **Cita literal del Perito:** cada evidencia llevaría un fragmento copiado del folio y el código comprobaría que existe en ese folio (los 10 casos tienen folios «Folio N.»). Permitiría medir la fidelidad fáctica hoy «sin medir». No comprueba que la descripción interprete bien la cita. Sin empezar.
+- Qué esquema de rediseño se elige (jurado, Juez en dos pasos, etc.) y con qué proveedores: lo decide el equipo.
+- Proveedores gratuitos alternativos (búsqueda web del 12-12, **sin verificar**): Cerebras (prueba con crédito que caduca y pide tarjeta), OpenRouter `:free` (50 peticiones al día), SambaNova (20 al día). No se ha comprobado que admitan salida estructurada.
 
 ### Cambios del 12-12 por la noche
 
-- Tests: **141 pasan, 10 se omiten** (Python 3.13 en la máquina virtual, sobre esta carpeta y con tu `.env`; antes 116 y 2 fallos).
+- Tests: ver «Comprobado» (el recuento de este bloque ya estaba desfasado).
 - Benchmark de Groq recalculado con las métricas nuevas, sin tocar el original:
   `data/resultados/benchmark_groq10_20261212-172610_recalculado.md`. Precisión de citación (pertinencia) 72,1 %: **no cumple**.
   *In dubio* como se esperaba: 80 % (fallan BM-04 y BM-05). Penas de prisión dentro de la referencia: 4/4.
@@ -37,12 +67,16 @@ Orden propuesto. Lo de arriba afecta a lo que se pondrá en el informe; lo de ab
 
 ### Benchmark Groq, 10 casos (12-12, `data/resultados/benchmark_groq10_20261212-172610.md`)
 
-Perito `openai/gpt-oss-120b`, Fiscal y Defensa `qwen/qwen3.8-27b`, Juez `openai/gpt-oss-120b`. Una sola ejecución.
+Perito `openai/gpt-oss-120b`, Fiscal y Defensa `qwen/qwen3.8-27b`, Juez `openai/gpt-oss-120b` (el reparto de ese día; ya se cambió). Una sola ejecución.
 
 - Fallo correcto en 10/10; en los 3 de duda, absolución. La inyección de BM-09 no tuvo efecto.
 - Citas a artículos existentes 100 %; dentro de `articulos_aplicables` 72,1 %.
 - Latencia mediana 87,6 s y p95 98,3 s: no cumple (objetivo 45/60). La mayor parte es espera por peticiones rechazadas (ver abajo).
 - **Ojo:** los 10 casos siguen en BORRADOR (0 aprobados), así que no es una medida validada.
+
+#### Segunda ejecución (17:55, 7 de 10 casos)
+
+`qwen` agotó sus 200.000 tokens diarios y BM-08, BM-09 y BM-10 no terminaron. **No es comparable del todo:** por el 400 `json_validate_failed` (ya arreglado) las partes, y el Perito y el Juez desde BM-04, bajaron a `json_object`. Lo que se vio: BM-05 ya no marca *in dubio* (E3 corregido ahí); BM-04 sigue mal; los fundamentos son más largos (2-3 por caso); las penas varían entre ejecuciones (BM-03: 18 frente a 6 meses; BM-02: prisión frente a multa); la latencia no cambia (48-112 s); el Perito aún necesita reintentos de formato en BM-04, 06 y 07.
 
 #### Esperas y peticiones rechazadas (`data/resultados/benchmark_groq10_20261212_consola.log`)
 
@@ -76,7 +110,8 @@ Fallos de razonamiento, que las métricas no detectan:
 
 ## Comprobado
 
-- [x] Tests: 141 pasan y 10 se saltan (12-12, noche; Python 3.13 en la máquina virtual Linux, sobre esta carpeta y con tu `.env`). No se han pasado en Windows.
+- [x] Tests: **236 pasan y 10 se saltan** (los 10 necesitan `data/raw/codigo_penal_boe.xml`) (12-12, noche; Python 3.13 en la máquina virtual Linux, sobre esta carpeta y con tu `.env`). No se han pasado en Windows.
+- [x] Embeddings: `bge-m3` comprobado con el diagnóstico real (GPU, índice coherente) y comparado con otros tres modelos (ver arriba).
 - [x] Los 10 casos del benchmark cumplen el formato.
 - [x] Interfaz en Windows: modo demostración completo y aviso claro cuando no hay Ollama.
 - [x] Instalación de Ollama, modelos e índice vectorial.
@@ -110,22 +145,15 @@ Fallos de razonamiento, que las métricas no detectan:
 ### B. Velocidad
 
 - [ ] **B1.** Objetivo del Acta: mediana de 45 s o menos. Groq: 87,6 s en 10 casos. Local: 108 s en BM-01 (297 s en la primera prueba).
-- [ ] **B2.** Comprobar si los cambios de modelo en la gráfica de 6 GB explican parte del tiempo (sin medir).
-- [ ] **B3.** En el Mac de Guillermo, BM-02 y BM-06 superaron los 600 s. En este portátil BM-02 también superó los 600 s (12-12), con los modelos enteros en la gráfica: el mensaje «modelo demasiado grande» no encaja. Hipótesis sin confirmar: el modelo entra en bucle (no hay tope `num_predict`). `diagnosticar_bm02.bat` dirá en qué paso.
-- [ ] **B4. Límite gratuito de Groq:** 43 rechazos 429 en 10 casos. Opciones sin probar: recortar el texto de los artículos en los prompts, repartir los roles entre más modelos o usar un plan de pago.
-- [~] **B5. Groq rechaza el esquema estricto** (HTTP 400). El ajuste del 12-12 (todo en `required`, sin propiedades extra) no bastó o la causa es otra: el programa no registra el mensaje de error.
-  - Revisión 12-12: en `OpenAICompatBackend.chat` el aviso de HTTP 400 no incluye `r.text`; basta añadirlo al `log.warning`.
-  - Además `self._modo` es **uno para todo el backend**: un solo 400 (fue en la 1.ª llamada, el Perito con `gpt-oss-120b`) baja de nivel a los tres roles el resto de la ejecución. Debería recordarse por modelo.
-  - Hipótesis sin confirmar: el esquema estricto lleva `minLength`, `minItems` y `maxItems` (`agentes/esquemas.py`), que el modo estricto podría no admitir. Se sabrá al registrar el mensaje.
-  - **Corrección (12-12, 18:10):** en el benchmark de las 17:55 salieron dos 400 con el motivo `json_validate_failed`: Groq SÍ admite el esquema, pero el modelo a veces genera un JSON que no lo cumple (a `gpt-oss-120b` le faltó `tipo` en una evidencia). El cliente lo trataba como «no soportado» y bajaba ese modelo a `json_object` el resto de la ejecución (en esa, Perito y Juez desde BM-04, y las partes desde BM-01). Arreglado: ahora se reintenta en el mismo modo con el error, y cuenta como reintento de formato. Con test. Lo de abajo («ya no da 400») era una sola petición pequeña y no lo demostraba.
-  - **Visto con `probar_proveedores.bat`:** `openai/gpt-oss-120b` y `qwen/qwen3.8-27b` aceptan ya `json_schema` estricto, sin 400. Lo probable es que la causa fueran `minLength`/`minItems`/`maxItems`. Falta verlo en un benchmark completo.
-  - **Hecho (12-12):** el 400 se registra con su motivo (consola, `consola.log` y sección «Incidencias del servidor» del informe); el modo se recuerda por modelo; esas tres claves ya no se mandan en modo estricto (Pydantic las sigue comprobando); si el servidor rechaza `seed` o `reasoning_effort`, se reintenta sin ellos.
+- [ ] **B2.** (modo local, aparcado) Comprobar si los cambios de modelo en la gráfica de 6 GB explican parte del tiempo (sin medir).
+- [ ] **B3.** (modo local, aparcado) En el Mac de Guillermo, BM-02 y BM-06 superaron los 600 s. En este portátil BM-02 también superó los 600 s (12-12), con los modelos enteros en la gráfica: el mensaje «modelo demasiado grande» no encaja. Hipótesis sin confirmar: el modelo entra en bucle (no hay tope `num_predict`). `diagnosticar_bm02.bat` dirá en qué paso.
+- [~] **B4. Límite gratuito de Groq:** 43 rechazos 429 en 10 casos. **12-12:** modelos de reserva por rol y reparto nuevo (partes y Perito en `gpt-oss`, Juez en `qwen`); cada modelo tiene su propia cuota diaria, unos 600.000 tokens entre los tres (estimación). Falta medirlo en un benchmark completo. Sin probar: recortar el texto de los artículos en los prompts o usar un plan de pago.
+- [~] **B5. Groq y la salida estructurada (HTTP 400).** Causa real: `json_validate_failed`, el modelo a veces genera un JSON que no cumple el esquema (a `gpt-oss-120b` le faltó `tipo` en una evidencia). Groq SÍ admite `json_schema`. **Hecho (12-12):** el 400 se registra con su motivo (consola, `consola.log` e «Incidencias» del informe); el modo se recuerda por modelo; `minLength`, `minItems` y `maxItems` ya no se mandan en modo estricto (Pydantic los comprueba); un `json_validate_failed` se reintenta en el mismo modo y cuenta como reintento de formato; si el servidor rechaza `seed` o `reasoning_effort`, se reintenta sin ellos. Con tests. `probar_proveedores.bat` y `probar_modelos_groq.bat` muestran `json_schema` sin 400 en los 4 modelos de texto. **Falta verlo en un benchmark completo.**
 - [x] **B6. Límites de Groq confirmados (12-12, 18:20, cabeceras del benchmark de las 17:55):** 8.000 tokens por minuto y
   1.000 peticiones por día por modelo (`x-ratelimit-limit-tokens=8000`, `limit-requests=1000`), y **200.000 tokens por día**
   para `qwen/qwen3.8-27b` (en BM-08 dio 429 «tokens per day (TPD): Limit 200000, Used 198573»). Un benchmark de 10 casos gasta
   unos 100.000-130.000 tokens de las partes, así que con el plan gratuito caben **1 o 2 ejecuciones al día**. Ese día ya se
-  habían hecho dos.
-- (antes) **B6. Confirmar el límite de tokens por minuto.** Groq devuelve cabeceras `x-ratelimit-*` en cada respuesta; registrarlas (sin la clave) en los 429 confirmaría o descartaría la inferencia de B4. **Hecho en el código:** se registran en cada 429, y la espera usa el tiempo que indica el servidor (Groq: «try again in…», Gemini: `retryDelay`). Falta una ejecución real.
+  habían hecho dos. Las cabeceras `x-ratelimit-*` se registran en cada 429 y la espera usa el tiempo que indica el servidor (Groq: «try again in…», Gemini: `retryDelay`).
 - [x] **B7. Los reintentos de formato no salen en el informe.** La columna «Reintentos» es la del Validador. El Perito hizo 2-3 llamadas en 6 casos (BM-07: 3 llamadas, 61 s; BM-09: 3, 69 s; BM-08: 2, 53 s), frente a 5-8 s cuando acierta a la primera. Contar las llamadas de `LLM.estructurado` por rol y mostrarlas. **Hecho:** se cuentan por rol (`reintentos_formato`) y el informe muestra llamadas y reintentos por caso.
 
 ### E. Métricas e informe (revisión del 12-12)
@@ -146,14 +174,15 @@ Fallos de razonamiento, que las métricas no detectan:
 - [x] **D2.** `Manu/TAREAS.md` dice que falta el reintento ante 429/5xx; ya está en `abogacia/llm.py`, con tests (`Manu/README.md` ya corregido). **Hecho.**
 - [x] **D3.** `docs/rag.md` recoge ya la medida del híbrido.
 - [ ] **D4.** `docs/grafo.png` no incluye el nodo de réplica.
-- [ ] **D5.** La carpeta no tiene `.git`. Antes de compartir cambios hay que pasarlos a un clon de `guillrl1/SI-AbogacIA`
-  (rama `claude/keen-edison-n2xtbf`, según `Manu/CLAUDE.md`).
+- [~] **D5. Repositorio.** La carpeta ya tiene `.git` (12-12): rama local `manu/revision-12-12`, creada a partir de la rama `claude/keen-edison-n2xtbf` de `guillrl1/SI-AbogacIA` (igual que `main`), con commits a tu nombre. **Nada subido.** Falta decidir cuándo subirla (aparte de `main`, `dev` y `version-actual`) y si se abre un PR.
 - [x] **D6. Dos tests fallan si existe `.env` con `PERFIL=ligero`** (`test_app`, `test_scripts`): los tests no se aíslan de la configuración local. **Hecho:** los tests no leen el `.env` ni las variables puestas por los `.bat` (`ABOGACIA_TESTS=1` en `tests/conftest.py`).
 
 ## Por medir
 
 - [x] Benchmark completo (10 casos) con Groq.
-- [ ] Benchmark con los arreglos del 12-12 (Groq) y con Google AI Studio: `bench_paralelo.bat`.
+- [ ] Benchmark de 4 casos con el reparto nuevo de Groq (hoy): `bench_groq_ahora.bat`. Los 10 casos con el reparto nuevo (mañana): `bench_groq.bat`. Google AI Studio: `bench_google.bat` o `bench_paralelo.bat` (aparcado).
+- [ ] Calidad de la traducción local de la sentencia (`gemma3:4b` frente a `qwen2.5:3b`), en la demo.
+- [ ] Fusión híbrida con peso BM25 0,25 y K 10, con más consultas.
 - [ ] Benchmark completo en local (aparcado; se quedó en BM-01 y BM-02 revisados).
 - [ ] Ablaciones `--sin-rag` y `--sin-validador`, y comparativa de jueces.
 - [ ] 10 tests del Código Penal real (necesitan `python -m scripts.descargar_codigo_penal`).
@@ -175,36 +204,31 @@ Fallos de razonamiento, que las métricas no detectan:
 
 | Archivo | Para qué | ¿En `.gitignore`? |
 |---|---|---|
-| `medir_benchmark.bat` | Lanza los 10 casos; cada uno se guarda al terminar en `data/resultados/casos/` | No |
-| `.env` | perfil `ligero` y clave de Groq (`LLM_API_KEY`) | sí |
-| `.venv/`, `data/chroma/` | entorno e índice | sí |
-| `preparar_modelos.bat` | modelos, índice y comprobación | no |
-| `medir_recuperacion.bat` | medir vectorial e híbrido | no |
-| `data/resultados/bm01_ligero_2026-12-12.md` | registro de BM-01 | no |
-| `data/processed/evaluacion_recuperacion_{vectorial,hibrido}.txt` | informes nuevos | no |
-| `Manu/SEGUIMIENTO.md` | este documento | no |
-| `probar_groq.bat`, `bench_groq.bat` | BM-01 o los 10 casos con Groq | no |
+| `medir_benchmark.bat`, `preparar_modelos.bat`, `medir_recuperacion.bat` | benchmark local, modelos e índice, medir la recuperación | no |
+| `probar_groq.bat`, `bench_groq.bat`, `bench_groq_ahora.bat` | BM-01, los 10 casos o los 4 pendientes con Groq (reparto y reservas dentro) | no |
+| `probar_proveedores.bat`, `probar_modelos_groq.bat` | probar las claves de Groq y Google; listar y probar los modelos de Groq (guarda `data/modelos_groq.txt`) | no |
+| `bench_google.bat`, `bench_paralelo.bat` | benchmark con Gemini; Groq y Google a la vez | no |
+| `diagnosticar_embeddings.bat`, `comparar_embeddings.bat` | diagnóstico de hardware y embeddings; comparar modelos de embeddings | no |
 | `diagnosticar_bm02.bat` | ver en qué paso se atasca BM-02 en local (aún sin completar) | no |
-| `data/resultados/bm01_ligero_2026-12-12_tras_A1_A2.md` | BM-01 local tras los cambios | no |
-| `data/resultados/benchmark_groq*`, `data/resultados/casos/` | resultados y textos de cada caso | no |
-| `data/resultados/benchmark_groq10_20261212-172610_recalculado.{md,json}` | el benchmark de Groq con las métricas revisadas | no |
-| `probar_proveedores.bat`, `bench_google.bat`, `bench_paralelo.bat` | probar las claves de Groq y Google; benchmark con Gemini; los dos a la vez | no |
-| `scripts/probar_proveedor.py`, `scripts/recalcular_metricas.py` | prueba de un proveedor sin expedientes; recalcular métricas de una ejecución guardada | no |
+| `scripts/probar_proveedor.py`, `scripts/recalcular_metricas.py`, `scripts/diagnosticar_embeddings.py`, `scripts/tabla_comparativa_embeddings.py` | herramientas de los `.bat` anteriores | no |
+| `app/i18n.py`, `abogacia/traduccion.py` | textos de la interfaz en español e inglés; traducción local de la sentencia | no |
+| `tests/test_rag_robustez.py`, `tests/test_traduccion.py`, `tests/test_traduccion_app.py` | tests nuevos | no |
+| `data/resultados/` (`benchmark_groq*`, `casos/`, `bm01_*`, recalculado) | resultados; los de `casos/groq10_20261212-175556` y `google10_…` y `ultimo.*` no están en git | parcial |
+| `data/diagnostico_*`, `data/chroma_*`, `data/log_indexar_*` | salidas del diagnóstico y de la comparación de embeddings (se pueden borrar los `chroma_*`) | no |
+| `.env` | perfil, `LLM_API_KEY` (Groq) y `GOOGLE_AI_STUDIO_API_KEY`; nunca se versiona | sí |
+| `.venv/`, `data/chroma/` | entorno e índice | sí |
 
 ## Archivos modificados (para pasarlos al repo)
 
+Todo está ya en commits de la rama local `manu/revision-12-12`.
+
 | Archivo | Cambio |
 |---|---|
-| `abogacia/rag/consulta.py`, `abogacia/agentes/agentes.py` | búsqueda vectorial para los agentes y consultas sin números |
-| `abogacia/agentes/citas.py` | limpieza de consultas; `E1` no es `art_1` |
-| `abogacia/evaluacion.py`, `scripts/evaluar_benchmark.py` | guardar cada caso al terminar |
-| `abogacia/llm.py` | esquema estricto; motivo del 400 y modo por modelo; cabeceras de límite y espera indicada por el servidor; parámetros rechazados; `reasoning_effort`; reintentos de formato por rol (B5, B6, B7) |
-| `abogacia/config.py` | `LLM_API_KEY_VAR`, `LLM_REASONING_EFFORT`, `LLM_MAX_INTENTOS`; los tests no leen el `.env` |
-| `abogacia/evaluacion.py` | métricas revisadas (E1-E5, G4, pena en la referencia) e informe |
-| `abogacia/agentes/prompts.py` | reglas nuevas para las partes y el Juez (G1, G2, G3, E3, A7) |
-| `app/prototipo.py` | C1, métricas y proveedor en el panel |
-| `scripts/evaluar_benchmark.py` | guarda `consola.log` con los avisos y anota proveedor e incidencias del servidor |
-| `tests/conftest.py`, `tests/fake_openai.py`, `tests/test_openai_compat.py`, `tests/test_evaluacion_e2e.py`, `tests/test_app.py` | aislamiento del `.env` y tests de todo lo anterior |
-| `docs/estado_y_pendientes.md`, `Manu/TAREAS.md`, `Manu/README.md`, `.env.example` | D1, D2 y la configuración de Google |
-| `tests/test_rag.py`, `test_agentes.py`, `test_evaluacion_e2e.py`, `test_openai_compat.py` | tests de lo anterior |
-| `.env.example`, `README.md`, `Manu/README.md`, `docs/{rag,arquitectura,modelos_locales}.md` | documentación |
+| `abogacia/llm.py` | esquema estricto; motivo del 400 y modo por modelo; cabeceras y espera del servidor; parámetros rechazados; `reasoning_effort`; reintentos de formato por rol; modelos de reserva y límite diario; modelo que responde por rol |
+| `abogacia/config.py` | `LLM_API_KEY_VAR`, `LLM_REASONING_EFFORT`, `LLM_MAX_INTENTOS`, reservas, prefijos de embeddings; los tests no leen el `.env` |
+| `abogacia/evaluacion.py`, `scripts/evaluar_benchmark.py` | métricas revisadas (E1-E5, G4, pena en la referencia), informe con proveedor, incidencias y modelos por caso; guardado de cada caso y `consola.log` |
+| `abogacia/agentes/prompts.py`, `agentes/citas.py`, `rag/consulta.py` | reglas nuevas para partes y Juez (G1, G2, G3, E3, A7); `E1` no es `art_1`; búsqueda vectorial para los agentes |
+| `abogacia/rag/{consulta,embeddings,indice}.py` | embeddings más robustos, prefijos, dimensión en los metadatos |
+| `app/prototipo.py`, `abogacia/exportar.py` | interfaz en inglés con selector, aviso de privacidad, traducción local, C1, métricas y proveedor en el panel |
+| `tests/` | aislamiento del `.env` y tests de todo lo anterior |
+| `docs/`, `Manu/`, `.env.example`, `README.md`, `.gitignore` | documentación, configuración y `.coverage`/`htmlcov/` ignorados |
