@@ -70,6 +70,11 @@ def _avisos(at, nombre: str) -> list[str]:
     return [e.value for e in getattr(at, nombre)]
 
 
+def _html(at) -> str:
+    """Texto de todos los bloques st.html (pie de página, registro de validación, escritos, notas de la sentencia)."""
+    return " ".join(e.value for e in at.get("html"))
+
+
 def _iniciar_demo(at: AppTest) -> AppTest:
     at.sidebar.radio(key="modo").set_value("demo").run()
     return at.sidebar.button(key="iniciar").click().run()
@@ -90,7 +95,7 @@ def test_arranca_en_ingles_sin_textos_en_espanol_en_la_barra_lateral(sin_ollama)
     assert at.sidebar.radio(key="lang").value == "en"
     assert at.sidebar.radio(key="lang").options == ["English", "Español"]
     visibles = _textos(at.sidebar)
-    assert "1. Case file" in visibles and "⚖️ Start trial" in visibles
+    assert "Case file" in visibles and "Start trial" in visibles
     for texto in visibles:
         # la etiqueta «Language / Idioma» y los nombres de idioma son bilingües a propósito
         if texto in ("Language / Idioma", "Español", "English"):
@@ -108,11 +113,11 @@ def test_cambiar_a_espanol(sin_ollama):
     assert at.sidebar.radio(key="lang").value == "es"
     assert at.session_state["lang"] == "es"
     visibles = _textos(at.sidebar)
-    assert "1. Expediente" in visibles and "⚖️ Iniciar juicio" in visibles
+    assert "Expediente" in visibles and "Iniciar juicio" in visibles
     assert any("Sin" in t or "sin" in t for t in at.sidebar.radio(key="modo").options)  # «Demostración (sin modelos)»
-    assert any("validez jurídica" in w.value for w in at.warning)
+    assert "validez jurídica" in _html(at)  # aviso del pie de página
     _elegir_idioma(at, "en")
-    assert "1. Case file" in _textos(at.sidebar)
+    assert "Case file" in _textos(at.sidebar)
 
 
 @pytest.mark.parametrize("lang", ["en", "es"])
@@ -125,20 +130,22 @@ def test_modo_demostracion_completo_en_los_dos_idiomas(sin_ollama, lang):
     s = at.session_state["resultado"]["estado"]["sentencia"]
     assert s.fallo == "CULPABLE"  # el valor interno no cambia con el idioma
     assert at.session_state["resultado"]["modo"] == "demo"
-    esperado = {"en": ("Proposed judgment", "GUILTY", "Corrected brief"), "es": ("Propuesta de sentencia", "CULPABLE", "Escrito corregido")}[lang]
+    esperado = {"en": ("Proposed judgment", "Guilty", "Corrected brief"), "es": ("Propuesta de sentencia", "Culpable", "Escrito corregido")}[lang]
     assert any(esperado[0] in str(h.value) for h in at.subheader)
     assert any(m.value == esperado[1] for m in at.metric)
-    assert any(("corrección" in w.value or "correction" in w.value) for w in at.warning)  # el bucle del Validador se ve
+    assert "corrección" in _html(at) or "correction" in _html(at)  # el bucle del Validador se ve en el registro
     assert any(m.label in ("Verdict", "Fallo") for m in at.metric)
     if lang == "en":
         for texto in _avisos(at, "warning") + _avisos(at, "error") + _avisos(at, "success") + _avisos(at, "info"):
             assert not PALABRAS_ES.search(texto), f"texto sin traducir: {texto!r}"
-        assert any("generated in Spanish" in i.value for i in at.info)  # nota sobre el idioma del razonamiento
-        assert not any("no tiene validez" in w.value for w in at.warning)
-        assert any("no legal validity" in w.value for w in at.warning)
+        assert "generated in Spanish" in _html(at)  # nota sobre el idioma del razonamiento (pie de la hoja)
+        assert "no tiene validez" not in _html(at)
+        assert "no legal validity" in _html(at)
+        assert "Demo: judgment generated with simulated agents" in _html(at)
     else:
-        assert any(s.aviso in w.value for w in at.warning)  # aviso legal del código
-        assert not any("generated in Spanish" in i.value for i in at.info)
+        assert s.aviso in _html(at)  # aviso legal del código
+        assert "generated in Spanish" not in _html(at)
+        assert "Demostración: sentencia generada con agentes simulados" in _html(at)
 
 
 def test_cambiar_de_idioma_no_pierde_la_sentencia(sin_ollama):
@@ -148,10 +155,10 @@ def test_cambiar_de_idioma_no_pierde_la_sentencia(sin_ollama):
     assert not at.exception, at.exception
     assert "resultado" in at.session_state
     assert any("Propuesta de sentencia" in str(h.value) for h in at.subheader)
-    assert any(m.value == "CULPABLE" for m in at.metric)
+    assert any(m.value == "Culpable" for m in at.metric)
     at = _elegir_idioma(at, "en")
     assert any("Proposed judgment" in str(h.value) for h in at.subheader)
-    assert any(m.value == "GUILTY" for m in at.metric)
+    assert any(m.value == "Guilty" for m in at.metric)
 
 
 def test_cambiar_de_idioma_no_pierde_el_texto_pegado(sin_ollama):
@@ -227,7 +234,7 @@ def test_modo_demostracion_sin_ollama(sin_ollama):
     s = at.session_state["resultado"]["estado"]["sentencia"]
     assert s.fallo == "CULPABLE"
     assert any("Proposed judgment" in str(h.value) for h in at.subheader)
-    assert any("correction" in w.value for w in at.warning)  # el bucle del Validador se ve
+    assert "correction" in _html(at)  # el bucle del Validador se ve en el registro
 
 
 def test_modo_local_con_servidor_simulado(monkeypatch):
@@ -276,7 +283,7 @@ def test_la_sentencia_de_la_demo_desaparece_al_cambiar_a_modelos(monkeypatch):
         at.sidebar.button[0].click().run()
         assert not at.exception, at.exception
         assert at.session_state["resultado"]["modo"] == "demo"
-        assert any("DEMO:" in w.value for w in at.warning)
+        assert "Demo: judgment generated with simulated agents" in _html(at)
         at.sidebar.radio(key="modo").set_value("local").run()
         assert not at.exception, at.exception
         assert "resultado" not in at.session_state
@@ -289,7 +296,7 @@ def test_la_sentencia_de_la_demo_desaparece_tambien_en_espanol(monkeypatch):
         at = _elegir_idioma(_app(), "es")
         at.sidebar.radio(key="modo").set_value("demo").run()
         at.sidebar.button[0].click().run()
-        assert any("DEMOSTRACIÓN" in w.value for w in at.warning)
+        assert "Demostración: sentencia generada con agentes simulados" in _html(at)
         at.sidebar.radio(key="modo").set_value("local").run()
         assert "resultado" not in at.session_state
         assert any("Se ha ocultado la sentencia anterior" in i.value for i in at.info)

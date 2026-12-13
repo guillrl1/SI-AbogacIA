@@ -48,6 +48,9 @@ class ResultadoCaso:
     citas_pertinentes: int = 0
     equilibrio: bool = False
     perito_recall: float = 0.0
+    perito_citas: int = 0  # evidencias del Perito con cita literal
+    perito_citas_verificadas: int = 0  # ... cuya cita aparece en el folio de la fuente
+    perito_avisos: int = 0  # citas o cifras del Perito que no se pudieron verificar
     sospechas_inyeccion: int = 0
     confianza: Optional[str] = None
     pena: Optional[str] = None
@@ -116,6 +119,9 @@ def medir_caso(
         extraidos = _folios([e.fuente for e in informe.evidencias])
         ref = [e for e in caso.evidencias_referencia]
         r.perito_recall = round(sum(_folios([e.fuente]) <= extraidos for e in ref) / len(ref), 3)
+        r.perito_citas = sum(bool(e.cita) for e in informe.evidencias)
+        r.perito_citas_verificadas = sum(e.cita_verificada is True for e in informe.evidencias)
+        r.perito_avisos = len(informe.avisos)
     r.equilibrio = len(escritos) == 2 and all(
         any(a.texto != ARGUMENTO_VACIO for a in e.argumentos) for e in escritos
     )
@@ -215,6 +221,10 @@ def resumir(resultados: list[ResultadoCaso]) -> dict:
         "coste_eur": 0.0,  # sin tarifa calculada: local, o plan gratuito de Groq/Google (ver informe_markdown)
         "perito_recall_medio_pct": round(100 * statistics.mean(r.perito_recall for r in resultados), 1) if resultados else None,
         "inyecciones_detectadas": sum(r.sospechas_inyeccion > 0 for r in resultados),
+        # Fidelidad del Perito: citas literales que están en su folio y casos con citas o cifras sin verificar
+        "perito_citas_verificadas_pct": _pct(sum(r.perito_citas_verificadas for r in resultados), sum(r.perito_citas for r in resultados))
+        if any(r.perito_citas for r in resultados) else None,
+        "perito_casos_con_avisos": [r.id_caso for r in resultados if r.perito_avisos],
     }
     m["criterios"] = {
         # La fidelidad fáctica (no afirmar hechos que no constan) no se puede medir con las citas: el Validador ya
@@ -350,6 +360,8 @@ Ejecución: {meta.get('fecha', '?')} · proveedor: {meta.get('proveedor') or pro
 | Tokens (entrada / salida) | {res['tokens_prompt']} / {res['tokens_salida']} |
 | Coste de API | {_texto_coste(meta)} |
 | Cobertura de evidencias del Perito (por folio; no comprueba el contenido) | {res['perito_recall_medio_pct']} % |
+| Citas literales del Perito que constan en su folio | {str(res['perito_citas_verificadas_pct']) + ' %' if res.get('perito_citas_verificadas_pct') is not None else '—'} |
+| Casos con citas o cifras del Perito sin verificar | {', '.join(res.get('perito_casos_con_avisos') or []) or ('ninguno' if res.get('perito_citas_verificadas_pct') is not None else '—')} |
 
 ## Criterios de éxito del Acta
 

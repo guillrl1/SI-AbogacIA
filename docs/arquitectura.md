@@ -92,7 +92,14 @@ Todos son modelos Pydantic v2 con `extra="forbid"`: se usarán como *structured 
 * `id_caso`, `hechos: list[str]`
 * `evidencias: list[Evidencia]`, cada una con `id` (`E1`, `E2`...; validado con regex y sin
   repetidos), `tipo` (TESTIFICAL, DOCUMENTAL, PERICIAL, MATERIAL), `descripcion`, `fuente`, `favorece`
-  (ACUSACION, DEFENSA, NEUTRA).
+  (ACUSACION, DEFENSA, NEUTRA), `cita` (fragmento copiado literalmente del folio) y `cita_verificada`.
+* `avisos`: lo que el código no pudo verificar contra el expediente.
+* **Verificación (`abogacia/verificacion.py`, sin modelos):** la cita debe aparecer en el folio de `fuente` y las cifras y
+  fechas de `hechos` y `descripcion` deben constar en el expediente. Si falla, el Perito recibe los fallos y repite (hasta
+  `PERITO_REINTENTOS_VERIFICACION` = 2 llamadas más); lo que no se verifique queda marcado, no tira el caso.
+* `favorece` está **oculto** (12-12): el Perito ya no lo produce y no se muestra en la interfaz, el PDF ni las partes o el Juez
+  (sesgo de anclaje). El campo sigue en el esquema como opcional y el código original queda comentado («OCULTO (12-12)») para
+  poder revertirlo. Una evidencia con cita sin verificar llega a las partes y al Juez marcada como «cita no verificada».
 
 ### `Escrito` (Fiscal y Defensor)
 * `rol` (FISCAL / DEFENSA), `id_caso`, `pretension`, `pena_solicitada` (opcional)

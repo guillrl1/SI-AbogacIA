@@ -123,6 +123,8 @@ LLM_TIMEOUT = float(os.getenv("LLM_TIMEOUT", "600"))  # s; los modelos locales s
 LLM_SEED = int(os.getenv("LLM_SEED", "42"))
 TEMPERATURAS = {"perito": 0.0, "partes": 0.3, "juez": 0.1}
 LLM_REINTENTOS_FORMATO = int(os.getenv("LLM_REINTENTOS_FORMATO", "2"))
+# Veces que se le devuelve al Perito su informe si la cita literal o las cifras no están en el expediente (0: no verificar)
+PERITO_REINTENTOS_VERIFICACION = int(os.getenv("PERITO_REINTENTOS_VERIFICACION", "2"))
 
 # Caché en disco de las respuestas (útil al repetir benchmarks o demos).
 LLM_CACHE = os.getenv("LLM_CACHE", "0") == "1"

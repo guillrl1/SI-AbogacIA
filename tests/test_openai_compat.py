@@ -210,6 +210,23 @@ def test_json_generado_que_no_cumple_el_esquema_no_baja_de_modo():
     assert any("no cumple el esquema" in i for i in b.incidencias)
 
 
+def test_modelo_que_no_genera_nada_baja_de_modo_solo_el():
+    """Si el 400 json_validate_failed llega con la generación vacía dos veces seguidas, se baja a json_object (solo ese modelo)."""
+    vacio = {"error": {"message": "Failed to validate JSON.", "code": "json_validate_failed", "failed_generation": ""}}
+    with ServidorOpenAIFalso(lambda p: '{"x": "ok"}', fallos=[(400, {}, vacio), (400, {}, vacio)]) as srv:
+        b = OpenAICompatBackend(srv.url, api_key="k", timeout=5)
+        llm = LLM(b, {"perito": "flojo", "partes": "otro", "juez": "otro"}, cache=False, reintentos_formato=3)
+        from pydantic import BaseModel
+
+        class X(BaseModel):
+            x: str
+
+        assert llm.estructurado("perito", "s", "u", X).x == "ok"
+    assert [p["response_format"]["type"] for p in srv.peticiones] == ["json_schema", "json_schema", "json_object"]
+    assert b._modos == {"flojo": 1}
+    assert any("sin salida" in i for i in b.incidencias)
+
+
 # --- Modelos de reserva (12-12) -------------------------------------------------------------------
 
 from abogacia.llm import LLMLimiteError, familia  # noqa: E402

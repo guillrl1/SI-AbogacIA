@@ -214,6 +214,7 @@ class OpenAICompatBackend:
     ESPERA_BASE = 2.0         # s; se duplica en cada intento
     ESPERA_MAX = 60.0         # tope de espera entre intentos (s)
     _MODOS = ("json_schema", "json_object", "ninguno")  # de más a menos estricto
+    VACIOS_PARA_BAJAR = 2  # json_validate_failed sin nada generado, seguidos, para bajar de modo
     # Parámetros opcionales que se quitan si el servidor los rechaza con HTTP 400 (no todos los admiten).
     _OPCIONALES = ("seed", "reasoning_effort")
     _CABECERAS_LIMITE = (
@@ -238,6 +239,7 @@ class OpenAICompatBackend:
         # degradar a los demás roles (antes era un solo valor para todo el backend).
         self._modos: dict[str, int] = {}
         self._quitados: set[str] = set()  # parámetros opcionales que el servidor ya rechazó
+        self._vacios: dict[str, int] = {}  # modelo -> 400 json_validate_failed seguidos sin generar nada
         self.incidencias: list[str] = []  # 400 y límites vistos, para el informe (sin la clave)
         self._lock = threading.Lock()
 
@@ -368,6 +370,19 @@ class OpenAICompatBackend:
                         generado = ""
                     log.warning("El modelo %s generó un JSON que no cumple el esquema (HTTP 400 json_validate_failed): %s",
                                 modelo, cuerpo[:300])
+                    with self._lock:
+                        self._vacios[modelo] = self._vacios.get(modelo, 0) + 1 if not generado.strip() else 0
+                        sin_salida = self._vacios[modelo] >= self.VACIOS_PARA_BAJAR
+                    if sin_salida and formato is not None and nivel < len(self._MODOS) - 1:
+                        # Un modelo flojo (p. ej. gpt-oss-20b) puede no generar nada bajo el esquema estricto: ahí
+                        # reintentar en el mismo modo no sirve. Se baja un escalón solo para ese modelo.
+                        log.warning("%s no generó nada %d veces seguidas con %s: se prueba un modo menos estricto.",
+                                    modelo, self._vacios[modelo], modo)
+                        self._anotar(f"400 {modelo}: sin salida con {modo} -> {self._MODOS[nivel + 1]}")
+                        with self._lock:
+                            self._modos[modelo] = max(self._modos.get(modelo, 0), nivel + 1)
+                            self._vacios[modelo] = 0
+                        continue
                     self._anotar(f"400 {modelo}: JSON generado no cumple el esquema (se reintenta)")
                     return Respuesta(generado, 0, 0)
                 if formato is not None and nivel < len(self._MODOS) - 1:

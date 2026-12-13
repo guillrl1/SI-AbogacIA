@@ -53,7 +53,13 @@ class Evidencia(Modelo):
     tipo: TipoEvidencia
     descripcion: str = Field(min_length=1, description="Qué dice la prueba.")
     fuente: str = Field(min_length=1, description="Dónde aparece en el expediente (ej. folio 4).")
-    favorece: Favorece
+    # favorece: Favorece  # OCULTO (12-12): el Perito ya no lo produce y no se muestra. Para revertir: descomentar esta línea,
+    # quitar la siguiente y buscar «OCULTO (12-12)» en prompts.py, esquemas.py, prototipo.py y exportar.py.
+    favorece: Optional[Favorece] = Field(default=None, description="(Oculto) Lo que antes opinaba el Perito; ya no se usa.")
+    cita: Optional[str] = Field(default=None, description="Fragmento copiado literalmente del folio de la fuente.")
+    cita_verificada: Optional[bool] = Field(
+        default=None, description="El código comprobó que la cita aparece en el folio (None: sin comprobar)."
+    )
 
 
 class InformePericial(Modelo):
@@ -62,6 +68,7 @@ class InformePericial(Modelo):
     id_caso: str = Field(min_length=1, examples=["EXP-2026-882"])
     hechos: list[str] = Field(min_length=1)
     evidencias: list[Evidencia] = Field(min_length=1)
+    avisos: list[str] = Field(default_factory=list, description="Lo que el código no pudo verificar contra el expediente.")
 
     @field_validator("evidencias")
     @classmethod

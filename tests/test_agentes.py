@@ -158,7 +158,7 @@ def test_los_prompts_caben_en_la_ventana_de_contexto(consulta):
 
     guion = Guion()
     evidencias = [
-        {"tipo": "TESTIFICAL", "descripcion": "Declaración extensa " * 30, "fuente": f"folio {i}", "favorece": "ACUSACION"}
+        {"tipo": "TESTIFICAL", "descripcion": "Declaración extensa " * 30, "fuente": f"folio {i}", "favorece": "ACUSACION", "cita": "Texto del expediente con muchos datos."}
         for i in range(1, 13)
     ]
     tamanos: dict[str, int] = {}

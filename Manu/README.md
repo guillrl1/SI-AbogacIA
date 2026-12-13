@@ -119,8 +119,8 @@ LLM_API_KEY=<tu clave>
 MODELO_PERITO=openai/gpt-oss-120b
 MODELO_PARTES=openai/gpt-oss-120b
 MODELO_JUEZ=qwen/qwen3.8-27b
-MODELO_RESERVA_PERITO=openai/gpt-oss-20b,qwen/qwen3.8-27b
-MODELO_RESERVA_PARTES=openai/gpt-oss-20b
+MODELO_RESERVA_PERITO=openai/gpt-oss-20b,openai/gpt-oss-safeguard-20b,qwen/qwen3.8-27b
+MODELO_RESERVA_PARTES=openai/gpt-oss-20b,openai/gpt-oss-safeguard-20b
 ```
 (Es el reparto de `bench_groq.bat`: Juez de otra familia que las partes y reservas para cuando un modelo agota su cuota diaria.)
 

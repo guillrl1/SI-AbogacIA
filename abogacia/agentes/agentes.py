@@ -13,10 +13,12 @@ Fiscal y Defensor trabajan en dos pasos (más fiable con modelos locales de 3-8B
 
 from __future__ import annotations
 
+import json
 import re
 from concurrent.futures import ThreadPoolExecutor
 from typing import Callable, Optional
 
+from abogacia import config
 from abogacia.agentes import prompts
 from abogacia.agentes.citas import limpiar_consulta
 from abogacia.agentes.esquemas import (
@@ -34,7 +36,8 @@ from abogacia.grafo.estado import Agentes, EstadoJuicio, Nodo
 from abogacia.ingesta import envolver
 from abogacia.llm import LLM, LLMError
 from abogacia.rag.consulta import ConsultaLegal, Resultado
-from abogacia.schemas import Escrito
+from abogacia.schemas import Escrito, InformePericial
+from abogacia.verificacion import marcar_informe, verificar_informe
 
 ROL_A_CLAVE = {"FISCAL": "escrito_fiscal", "DEFENSA": "escrito_defensa"}
 
@@ -60,13 +63,46 @@ def _consultas_utiles(r: ConsultasLLM) -> list[str]:
 # ---------------------------------------------------------------------------------------
 
 
+def _verificar(llm: LLM, informe: InformePericial, expediente: str, usuario: str) -> InformePericial:
+    """Comprueba citas y cifras del Perito contra el expediente; si fallan, se le devuelven (cada vuelta es una llamada más).
+
+    Se queda con el informe que menos fallos tenga. Lo que no se logre verificar queda marcado en el propio informe
+    (``cita_verificada=False`` y ``avisos``) en lugar de tirar el caso.
+    """
+    mejor, res = informe, verificar_informe(informe, expediente)
+    for _ in range(max(0, config.PERITO_REINTENTOS_VERIFICACION)):
+        if res.ok:
+            break
+        uso = getattr(llm, "uso", None)
+        if uso is not None:
+            uso.reintento_formato("perito")
+        anterior = [
+            {"tipo": e.tipo, "descripcion": e.descripcion, "fuente": e.fuente, "cita": e.cita}  # OCULTO (12-12): sin "favorece"
+            for e in mejor.evidencias
+        ]
+        feedback = (
+            f"{usuario}\n\nTU RESPUESTA ANTERIOR (hechos y evidencias):\n"
+            + json.dumps({"hechos": mejor.hechos, "evidencias": anterior}, ensure_ascii=False)
+            + "\n\nLA VERIFICACIÓN CONTRA EL EXPEDIENTE ENCONTRÓ ESTOS FALLOS:\n"
+            + "\n".join(f"- {p}" for p in res.problemas(mejor))
+            + "\n\nVuelve a responder con el JSON completo corrigiendo SOLO esto: copia las citas tal cual del folio y usa "
+            "únicamente cifras y fechas que consten en el expediente."
+        )
+        id_caso = mejor.id_caso
+        candidato = llm.estructurado("perito", prompts.PERITO, feedback, InformeLLM, lambda i: a_informe(i, id_caso))
+        nuevo = verificar_informe(candidato, expediente)
+        if nuevo.n_problemas <= res.n_problemas:
+            mejor, res = candidato, nuevo
+    return marcar_informe(mejor, res)
+
+
 def crear_perito(llm: LLM) -> Nodo:
     def perito(estado: EstadoJuicio) -> dict:
         expediente = estado["expediente"]
         id_caso = estado.get("id_caso") or detectar_id_caso(expediente)
         usuario = f"Extrae los hechos y las evidencias del siguiente expediente.\n\n{envolver(expediente)}"
         informe = llm.estructurado("perito", prompts.PERITO, usuario, InformeLLM, lambda i: a_informe(i, id_caso))
-        return {"informe_pericial": informe}
+        return {"informe_pericial": _verificar(llm, informe, expediente, usuario)}
 
     return perito
 

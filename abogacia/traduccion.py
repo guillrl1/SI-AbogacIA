@@ -24,7 +24,7 @@ from typing import Optional
 
 from abogacia import config
 from abogacia.llm import LLMError, OllamaBackend
-from abogacia.schemas import SentenciaJudicial
+from abogacia.schemas import Escrito, InformePericial, SentenciaJudicial
 
 log = logging.getLogger(__name__)
 
@@ -256,5 +256,142 @@ def traducir_sentencia(
         elif campo == "pena":
             nueva.pena_impuesta = tx
     res.sentencia = nueva
+    res.traducida = True
+    return res
+
+
+# ---------------------------------------------------------------------------------------------------------------------
+# Todo lo que escriben los agentes (informe del Perito, escritos, consultas y sentencia), en una sola pasada
+# ---------------------------------------------------------------------------------------------------------------------
+
+
+@dataclass
+class ResultadoTraduccionEstado:
+    """Versión inglesa de lo que se muestra de un juicio. Las ``cita`` del Perito NO se traducen: son texto literal del folio."""
+
+    sentencia: SentenciaJudicial
+    informe: Optional[InformePericial] = None
+    fiscal: Optional[Escrito] = None
+    defensa: Optional[Escrito] = None
+    consultas: dict = field(default_factory=dict)  # rol -> consultas al Código Penal
+    traducida: bool = False
+    modelo: str = ""
+    avisos: list[str] = field(default_factory=list)
+    codigo: str = ""                      # "", "desactivada", "ollama", "modelo", "formato", "ids", "otro"
+    textos_total: int = 0
+    textos_traducidos: int = 0
+    textos_conservados: list[str] = field(default_factory=list)
+
+
+def _traducir_lista(backend: OllamaBackend, modelo: str, textos: list[str]):
+    """(finales, nº traducidos, conservados, avisos, código). Un texto que pierde un ID o un número se queda en español."""
+    traducidos: list[Optional[str]] = [None] * len(textos)
+    avisos: list[str] = []
+    codigo = ""
+    try:
+        for lote in _lotes(textos):
+            salida = _pedir_lote(backend, modelo, [textos[i] for i in lote])
+            if salida is None:
+                codigo = codigo or "formato"
+                avisos.append(f"El modelo '{modelo}' no devolvió una traducción válida para {len(lote)} texto(s): se muestran en español.")
+                continue
+            for i, tr in zip(lote, salida):
+                traducidos[i] = tr
+    except LLMError as e:
+        return list(textos), 0, list(textos), [f"No se pudo traducir: {e}"], _codigo_error(e)
+    finales: list[str] = []
+    conservados: list[str] = []
+    n = 0
+    perdieron_id = False
+    for original, tr in zip(textos, traducidos):
+        if tr is not None and conserva_ids(original, tr):
+            finales.append(tr)
+            n += 1
+        else:
+            finales.append(original)
+            conservados.append(original)
+            perdieron_id = perdieron_id or tr is not None
+    if perdieron_id:
+        codigo = codigo or "ids"
+        avisos.append("Algunos textos se dejaron en español porque la traducción perdía un identificador o un número.")
+    return finales, n, conservados, avisos, codigo
+
+
+def traducir_estado(estado: dict, modelo: Optional[str] = None, backend: Optional[OllamaBackend] = None) -> ResultadoTraduccionEstado:
+    """Copia de ``informe_pericial``, ``escrito_fiscal``, ``escrito_defensa``, ``consultas_legales`` y ``sentencia`` con los
+    textos en inglés. No modifica nada del estado ni lanza excepciones. Va siempre a Ollama local."""
+    modelo = modelo or modelo_traduccion()
+    sentencia = estado["sentencia"]
+    res = ResultadoTraduccionEstado(
+        sentencia=sentencia, informe=estado.get("informe_pericial"), fiscal=estado.get("escrito_fiscal"),
+        defensa=estado.get("escrito_defensa"), consultas={k: list(v) for k, v in (estado.get("consultas_legales") or {}).items()},
+        modelo=modelo,
+    )
+    if not traduccion_activa():
+        res.codigo = "desactivada"
+        res.avisos.append("La traducción está desactivada (TRADUCCION_ACTIVA=0).")
+        return res
+
+    informe = res.informe.model_copy(deep=True) if res.informe else None
+    fiscal = res.fiscal.model_copy(deep=True) if res.fiscal else None
+    defensa = res.defensa.model_copy(deep=True) if res.defensa else None
+    nueva = sentencia.model_copy(deep=True)
+    consultas = {k: list(v) for k, v in res.consultas.items()}
+
+    destinos: list[tuple] = []  # (contenedor, clave): lista -> índice; modelo -> atributo
+
+    def leer(c, k):
+        return c[k] if isinstance(c, (list, dict)) else getattr(c, k)
+
+    def poner(c, k, v) -> None:
+        if isinstance(c, (list, dict)):
+            c[k] = v
+        else:
+            setattr(c, k, v)
+
+    def reg(c, k) -> None:
+        tx = leer(c, k)
+        if isinstance(tx, str) and tx.strip():
+            destinos.append((c, k))
+
+    if informe:
+        for i in range(len(informe.hechos)):
+            reg(informe.hechos, i)
+        for e in informe.evidencias:
+            reg(e, "descripcion")  # la cita NO: es el texto literal del folio
+    for escrito in (fiscal, defensa):
+        if escrito:
+            reg(escrito, "pretension")
+            reg(escrito, "pena_solicitada")
+            for a in escrito.argumentos:
+                reg(a, "texto")
+    for lista in consultas.values():
+        for i in range(len(lista)):
+            reg(lista, i)
+    for h in nueva.hechos_probados:
+        reg(h, "descripcion")
+    for h in nueva.hechos_no_probados:
+        reg(h, "descripcion")
+        reg(h, "motivo")
+    for f in nueva.fundamentos_de_derecho:
+        reg(f, "texto")
+    v = nueva.valoracion_argumentos
+    for nombre in ("fiscal_aceptados", "fiscal_rechazados", "defensa_aceptados", "defensa_rechazados"):
+        lista = getattr(v, nombre)
+        for i in range(len(lista)):
+            reg(lista, i)
+    reg(nueva, "pena_impuesta")
+
+    textos = [leer(c, k) for c, k in destinos]
+    res.textos_total = len(textos)
+    if not textos:
+        return res
+    finales, n, conservados, avisos, codigo = _traducir_lista(backend or OllamaBackend(url=config.OLLAMA_URL), modelo, textos)
+    res.textos_traducidos, res.textos_conservados, res.avisos, res.codigo = n, conservados, avisos, codigo
+    if n == 0:
+        return res
+    for (c, k), tx in zip(destinos, finales):
+        poner(c, k, tx)
+    res.informe, res.fiscal, res.defensa, res.sentencia, res.consultas = informe, fiscal, defensa, nueva, consultas
     res.traducida = True
     return res

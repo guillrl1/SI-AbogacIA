@@ -153,3 +153,53 @@ def test_con_backend_openai_la_traduccion_va_a_ollama(monkeypatch):
         monkeypatch.setattr(config, "OLLAMA_URL", srv.url)
         r = traducir_sentencia(sentencia())
         assert r.traducida and srv.peticiones and all(ruta == "/api/chat" for ruta, _ in srv.peticiones)
+
+
+# --- Todo lo que escriben los agentes (traducir_estado) ---------------------------------------------------------------
+
+from abogacia import demo  # noqa: E402
+from abogacia.traduccion import traducir_estado  # noqa: E402
+
+
+def _estado():
+    return {"informe_pericial": demo.INFORME_PERICIAL, "escrito_fiscal": demo.ESCRITO_FISCAL,
+            "escrito_defensa": demo.ESCRITO_DEFENSA, "sentencia": demo.SENTENCIA,
+            "consultas_legales": {"FISCAL": ["delito de hurto de cosa mueble ajena"], "DEFENSA": ["apropiación de cosa perdida"]}}
+
+
+def test_traducir_estado_cubre_perito_escritos_consultas_y_sentencia(monkeypatch):
+    estado = _estado()
+    with ServidorOllamaFalso(en, MODELOS) as srv:
+        monkeypatch.setattr(config, "OLLAMA_URL", srv.url)
+        r = traducir_estado(estado)
+    assert r.traducida and r.codigo == "" and r.textos_traducidos == r.textos_total > 10
+    assert r.informe.hechos[0].startswith("EN: ") and r.informe.evidencias[0].descripcion.startswith("EN: ")
+    assert r.informe.evidencias[0].cita == demo.INFORME_PERICIAL.evidencias[0].cita  # la cita literal NO se traduce
+    assert [e.id for e in r.informe.evidencias] == [e.id for e in demo.INFORME_PERICIAL.evidencias]
+    assert r.fiscal.pretension.startswith("EN: ") and r.defensa.argumentos[0].texto.startswith("EN: ")
+    assert r.fiscal.argumentos[0].evidencias == demo.ESCRITO_FISCAL.argumentos[0].evidencias
+    assert r.consultas["FISCAL"][0].startswith("EN: ")
+    assert r.sentencia.hechos_probados[0].descripcion.startswith("EN: ") and r.sentencia.fallo == demo.SENTENCIA.fallo
+    # nada del estado original se modifica
+    assert demo.INFORME_PERICIAL.hechos[0].startswith("El ") and estado["consultas_legales"]["FISCAL"][0].startswith("delito")
+    assert demo.ESCRITO_FISCAL.pretension == estado["escrito_fiscal"].pretension
+
+
+def test_traducir_estado_sin_ollama_devuelve_el_original(monkeypatch):
+    monkeypatch.setattr(config, "OLLAMA_URL", "http://127.0.0.1:9")
+    r = traducir_estado(_estado())
+    assert not r.traducida and r.codigo == "ollama" and r.avisos
+    assert r.informe is demo.INFORME_PERICIAL and r.sentencia is demo.SENTENCIA
+
+
+def test_traducir_estado_desactivada(monkeypatch):
+    monkeypatch.setenv("TRADUCCION_ACTIVA", "0")
+    r = traducir_estado(_estado())
+    assert not r.traducida and r.codigo == "desactivada"
+
+
+def test_traducir_estado_sin_informe_ni_escritos(monkeypatch):
+    with ServidorOllamaFalso(en, MODELOS) as srv:
+        monkeypatch.setattr(config, "OLLAMA_URL", srv.url)
+        r = traducir_estado({"sentencia": sentencia()})
+    assert r.traducida and r.informe is None and r.fiscal is None

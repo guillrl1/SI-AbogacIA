@@ -92,7 +92,7 @@ def test_exportar_pdf(servidor):
     datos = sentencia_a_pdf(estado["sentencia"], estado["informe_pericial"], estado["escrito_fiscal"], estado["escrito_defensa"])
     with pymupdf.open(stream=datos, filetype="pdf") as doc:
         texto = " ".join(" ".join(p.get_text().split()) for p in doc)
-    assert "Propuesta de sentencia" in texto and "CULPABLE" in texto and "No tiene validez jurídica" in texto
+    assert "Propuesta de sentencia" in texto and "Culpable" in texto and "No tiene validez jurídica" in texto
     assert "Matriz de evidencias" in texto and "art. 234" in texto and "art_254" not in texto
 
 

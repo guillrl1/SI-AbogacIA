@@ -40,7 +40,11 @@ class EvidenciaLLM(ModeloLLM):
     tipo: TipoEvidencia
     descripcion: str = Field(min_length=3, description="Qué dice la prueba, incluidas sus limitaciones.")
     fuente: str = Field(min_length=1, description="Folio donde aparece, p. ej. 'folio 4'.")
-    favorece: Favorece
+    # favorece: Favorece  # OCULTO (12-12): el Perito no valora; ya no se le pide (ver schemas.Evidencia)
+    cita: str = Field(
+        min_length=3,
+        description="Fragmento copiado LITERALMENTE del folio de la fuente (unas 5 a 30 palabras); usa «...» para saltar texto.",
+    )
 
 
 class InformeLLM(ModeloLLM):
@@ -49,8 +53,9 @@ class InformeLLM(ModeloLLM):
 
 
 def a_informe(i: InformeLLM, id_caso: str) -> InformePericial:
+    # OCULTO (12-12): antes se pasaba también favorece=e.favorece a Evidencia(...)
     evidencias = [
-        Evidencia(id=f"E{n}", tipo=e.tipo, descripcion=e.descripcion.strip(), fuente=e.fuente.strip(), favorece=e.favorece)
+        Evidencia(id=f"E{n}", tipo=e.tipo, descripcion=e.descripcion.strip(), fuente=e.fuente.strip(), cita=e.cita.strip().strip('«»"\' ').replace('\\"', '"'))
         for n, e in enumerate(i.evidencias, start=1)
     ]
     return InformePericial(id_caso=id_caso, hechos=[h.strip() for h in i.hechos if h.strip()] or ["(sin hechos)"], evidencias=evidencias)

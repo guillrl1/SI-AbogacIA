@@ -44,8 +44,8 @@ export LLM_URL=https://api.groq.com/openai/v1
 export MODELO_PERITO=openai/gpt-oss-120b
 export MODELO_PARTES=openai/gpt-oss-120b
 export MODELO_JUEZ=qwen/qwen3.8-27b
-export MODELO_RESERVA_PERITO=openai/gpt-oss-20b,qwen/qwen3.8-27b
-export MODELO_RESERVA_PARTES=openai/gpt-oss-20b
+export MODELO_RESERVA_PERITO=openai/gpt-oss-20b,openai/gpt-oss-safeguard-20b,qwen/qwen3.8-27b
+export MODELO_RESERVA_PARTES=openai/gpt-oss-20b,openai/gpt-oss-safeguard-20b
 
 python -u -m scripts.evaluar_benchmark --etiqueta groq10                                   # los 10 casos (bench_groq.bat)
 python -u -m scripts.evaluar_benchmark --casos BM-04 BM-08 BM-09 BM-10 --etiqueta groq_ahora   # solo los 4 pendientes (bench_groq_ahora.bat)

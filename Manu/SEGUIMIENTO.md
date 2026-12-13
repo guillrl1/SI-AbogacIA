@@ -6,12 +6,21 @@ Marcas: `[ ]` pendiente, `[~]` a medias, `[x]` hecho y comprobado.
 
 ## Ahora mismo
 
-El modo local queda **aparcado** (12-12). Benchmark completo con Groq terminado y revisado una vez; los arreglos posteriores
+El modo local (Ollama) queda **aparcado** (12-12), al menos para los benchmarks. **Google AI Studio queda descartado del todo** (12-12): no se usa ni se vuelve a probar como proveedor. Benchmark completo con Groq terminado y revisado una vez; los arreglos posteriores
 están en el código y con tests, pero **ninguno de los de prompts se ha comprobado aún con modelos reales** (G1, G2, G3, E3).
 
-- El código está en la rama **local** `manu/revision-12-12` (commits a tu nombre, `alu0101636849@ull.edu.es`). **No se ha subido nada a GitHub.**
+- El código está en la rama `manu/revision-12-12` (commits a tu nombre, `alu0101636849@ull.edu.es`), **ya subida a tu fork** `ManuCade/SI-AbogacIA` (`fork/manu/revision-12-12` está en el mismo commit que la local, 7f550fa). Faltan por commitear los cambios del rediseño del frontend (`app/estilo.css`, `app/prototipo.py`, `app/i18n.py`, `abogacia/exportar.py`, `abogacia/fuentes/` y sus tests).
 - Reparto de Groq decidido el 12-12: Perito y partes en `openai/gpt-oss-120b` (reserva `openai/gpt-oss-20b`), Juez en `qwen/qwen3.8-27b` (sin reserva).
 - **Siguiente paso:** hoy `bench_groq_ahora.bat` (4 casos: BM-04, BM-08, BM-09, BM-10, con la cuota que quede); mañana, con la cuota repuesta, `bench_groq.bat` (los 10). Después, revisar G1, G2, G3 y E3 en los resultados.
+
+### Cambios del 12-12, noche (3.ª parte): verificación del Perito
+
+- **`favorece` oculto** a las partes y al Juez (sigue en la interfaz y el PDF). Una evidencia con cita sin verificar les llega marcada.
+- **Cita literal + cifras** (ver A8). Cada vuelta de corrección es una llamada más y se cuenta en `reintentos_formato`; el informe del benchmark añade «Citas literales del Perito que constan en su folio» y los casos con avisos. La cita sale en la interfaz y en el PDF (Anexo C).
+- **Prueba real del Perito** (`probar_perito.bat`, 12-12 22:54, `gpt-oss-120b`, BM-01, BM-04 y BM-09): citas verificadas 7/7 en los tres casos, sin avisos. Llamadas: 1, 3 y 2 (6, 49 y 52 s). En BM-09 no metió la nota de inyección como evidencia. Resultado en `data/resultados/probar_perito_20261212-225616.md`.
+- **Prueba con un modelo pequeño** (`probar_perito_pocho.bat`, 12-12 23:25, `llama3.2:3b` local, 10 casos): BM-02 no respondió en 600 s (es B3, el bucle del modelo local); en los otros 9, 3 llamadas en 7 casos y citas verificadas entre 3/8 y 6/6; quedan 18 avisos. Revisados a mano: son paraphrases o recortes reales (omite «TecnoHogar», cambia «oyó» por «escuché», inventa citas que no están), no falsos positivos. Único falso positivo: fechas con varios días («del 6 al 11 de junio»), ya arreglado con test. Con un 3B las correcciones arreglan poco (BM-05 4/9, BM-07 3/8 tras 3 llamadas). Informe: `data/resultados/probar_perito_20261212-232558.md`.
+- **Bench con modelos pequeños en Groq (`bench_pocho.bat`, 12-12 23:30): inviable hoy.** Se paró en BM-06 con 4 de 6 casos en error. Causas: (1) `gpt-oss-20b` devuelve HTTP 400 `json_validate_failed` con la generación vacía (BM-01 y BM-02, el Perito falla 3 de 3); (2) límite de 8.000 tokens por minuto: decenas de 429 y 137 s en BM-03; (3) `gpt-oss-120b` (reserva) llegó a 198.335 de 200.000 tokens diarios, y sin reserva válida para las partes (el Juez tiene que ser de otra familia). **Arreglo hecho:** si un modelo no genera nada 2 veces seguidas con `json_schema`, se baja a `json_object` solo para ese modelo (test nuevo). Sin comprobar con Groq. Pendiente: ver si la cita extra influye (salida más larga).\n- **Por probar:** cuántas llamadas extra cuesta de verdad (hoy el Perito ya hace 2-3 en 6 de 10 casos) y si la latencia sigue en torno a 90 s.
+- Tests: `tests/test_verificacion.py` (13 nuevos); el resto pasa menos `test_comprobar_entorno_con_modelos_instalados`, que falla en esta máquina virtual por Python 3.10 y falta de modelos (no por esto).
 
 ### Cambios del 12-12, noche (2.ª parte)
 
@@ -63,7 +72,7 @@ Orden propuesto. Lo de arriba afecta a lo que se pondrá en el informe; lo de ab
 3. **G1. Confesión inventada que rebaja la pena** (BM-10) y **G2. eximente alegada sin analizar** (BM-08).
 4. **B5 + B6. Registrar el motivo del HTTP 400 y las cabeceras de límite de Groq.** Una línea cada uno; convierte dos hipótesis en datos.
 5. **B7. Reintentos de formato del Perito invisibles** (hasta 69 s en BM-09).
-6. Pulido: G3, G4, E4, E5, A5, A13 (equipo), C1, D1, D2, D4, D6.
+6. Pulido: G3, G4, E4, E5, A5, C1, D1, D2, D4, D6.
 
 ### Benchmark Groq, 10 casos (12-12, `data/resultados/benchmark_groq10_20261212-172610.md`)
 
@@ -133,14 +142,14 @@ Fallos de razonamiento, que las métricas no detectan:
   (`data/resultados/bm01_ligero_2026-12-12_tras_A1_A2.md`).
 - [x] **A3.** El delito inventado (falsedad, art. 327) no aparece tras A1 y A2 (una ejecución).
 - [x] **A4.** El art. 234 ya se cita (una ejecución).
-- [~] **A5.** El código no comprueba que la pena esté en el marco legal. En BM-01 local salió 8 meses, por debajo del mínimo si se aplica el art. 234.3 (ver A13). **12-12:** el benchmark ya comprueba si la pena de prisión cae en la referencia del caso (`pena_en_referencia`); el pipeline sigue sin comprobarlo y la referencia de BM-01 depende de A13.
+- [~] **A5.** El código no comprueba que la pena esté en el marco legal. En BM-01 local salió 8 meses, por debajo del mínimo si se aplica el art. 234.3 (ver A13, ya revisado). **12-12:** el benchmark ya comprueba si la pena de prisión cae en la referencia del caso (`pena_en_referencia`); el pipeline sigue sin comprobarlo y la referencia de BM-01 ya está revisada (A13).
 - [ ] **A6. El Validador solo comprueba que el artículo existe**, no que venga al caso, y la sentencia lo marca como «verificado».
 - [~] **A7. La Defensa argumenta sin sentido** («defensa propia» en un hurto). **12-12:** regla nueva en el prompt de las partes (argumentos con sentido para el delito). Sin comprobar.
-- [ ] **A8. Los hechos del Perito son pobres** (fechas sueltas y «300 metros de la tienda»).
+- [~] **A8. Los hechos del Perito son pobres** (fechas sueltas y «300 metros de la tienda»). **12-12 (noche):** el Perito da una cita literal por evidencia y copia las cifras tal cual; `abogacia/verificacion.py` comprueba que la cita está en su folio y que cada cifra o fecha consta en el expediente, y si falla se lo devuelve (hasta 2 llamadas más, `PERITO_REINTENTOS_VERIFICACION`). Sin comprobar con modelos reales; 0 falsos positivos de cifras en las 69 descripciones de referencia de los 10 casos.
 - [x] **A9. Los IDs de evidencia se convertían en artículos** (`E1` pasaba a `art_1`). Arreglado en `agentes/citas.py`, con test, y visto en una ejecución real.
 - [~] **A10. El Fiscal inventa una confesión** que no existe y el Juez la acepta. **12-12:** ver G1 (mismas reglas). Sin comprobar.
 - [ ] **A11. El Juez da por probada la versión del acusado** que contradice su propio fallo.
-- [ ] **A13. La referencia de BM-01 no tiene en cuenta el art. 234.3** (alarma neutralizada: pena en su mitad superior, 12 a 18 meses, no 6 a 18). Las penas de 8 meses del modo local quedarían por debajo. Para revisar por el equipo.
+- [x] **A13. (BM-01) Revisado el 12-12 y dado por bueno:** la referencia (6 a 18 meses, art. 234.1) se queda como está; el posible efecto del art. 234.3 (alarma neutralizada: 12 a 18 meses) ya se ha mirado. Ya no depende del equipo ni bloquea A5.
 
 ### B. Velocidad
 
@@ -180,7 +189,7 @@ Fallos de razonamiento, que las métricas no detectan:
 ## Por medir
 
 - [x] Benchmark completo (10 casos) con Groq.
-- [ ] Benchmark de 4 casos con el reparto nuevo de Groq (hoy): `bench_groq_ahora.bat`. Los 10 casos con el reparto nuevo (mañana): `bench_groq.bat`. Google AI Studio: `bench_google.bat` o `bench_paralelo.bat` (aparcado).
+- [ ] Benchmark de 4 casos con el reparto nuevo de Groq (hoy): `bench_groq_ahora.bat`. Los 10 casos con el reparto nuevo (mañana): `bench_groq.bat`. Google AI Studio: descartado (ignorar `bench_google.bat` y `bench_paralelo.bat`).
 - [ ] Calidad de la traducción local de la sentencia (`gemma3:4b` frente a `qwen2.5:3b`), en la demo.
 - [ ] Fusión híbrida con peso BM25 0,25 y K 10, con más consultas.
 - [ ] Benchmark completo en local (aparcado; se quedó en BM-01 y BM-02 revisados).
@@ -234,3 +243,8 @@ Todo está ya en commits de la rama local `manu/revision-12-12`.
 | `app/prototipo.py`, `abogacia/exportar.py` | interfaz en inglés con selector, aviso de privacidad, traducción local, C1, métricas y proveedor en el panel |
 | `tests/` | aislamiento del `.env` y tests de todo lo anterior |
 | `docs/`, `Manu/`, `.env.example`, `README.md`, `.gitignore` | documentación, configuración y `.coverage`/`htmlcov/` ignorados |
+
+## Cambios del 12-12, noche (4.ª parte)
+- `favorece` OCULTO en backend y frontend (schema, prompt del Perito, `matriz()`, tabla de la interfaz y anexo del PDF). Todo comentado con «OCULTO (12-12)» para revertir.
+- Traducción AUTOMÁTICA al inglés (interfaz en inglés): `traducir_estado()` en `abogacia/traduccion.py` traduce con Ollama local (`gemma3:4b`) informe del Perito (hechos y descripciones; la `cita` literal NO), escritos, consultas al Código Penal y sentencia. Se repintan las zonas en vivo al acabar el juicio, se guarda en `session_state`, hay selector traducción/original y botón de reintento si falla. El expediente sigue en español (documento fuente).
+- Nuevos `probar_perito*.bat`, `bench_pocho.bat`, `interfaz_local.bat` (gitignored).

@@ -1,0 +1,101 @@
+/* Estilo de la interfaz de AbogacIA. prototipo.py lo carga con st.html; el tema (fuente, colores base) está en
+   .streamlit/config.toml. Solo selectores estables: data-testid y las clases st-key-* de los contenedores con key.
+   Tinta #1E2329, gris #5E6670, líneas #D5D9DD, azul #2B4C6F (defensa y acentos), granate #8A3333 (acusación). */
+
+:root { --ink: #1E2329; --mute: #5E6670; --line: #D5D9DD; --acc: #2B4C6F; --gr: #8A3333; }
+.stApp { font-variant-numeric: lining-nums; }
+.block-container { max-width: 1180px; padding: 2.5rem 3.5rem 3rem; }
+[data-testid="stHeaderActionElements"] { display: none; }
+
+/* Marca y pestañas en una sola línea (Streamlit 1.6x: react-aria, role="tablist") */
+[role="tablist"] { gap: 1.75rem; align-items: baseline; justify-content: flex-end; border-bottom: 1px solid var(--line); }
+[role="tablist"]::before { content: "AbogacIA"; margin-right: auto; font-size: 1.6rem; font-weight: 600; color: var(--ink); }
+[role="tab"] { padding-left: 0; padding-right: 0; }
+
+/* Cabecera del expediente */
+.cab { padding: 1.5rem 0 0.25rem; }
+.cab h1 { font-size: 2.5rem; line-height: 1.1; font-weight: 600; margin: 0 0 0.3rem; padding: 0; }
+.cab .sub { color: var(--mute); margin: 0; }
+[data-testid="stHtml"] dl.datos, [data-testid="stHtml"] dl.cifras { padding: 0; padding-inline-start: 0; }
+.datos { display: flex; flex-wrap: wrap; gap: 0.5rem 2.8rem; margin: 1.25rem 0 0; }
+.datos dt, .cifras dt { font-style: italic; color: var(--mute); font-size: 0.9rem; }
+.datos dd, .cifras dd { margin: 0; font-weight: 500; }
+.cab .demo { margin: 1.25rem 0 0; font-style: italic; }
+
+[data-testid="stHeading"] h3 { font-size: 1.65rem; font-weight: 600; padding-top: 1.5rem; }
+[data-testid="stCaptionContainer"] { color: var(--mute); font-style: italic; }
+
+/* Avisos: texto con filetes finos, sin caja de color ni barra lateral */
+[data-testid="stAlertContainer"] { background: none; border: 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line);
+  border-radius: 0; padding: 0.6rem 0; color: var(--ink); }
+[data-testid="stExpander"] { border: 0; }
+[data-testid="stExpander"] details { background: none; border: 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); border-radius: 0; }
+[data-testid="stText"] { white-space: pre-wrap; }
+
+/* Barra lateral */
+[data-testid="stSidebar"] h3 { font-size: 1.3rem; font-weight: 600; margin: 0 0 0.2rem; padding: 0; }
+[data-testid="stSidebar"] h2 { font-size: 1rem; font-style: italic; font-weight: 600; color: var(--mute); padding: 1.4rem 0 0.3rem; }
+[data-testid="stRadioOption"]:not([data-selected="true"]) > div > div:first-child { box-shadow: inset 0 0 0 1.5px #A9B0B8; }
+[data-testid="stBaseButton-secondary"] { border: none; background: #EDEFF1; }
+[data-testid="stBaseButton-primary"] { font-weight: 500; }
+
+/* Tablas editoriales: filete arriba, bajo la cabecera y al final */
+.tw { overflow-x: auto; }
+table.ed { width: 100%; border-collapse: collapse; border-top: 1.5px solid var(--ink); border-bottom: 1.5px solid var(--ink); font-size: 0.97rem; }
+table.ed th { font-style: italic; font-weight: 400; text-align: left; color: var(--mute); padding: 0.5rem 0.9rem 0.45rem 0;
+  border-bottom: 1px solid var(--ink); background: none; }
+table.ed td { padding: 0.5rem 0.9rem 0.5rem 0; vertical-align: top; border-bottom: 1px solid var(--line); }
+table.ed tbody tr:last-child td { border-bottom: 0; }
+table.ed .num { text-align: right; font-variant-numeric: lining-nums tabular-nums; }
+table.ed .id { font-weight: 600; }
+table.ed .nw { white-space: nowrap; }
+table.ed.ancha th, table.ed.ancha td { white-space: nowrap; }
+.pa { color: var(--gr); } .pd { color: var(--acc); } .pn { color: var(--mute); } .mal { color: var(--gr); }
+.cifras { display: grid; gap: 0.9rem 1.5rem; margin: 0 0 1.5rem; border-top: 1.5px solid var(--ink); padding-top: 0.6rem; }
+.cifras.c4 { grid-template-columns: repeat(4, 1fr); }
+.cifras > div { min-width: 0; }
+.cifras dd { font-size: 1.5rem; font-weight: 600; line-height: 1.2; }
+
+/* Escritos de las partes */
+.st-key-esc_fiscal h3, .st-key-esc_defensa h3 { font-size: 1.4rem; padding: 0.6rem 0 0.4rem; }
+.st-key-esc_fiscal, .st-key-esc_defensa { border-top: 2px solid var(--gr); padding-top: 0.2rem; }
+.st-key-esc_defensa { border-top-color: var(--acc); }
+.esc p { margin: 0 0 0.5rem; }
+.esc .arg { position: relative; padding-left: 1.5rem; margin: 0 0 0.75rem; }
+.esc .arg .n { position: absolute; left: 0; font-weight: 600; }
+.esc .cite, .esc .nota { display: block; font-style: italic; color: var(--mute); font-size: 0.9rem; line-height: 1.35; }
+.esc .nota { margin: 0 0 0.5rem; }
+.esc .cite.mal { color: var(--gr); }
+
+/* Registro de validación */
+.registro { border-top: 1px solid var(--line); }
+.reg { display: grid; grid-template-columns: 11rem 1fr; gap: 1.2rem; padding: 0.45rem 0; border-bottom: 1px solid var(--line); }
+.reg b { font-weight: 600; }
+
+/* La sentencia, como una hoja */
+.st-key-hoja { background: #FFFFFF; padding: 3rem 3.5rem 2rem; border-radius: 0.4rem; margin-top: 2.5rem; }
+.st-key-hoja [data-testid="stSubheader"], .st-key-hoja [data-testid="stHeading"] h3 { font-size: 2rem; padding-top: 0; }
+.st-key-hoja h4 { font-size: 1.35rem; font-weight: 600; padding-top: 1rem; }
+.st-key-cifras { border-top: 1.5px solid var(--ink); border-bottom: 1px solid var(--line); padding: 0.5rem 0; }
+.st-key-cifras [data-testid="stMetricLabel"] p { font-style: italic; color: var(--mute); font-size: 0.9rem; }
+.st-key-hoja [data-testid="stBaseButton-secondary"] { background: none; color: var(--acc); text-decoration: underline;
+  text-underline-offset: 3px; padding: 0; min-height: 0; }
+.pie-hoja { margin-top: 1rem; border-top: 1px solid var(--line); padding-top: 0.7rem; font-size: 0.86rem; color: var(--mute); line-height: 1.4; }
+.pie-hoja p { margin: 0 0 0.15rem; }
+
+/* Pie de página */
+.pie { margin-top: 3.5rem; padding-top: 1rem; border-top: 1px solid var(--line); color: var(--mute); font-size: 0.86rem;
+  display: flex; justify-content: space-between; gap: 2.5rem; line-height: 1.4; }
+.pie span:last-child { text-align: right; max-width: 34rem; }
+
+@media (max-width: 640px) {
+  [role="tablist"]::before { display: none; }
+  [role="tablist"] { justify-content: flex-start; }
+  .block-container { padding: 3.5rem 1rem 2rem; }
+  .cab h1 { font-size: 1.9rem; }
+  .cifras.c4 { grid-template-columns: repeat(2, 1fr); }
+  .reg { grid-template-columns: 1fr; gap: 0.1rem; }
+  .st-key-hoja { padding: 1.5rem 1.1rem; }
+  .pie { flex-direction: column; gap: 0.5rem; }
+  .pie span:last-child { text-align: left; }
+}

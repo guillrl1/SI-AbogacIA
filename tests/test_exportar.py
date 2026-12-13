@@ -28,14 +28,14 @@ def _pdf(estado, **kw) -> str:
 
 def test_pdf_por_defecto_en_espanol(estado):
     texto = _pdf(estado)
-    assert "Propuesta de sentencia" in texto and "Hechos probados" in texto and "CULPABLE" in texto
+    assert "Propuesta de sentencia" in texto and "Hechos probados" in texto and "Culpable" in texto
     assert "Proposed judgment" not in texto
 
 
 def test_pdf_en_ingles_traduce_etiquetas_y_conserva_el_aviso_legal(estado):
     texto = _pdf(estado, idioma="en")
     assert "Proposed judgment" in texto and "Proven facts" in texto and "Legal grounds" in texto
-    assert "GUILTY" in texto and "Annex A. Expert witness evidence matrix" in texto
+    assert "Guilty" in texto and "Annex A. Expert witness evidence matrix" in texto
     assert "no legal validity" in texto
     assert "Hechos probados" not in texto and "Fundamentos de derecho" not in texto
     assert estado["sentencia"].aviso.split(".")[0][:30] in texto  # el aviso en español de la sentencia sigue ahí

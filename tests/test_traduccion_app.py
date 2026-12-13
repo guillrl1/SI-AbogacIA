@@ -12,7 +12,6 @@ from tests.fake_ollama import ServidorOllamaFalso
 from tests.test_app import _app, _elegir_idioma, _iniciar_demo, _textos
 from tests.test_traduccion import MODELOS, sentencia
 
-BOTON = "Translate judgment to English (local model)"
 
 
 def responder(payload):
@@ -42,40 +41,40 @@ def _visible(at) -> str:
     return " ".join(_textos(at.main))
 
 
-def test_el_boton_solo_aparece_en_ingles(ollama):
+def test_la_traduccion_es_automatica_solo_en_ingles(ollama):
     at = _iniciar_demo(_app())
     assert not at.exception, at.exception
-    assert [b.label for b in _botones(at)] == [BOTON]
+    assert "TRANSLATED" in _visible(at) and not _botones(at)  # sin botón: se traduce sola
+    assert len(ollama.peticiones) > 0
     at = _elegir_idioma(at, "es")
-    assert not _botones(at) and not any(r.key == "vista_sentencia" for r in at.radio)
+    assert "TRANSLATED" not in _visible(at) and not any(r.key == "vista_sentencia" for r in at.radio)
 
 
-def test_traducir_muestra_la_version_inglesa_y_permite_volver_al_original(ollama):
+def test_traduce_perito_escritos_y_sentencia_y_permite_volver_al_original(ollama):
     at = _iniciar_demo(_app())
-    original = at.session_state["resultado"]["estado"]["sentencia"]
-    assert "TRANSLATED" not in _visible(at)
-    at = _botones(at)[0].click().run()
+    estado = at.session_state["resultado"]["estado"]
+    original = estado["sentencia"]
+    visible = _visible(at)
     assert not at.exception, at.exception
-    assert "TRANSLATED" in _visible(at)
-    assert any("Automatic translation by a local model" in i.value and "Spanish original" in i.value for i in at.info)
-    assert any(m.value == "GUILTY" for m in at.metric)  # el fallo no cambia
-    assert not _botones(at)
+    assert "TRANSLATED" in visible
+    assert f"TRANSLATED {estado['informe_pericial'].hechos[0]}" in visible  # informe del Perito
+    assert f"TRANSLATED {estado['escrito_fiscal'].pretension}" in visible  # escritos
+    assert any("Automatic translation by a local model" in c.value and "Spanish original" in c.value for c in at.caption)
+    assert any(m.value == "Guilty" for m in at.metric)  # el fallo no cambia
     n = len(ollama.peticiones)
     at.radio(key="vista_sentencia").set_value("orig").run()  # volver al original
     assert "TRANSLATED" not in _visible(at) and original.hechos_probados[0].descripcion in _visible(at)
-    # cambiar de idioma y volver no repite la traducción
     at = _elegir_idioma(at, "es")
     assert "TRANSLATED" not in _visible(at)
     at = _elegir_idioma(at, "en")
     at.radio(key="vista_sentencia").set_value("trad").run()
-    assert "TRANSLATED" in _visible(at) and len(ollama.peticiones) == n
+    assert "TRANSLATED" in _visible(at) and len(ollama.peticiones) == n  # no se repite la traducción
 
 
 def test_si_la_traduccion_falla_avisa_y_muestra_el_original(monkeypatch):
     monkeypatch.setattr(config, "OLLAMA_URL", "http://127.0.0.1:9")
     at = _iniciar_demo(_app())
     original = at.session_state["resultado"]["estado"]["sentencia"]
-    at = _botones(at)[0].click().run()
     assert not at.exception, at.exception
     assert any("Could not translate" in w.value for w in at.warning)
     assert original.hechos_probados[0].descripcion in _visible(at)

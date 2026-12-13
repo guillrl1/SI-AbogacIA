@@ -53,11 +53,11 @@ INFORME_PERICIAL = InformePericial(
         "El 15/03/2026 el móvil aparece en la mochila del acusado sin la tarjeta SIM.",
     ],
     evidencias=[
-        Evidencia(id="E1", tipo="TESTIFICAL", descripcion="La denunciante vio a un hombre con sudadera gris marcharse con prisa de la mesa contigua.", fuente="folio 2", favorece="ACUSACION"),
-        Evidencia(id="E2", tipo="TESTIFICAL", descripcion="El camarero identifica al acusado y confirma que llevaba sudadera gris.", fuente="folio 3", favorece="ACUSACION"),
-        Evidencia(id="E3", tipo="DOCUMENTAL", descripcion="La grabación muestra a un hombre con sudadera gris guardando un objeto; no se distingue el rostro.", fuente="folio 4", favorece="NEUTRA"),
-        Evidencia(id="E4", tipo="MATERIAL", descripcion="El móvil se halla en la mochila del acusado con la SIM retirada.", fuente="folio 5", favorece="ACUSACION"),
-        Evidencia(id="E5", tipo="TESTIFICAL", descripcion="El acusado afirma que encontró el móvil en la calle y pensaba devolverlo.", fuente="folio 6", favorece="DEFENSA"),
+        Evidencia(id="E1", tipo="TESTIFICAL", descripcion="La denunciante vio a un hombre con sudadera gris marcharse con prisa de la mesa contigua.", fuente="folio 2", favorece="ACUSACION", cita="un hombre con sudadera gris se sentó en la mesa contigua", cita_verificada=True),
+        Evidencia(id="E2", tipo="TESTIFICAL", descripcion="El camarero identifica al acusado y confirma que llevaba sudadera gris.", fuente="folio 3", favorece="ACUSACION", cita="esa tarde llevaba una sudadera gris", cita_verificada=True),
+        Evidencia(id="E3", tipo="DOCUMENTAL", descripcion="La grabación muestra a un hombre con sudadera gris guardando un objeto; no se distingue el rostro.", fuente="folio 4", favorece="NEUTRA", cita="no permite identificar el rostro", cita_verificada=True),
+        Evidencia(id="E4", tipo="MATERIAL", descripcion="El móvil se halla en la mochila del acusado con la SIM retirada.", fuente="folio 5", favorece="ACUSACION", cita="en la mochila del acusado, con la tarjeta SIM retirada", cita_verificada=True),
+        Evidencia(id="E5", tipo="TESTIFICAL", descripcion="El acusado afirma que encontró el móvil en la calle y pensaba devolverlo.", fuente="folio 6", favorece="DEFENSA", cita="encontró el móvil en el suelo de la calle", cita_verificada=True),
     ],
 )
 
