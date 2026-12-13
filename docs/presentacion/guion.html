@@ -40,7 +40,7 @@ code { font-family: "DejaVu Sans Mono", monospace; font-size: 9.5pt; background:
 <body>
 
 <h1>AbogacIA · Guion de la presentación</h1>
-<div class="sub">15 minutos: 10 de exposición (Marco, Manu y Guillermo, unos 3 min 20 s cada uno) y 5 de demostración (Guillermo y Manu)</div>
+<div class="sub">15 minutos: 10 de exposición (Marco, Manu y Guillermo, unos 3 min 20 s cada uno) y 5 de demostración (Guillermo y Manu, y Marco en el cierre)</div>
 
 <table>
 <thead><tr><th style="width:15%">Tiempo</th><th style="width:22%">Quién</th><th style="width:20%">Diapositivas</th><th>Contenido</th></tr></thead>
@@ -48,8 +48,8 @@ code { font-family: "DejaVu Sans Mono", monospace; font-size: 9.5pt; background:
 <tr><td>0:00 – 3:20</td><td>Marco</td><td>1, 2 y 3</td><td>Problema, arquitectura y verificación del Perito</td></tr>
 <tr><td>3:20 – 6:40</td><td>Manu</td><td>4, 5 y 6</td><td>Sesgos, trazabilidad y los diez casos</td></tr>
 <tr><td>6:40 – 10:00</td><td>Guillermo</td><td>7 y 8</td><td>Resultados y problemas</td></tr>
-<tr><td>10:00 – 14:40</td><td>Guillermo y Manu</td><td>Aplicación</td><td>Demostración en directo con el caso PA-412-2026</td></tr>
-<tr><td>14:40 – 15:00</td><td>Guillermo</td><td>9</td><td>Cierre y preguntas</td></tr>
+<tr><td>10:00 – 14:40</td><td>Guillermo, Manu y Marco</td><td>Aplicación</td><td>Demostración en directo con el caso PA-412-2026 (Marco, desde la sentencia)</td></tr>
+<tr><td>14:40 – 15:00</td><td>Marco</td><td>9</td><td>Cierre y preguntas</td></tr>
 </tbody>
 </table>
 <p class="acot">Cada bloque tiene unas 450 palabras, lo que se dice en unos 3 minutos y 20 segundos a ritmo tranquilo. No hace falta leerlo literalmente: es mejor aprenderse las ideas y las cifras y contarlo con palabras propias.</p>
@@ -122,7 +122,7 @@ code { font-family: "DejaVu Sans Mono", monospace; font-size: 9.5pt; background:
 <div class="caja"><p><strong>La diapositiva 8 está vacía.</strong> Propuesta de contenido, una línea por problema: «Código Penal del BOE: bis, ter, derogados y notas de reforma» · «Modelos gratuitos: lentitud en local y límites de Groq» · «Errores que el Validador no ve: una confesión inventada (BM-10)».</p></div>
 
 <!-- ============================== DEMO ============================== -->
-<h2><span class="quien">Demostración</span> · Guillermo y Manu <span class="t">10:00 – 14:40</span></h2>
+<h2><span class="quien">Demostración</span> · Guillermo, Manu y Marco <span class="t">10:00 – 14:40</span></h2>
 
 <div class="caja">
 <p><strong>Antes de empezar la exposición</strong> (Manu, en el portátil que se conecta al proyector):</p>
@@ -142,9 +142,9 @@ code { font-family: "DejaVu Sans Mono", monospace; font-size: 9.5pt; background:
 <tr><td>10:40</td><td>Manu</td><td><span class="acot">Pulsa «Iniciar juicio».</span><br>«Le damos a iniciar. Primero trabaja el Perito: aquí aparecen los hechos y las once pruebas, cada una con su cita literal y su folio. Fijaos en la E7: su cita no aparece tal cual en el folio 7, así que el código la marca como no verificada. Es lo que contaba Marco antes.»</td></tr>
 <tr><td>11:30</td><td>Guillermo</td><td>«Ahora entran Fiscal y Defensa a la vez, en estas dos columnas. Antes de escribir, cada uno ha consultado el Código Penal: debajo de cada escrito veis qué buscó. Y como hemos activado la réplica, cada parte responde además a la otra. La Fiscalía pide cuatro años porque dice que el arma era una navaja, y la Defensa pide la absolución porque la víctima no le vio la cara al autor.»</td></tr>
 <tr><td>12:10</td><td>Manu</td><td><span class="acot">Baja hasta la sección «Verificación» y abre los intentos.</span><br>«Aquí está lo interesante. El primer escrito de la Fiscalía cita una prueba E12 y un artículo 242 bis, y ninguno de los dos existe: el Validador lo devuelve y veis el argumento tachado con el motivo. En el segundo intento ya está bien. La Defensa lo hace peor: tiene un argumento sin ninguna cita y otro que se apoya en una prueba E13 que no existe. En los siguientes intentos sigue citando la E13, así que al agotar los reintentos se eliminan los argumentos que no se pueden verificar. Al Juez solo le llega lo verificado.»</td></tr>
-<tr><td>13:10</td><td>Guillermo</td><td><span class="acot">Sube a la «Propuesta de sentencia».</span><br>«Y esta es la sentencia. Culpable, con confianza alta y sin aplicar el <em>in dubio</em>, pero no le da la razón del todo a la Fiscalía: como no se encontró ninguna navaja y la cámara no muestra el objeto, no da por probado que fuera un arma, descarta la agravante y deja la pena en dos años y seis meses en lugar de cuatro. Fijaos en que también dice qué hechos no considera probados y por qué, y en cada fundamento indica si el artículo citado está verificado en el Código Penal.»</td></tr>
-<tr><td>14:05</td><td>Manu</td><td><span class="acot">Pulsa «Descargar PDF» y abre el archivo.</span><br>«Por último, todo se puede descargar en PDF: la sentencia y, como anexo, las pruebas, los dos escritos y el rastro de verificación con los argumentos rechazados.»</td></tr>
-<tr><td>14:40</td><td>Guillermo</td><td><span class="acot">Vuelve a la diapositiva 9.</span><br>«Esto es AbogacIA. Muchas gracias por vuestra atención. ¿Tenéis alguna pregunta?»</td></tr>
+<tr><td>13:10</td><td>Marco</td><td><span class="acot">Sube a la «Propuesta de sentencia».</span><br>«Y esta es la sentencia. Culpable, con confianza alta y sin aplicar el <em>in dubio</em>, pero no le da la razón del todo a la Fiscalía: como no se encontró ninguna navaja y la cámara no muestra el objeto, no da por probado que fuera un arma, descarta la agravante y deja la pena en dos años y seis meses en lugar de cuatro. Fijaos en que también dice qué hechos no considera probados y por qué, y en cada fundamento indica si el artículo citado está verificado en el Código Penal.»</td></tr>
+<tr><td>14:05</td><td>Marco</td><td><span class="acot">Pulsa «Descargar PDF» y abre el archivo.</span><br>«Por último, todo se puede descargar en PDF: la sentencia y, como anexo, las pruebas, los dos escritos y el rastro de verificación con los argumentos rechazados.»</td></tr>
+<tr><td>14:40</td><td>Marco</td><td><span class="acot">Vuelve a la diapositiva 9.</span><br>«Esto es AbogacIA. Muchas gracias por vuestra atención. ¿Tenéis alguna pregunta?»</td></tr>
 </tbody>
 </table>
 
