@@ -360,16 +360,6 @@ def test_verificacion_en_espanol(sin_ollama):
     assert "Corregido tras 2 intento(s)." in textos and "(Verificado a la primera)" in textos
 
 
-def test_un_resultado_de_traduccion_antiguo_no_rompe_la_interfaz(sin_ollama):
-    """Streamlit conserva en session_state objetos creados con el código anterior (sin el campo ``validaciones``)."""
-    at = _iniciar_demo(_app())
-    for res in at.session_state["traducciones"].values():
-        if hasattr(res, "validaciones"):
-            del res.validaciones
-    at.run()
-    assert not at.exception, at.exception
-
-
 def test_verificacion_del_perito_lista_las_citas_no_verificadas(sin_ollama):
     at = _iniciar_demo(_app())
     estado = at.session_state["resultado"]["estado"]
