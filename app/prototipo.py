@@ -27,7 +27,7 @@ import streamlit as st
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from abogacia import config, demo, demo_clase  # noqa: E402
+from abogacia import config, demo, demo_clase, demo_clase_en  # noqa: E402
 from abogacia.benchmark import cargar_casos  # noqa: E402
 from abogacia.evaluacion import SIN_MEDIR, cargar_resultados, proveedor  # noqa: E402
 from abogacia.exportar import sentencia_a_pdf  # noqa: E402
@@ -423,7 +423,8 @@ def _pintar_sentencia(original: SentenciaJudicial, estado: dict, stats: dict) ->
     lineas.append(original.aviso if idioma() == "es" else t("aviso_sentencia"))
     if idioma() == "en":
         lineas.append(t("nota_razonamiento"))
-        lineas.append(t("trad.pie", motor=etiqueta_motor()))
+        motor = t("trad.motor_clase") if original.id_caso == demo_clase.ID_CASO else etiqueta_motor()
+        lineas.append(t("trad.pie", motor=motor))
     st.html('<div class="pie-hoja">' + "".join(f"<p>{esc(x)}</p>" for x in lineas) + "</div>")
 
     if stats:
@@ -464,6 +465,9 @@ with st.sidebar:
                                label_visibility="collapsed")
         if elegido == CASO_CLASE:
             expediente_texto, id_caso, es_clase = demo_clase.EXPEDIENTE, demo_clase.ID_CASO, True
+            # Traducción al inglés ya hecha: la caché la sirve sin llamar a ningún traductor (funciona sin internet).
+            _cache_trad().update(demo_clase_en.TRADUCCIONES)
+            st.session_state.pop("trad_avisos", None)  # los avisos que hubiera eran de otros textos
         elif elegido == CASO_DEMO or elegido not in casos:  # valor obsoleto al cambiar de idioma: caer a la demo
             expediente_texto, id_caso = demo.EXPEDIENTE, demo.ID_CASO
         else:

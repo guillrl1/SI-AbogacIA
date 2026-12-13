@@ -163,3 +163,62 @@ def test_el_caso_sigue_en_la_lista_detras_de_los_existentes(sin_ollama):
     at = AppTest.from_file(APP, default_timeout=60).run()
     opciones = at.sidebar.selectbox(key="caso").options
     assert opciones[0] == "Demo case (EXP-2026-882)" and opciones[-1] == dc.ETIQUETA
+
+
+# --- Traducción al inglés sin conexión ------------------------------------------------------
+
+from abogacia import demo_clase_en as en  # noqa: E402
+
+
+def _todos_los_textos() -> set[str]:
+    """Todo el español que la interfaz puede pintar de este caso, con cualquier combinación de interruptores."""
+    textos = set(en.parrafos(preparar_expediente(dc.EXPEDIENTE).texto))
+    informe = dc.INFORME_PERICIAL
+    textos |= {*informe.hechos, *informe.avisos}
+    for e in informe.evidencias:
+        textos |= {e.descripcion, e.cita, e.fuente}
+    for reintentos in (0, 1, 2):
+        for replica in (False, True):
+            for usar_validador in (False, True):
+                estado, validaciones = _ejecutar(reintentos, replica, usar_validador)
+                for escrito in [estado["escrito_fiscal"], estado["escrito_defensa"], *(v.escrito for v in validaciones)]:
+                    textos |= {escrito.pretension, escrito.pena_solicitada, *(a.texto for a in escrito.argumentos)}
+                for lista in estado["consultas_legales"].values():
+                    textos |= set(lista)
+    s = dc.SENTENCIA
+    v = s.valoracion_argumentos
+    textos |= {s.pena_impuesta, *(h.descripcion for h in s.hechos_probados),
+               *(x for h in s.hechos_no_probados for x in (h.descripcion, h.motivo)), *(f.texto for f in s.fundamentos_de_derecho),
+               *v.fiscal_aceptados, *v.fiscal_rechazados, *v.defensa_aceptados, *v.defensa_rechazados}
+    return {x for x in textos if x}
+
+
+def test_hay_traduccion_para_todo_lo_que_se_pinta():
+    faltan = _todos_los_textos() - set(en.TRADUCCIONES)
+    assert not faltan, sorted(faltan)
+
+
+def test_la_traduccion_conserva_ids_y_cifras():
+    for es, ingles in en.TRADUCCIONES.items():
+        for patron in (r"\bE\d+\b", r"\bart_\w+", r"\d+"):
+            assert sorted(re.findall(patron, es)) == sorted(re.findall(patron, ingles)), (es, ingles)
+
+
+def test_en_ingles_se_ve_traducido_sin_internet_ni_avisos(sin_ollama):
+    at = _ejecutar_en_app("en", "demo")
+    assert not at.exception, at.exception
+    assert not any("translate" in w.value.lower() for w in at.warning), [w.value for w in at.warning]
+    html = _html(at)
+    pantalla = html + " ".join(m.value for m in at.markdown) + " ".join(str(x.value) for x in at.text)
+    assert "give me the bag or I'll stab you" in pantalla  # escritos, sentencia y expediente en inglés
+    assert "translation prepared in advance" in html
+    for espanol in ("dame el bolso", "Hechos probados", "La autoría resulta", "Folio 2. Declaración"):
+        assert espanol not in pantalla, espanol
+
+
+def test_la_traduccion_no_afecta_a_la_demo_antigua(sin_ollama):
+    at = AppTest.from_file(APP, default_timeout=60).run()
+    at.sidebar.radio(key="modo").set_value("demo").run()
+    at = at.sidebar.button(key="iniciar").click().run()
+    assert not at.exception, at.exception
+    assert "translation prepared in advance" not in _html(at)
