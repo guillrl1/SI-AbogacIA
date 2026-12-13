@@ -308,3 +308,79 @@ def test_el_motor_por_defecto_sigue_siendo_el_local(monkeypatch):
     assert traduccion.etiqueta_motor("gemma3:4b") == "gemma3:4b"
     monkeypatch.setenv("TRADUCCION_MOTOR", "deepl")
     assert traduccion.etiqueta_motor("gemma3:4b") == "DeepL"
+
+
+# --- traducir_textos: la capa de presentación (13-12) ---------------------------------------
+# Traduce textos sueltos justo antes de pintarlos. El estado del juicio no se toca nunca.
+
+
+def _motor_falso(monkeypatch, respuesta):
+    """Sustituye el único punto de salida del módulo; devuelve la lista de lotes que recibió."""
+    from abogacia import traduccion
+
+    lotes = []
+
+    def _pedir(backend, modelo, textos):
+        lotes.append(list(textos))
+        return respuesta(textos)
+
+    monkeypatch.setattr(traduccion, "_pedir", _pedir)
+    return lotes
+
+
+def test_traducir_textos_devuelve_un_mapa_y_se_usa_como_funcion(monkeypatch):
+    from abogacia.traduccion import traducir_textos
+
+    _motor_falso(monkeypatch, lambda ts: [f"EN:{t}" for t in ts])
+    t = traducir_textos(["Hechos probados", "Fundamentos"])
+    assert t("Hechos probados") == "EN:Hechos probados"
+    assert t.traducidos == 2
+
+
+def test_un_texto_repetido_se_manda_una_sola_vez(monkeypatch):
+    from abogacia.traduccion import traducir_textos
+
+    lotes = _motor_falso(monkeypatch, lambda ts: [f"EN:{t}" for t in ts])
+    traducir_textos(["hurto", "hurto", "robo", "hurto"])
+    assert sorted(lotes[0]) == ["hurto", "robo"]
+
+
+def test_lo_que_no_se_conoce_se_devuelve_tal_cual(monkeypatch):
+    from abogacia.traduccion import traducir_textos
+
+    _motor_falso(monkeypatch, lambda ts: [f"EN:{t}" for t in ts])
+    t = traducir_textos(["uno"])
+    assert t("algo que nadie tradujo") == "algo que nadie tradujo"
+    assert t("") == "" and t(None) is None
+
+
+def test_una_traduccion_que_pierde_un_id_se_queda_en_espanol(monkeypatch):
+    from abogacia.traduccion import traducir_textos
+
+    _motor_falso(monkeypatch, lambda ts: ["The defendant took the phone."])  # se come el E1
+    original = "El acusado tomó el móvil (E1)."
+    t = traducir_textos([original])
+    assert t(original) == original
+    assert t.codigo == "ids"
+
+
+def test_si_el_motor_falla_se_muestra_todo_en_espanol(monkeypatch):
+    from abogacia.traduccion import traducir_textos
+
+    _motor_falso(monkeypatch, lambda ts: None)
+    t = traducir_textos(["Hechos probados"])
+    assert t("Hechos probados") == "Hechos probados"
+    assert t.traducidos == 0 and t.avisos
+
+
+def test_con_la_traduccion_desactivada_no_se_llama_al_motor(monkeypatch):
+    from abogacia import traduccion
+
+    monkeypatch.setenv("TRADUCCION_ACTIVA", "0")
+
+    def _no(*a, **k):  # pragma: no cover
+        raise AssertionError("no debería llamarse")
+
+    monkeypatch.setattr(traduccion, "_pedir", _no)
+    t = traduccion.traducir_textos(["Hechos probados"])
+    assert t("Hechos probados") == "Hechos probados" and t.codigo == "desactivada"

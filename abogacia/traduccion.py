@@ -404,6 +404,40 @@ def _traducir_lista(backend: OllamaBackend, modelo: str, textos: list[str]):
     return finales, n, conservados, avisos, codigo
 
 
+@dataclass
+class ResultadoTextos:
+    """Lo que hay que mostrar para cada texto original. No modifica nada del dominio."""
+
+    mapa: dict          # original -> lo que se pinta (traducido, o el propio original si no se pudo)
+    traducidos: int = 0
+    avisos: list = field(default_factory=list)
+    codigo: str = ""
+
+    def __call__(self, texto):
+        """``t(texto)`` devuelve lo que se muestra; si no se conoce, el original."""
+        return self.mapa.get(texto, texto) if texto else texto
+
+
+def traducir_textos(
+    textos, modelo: Optional[str] = None, backend: Optional[OllamaBackend] = None
+) -> ResultadoTextos:
+    """Traduce textos sueltos **para mostrarlos**: capa de presentación, no toca el estado del juicio.
+
+    Devuelve un mapa original -> texto a pintar. Los repetidos se mandan una sola vez y los que
+    pierden un identificador o una cifra se quedan en español, como en el resto del módulo.
+    """
+    unicos = list(dict.fromkeys(t for t in textos if t and t.strip()))
+    if not unicos:
+        return ResultadoTextos(mapa={})
+    if not traduccion_activa():
+        return ResultadoTextos(mapa={t: t for t in unicos}, codigo="desactivada",
+                               avisos=["La traducción está desactivada (TRADUCCION_ACTIVA=0)."])
+    modelo = modelo or modelo_traduccion()
+    backend = backend or OllamaBackend(url=config.OLLAMA_URL)
+    finales, n, _conservados, avisos, codigo = _traducir_lista(backend, modelo, unicos)
+    return ResultadoTextos(mapa=dict(zip(unicos, finales)), traducidos=n, avisos=avisos, codigo=codigo)
+
+
 def traducir_estado(estado: dict, modelo: Optional[str] = None, backend: Optional[OllamaBackend] = None) -> ResultadoTraduccionEstado:
     """Copia de ``informe_pericial``, ``escrito_fiscal``, ``escrito_defensa``, ``consultas_legales`` y ``sentencia`` con los
     textos en inglés. No modifica nada del estado ni lanza excepciones. Va siempre a Ollama local."""
