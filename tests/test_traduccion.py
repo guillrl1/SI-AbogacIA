@@ -58,7 +58,8 @@ def test_traduce_y_conserva_ids_fallo_y_citas(monkeypatch):
     assert s.hechos_probados[0].descripcion.startswith("El acusado")  # la original no se toca
 
 
-def test_un_texto_que_pierde_un_id_se_queda_en_espanol(monkeypatch):
+def test_un_texto_que_pierde_un_id_avisa_pero_se_muestra_igual(monkeypatch):
+    """Se avisa, no se descarta: dejarlo en español sería enseñar español en la pantalla inglesa."""
     def responder(payload):
         return json.dumps({"traducciones": [x.replace("E1, E2", "the evidence") if "E1" in x else f"EN: {x}"
                                             for x in textos_de(payload)]})
@@ -68,9 +69,10 @@ def test_un_texto_que_pierde_un_id_se_queda_en_espanol(monkeypatch):
         monkeypatch.setattr(config, "OLLAMA_URL", srv.url)
         r = traducir_sentencia(s)
     assert r.traducida and r.codigo == "ids" and r.avisos
-    assert r.sentencia.hechos_probados[0].descripcion == s.hechos_probados[0].descripcion
+    assert r.sentencia.hechos_probados[0].descripcion != s.hechos_probados[0].descripcion
+    assert "the evidence" in r.sentencia.hechos_probados[0].descripcion
     assert r.sentencia.fundamentos_de_derecho[0].texto.startswith("EN: ")
-    assert s.hechos_probados[0].descripcion in r.textos_conservados
+    assert s.hechos_probados[0].descripcion not in r.textos_conservados
 
 
 def test_conserva_ids_detecta_ids_y_numeros():
@@ -337,14 +339,14 @@ def test_lo_que_no_se_conoce_se_devuelve_tal_cual(monkeypatch):
     assert t("") == "" and t(None) is None
 
 
-def test_una_traduccion_que_pierde_un_id_se_queda_en_espanol(monkeypatch):
+def test_una_traduccion_que_pierde_un_id_se_muestra_con_aviso(monkeypatch):
     from abogacia.traduccion import traducir_textos
 
     _motor_falso(monkeypatch, lambda ts: ["The defendant took the phone."])  # se come el E1
     original = "El acusado tomó el móvil (E1)."
     t = traducir_textos([original])
-    assert t(original) == original
-    assert t.codigo == "ids"
+    assert t(original) == "The defendant took the phone."
+    assert t.codigo == "ids"  # se avisa de que la cita ha perdido el identificador
 
 
 def test_si_el_motor_falla_se_muestra_todo_en_espanol(monkeypatch):

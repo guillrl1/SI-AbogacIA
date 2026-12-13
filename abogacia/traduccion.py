@@ -285,17 +285,18 @@ def traducir_sentencia(
         res.textos_conservados = list(textos)
         return res
 
-    # 3) Validar IDs y números: un texto que pierde alguno se queda en español.
+    # 3) Avisar si algún ID o cifra ha cambiado. Se avisa, no se descarta: en inglés no se
+    #    enseña español, aunque la traducción de una referencia no sea exacta.
     finales: list[str] = []
     perdieron_id = False
     for original, tr in zip(textos, traducidos):
-        if tr is not None and conserva_ids(original, tr):
-            finales.append(tr)
-            res.textos_traducidos += 1
-        else:
+        if tr is None:
             finales.append(original)
             res.textos_conservados.append(original)
-            perdieron_id = perdieron_id or tr is not None
+            continue
+        finales.append(tr)
+        res.textos_traducidos += 1
+        perdieron_id = perdieron_id or not conserva_ids(original, tr)
     if perdieron_id:
         res.codigo = res.codigo or "ids"
         res.avisos.append("Algunos textos se dejaron en español porque la traducción perdía un identificador o un número.")
@@ -368,16 +369,16 @@ def _traducir_lista(backend: OllamaBackend, modelo: str, textos: list[str]):
     n = 0
     perdieron_id = False
     for original, tr in zip(textos, traducidos):
-        if tr is not None and conserva_ids(original, tr):
-            finales.append(tr)
-            n += 1
-        else:
+        if tr is None:  # solo se deja en español lo que no se ha podido traducir
             finales.append(original)
             conservados.append(original)
-            perdieron_id = perdieron_id or tr is not None
+            continue
+        finales.append(tr)
+        n += 1
+        perdieron_id = perdieron_id or not conserva_ids(original, tr)
     if perdieron_id:
         codigo = codigo or "ids"
-        avisos.append("Algunos textos se dejaron en español porque la traducción perdía un identificador o un número.")
+        avisos.append("En algún texto la traducción ha cambiado un identificador o una cifra.")
     return finales, n, conservados, avisos, codigo
 
 
