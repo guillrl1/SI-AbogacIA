@@ -27,12 +27,14 @@ function paginasDeTitulos(pdf, claves) {
 (async () => {
   const src = url.pathToFileURL(path.resolve(process.argv[2])).href;
   const salida = process.argv[3];
-  const pie = '<div style="width:100%;font-family:serif;font-size:8.5pt;color:#57048b;padding:0 2.3cm;display:flex;justify-content:space-between"><span>AbogacIA · Informe del proyecto</span><span><span class="pageNumber"></span> / <span class="totalPages"></span></span></div>';
+  const pie = '<div style="width:100%;font-family:serif;font-size:8.5pt;color:#57048b;padding:0 2.3cm;display:flex;justify-content:space-between"><span class="title"></span><span><span class="pageNumber"></span> / <span class="totalPages"></span></span></div>';
   const opciones = { format: 'A4', printBackground: true, displayHeaderFooter: true, headerTemplate: '<span></span>',
                      footerTemplate: pie, preferCSSPageSize: true };
   const b = await chromium.launch(); const pg = await b.newPage();
   await pg.goto(src, { waitUntil: 'networkidle' });
   await pg.evaluate(() => document.fonts.ready);
+  const conIndice = await pg.evaluate(() => typeof window.clavesIndice === 'function');
+  if (!conIndice) { await pg.pdf({ ...opciones, path: salida }); await b.close(); return; }
   await pg.evaluate(() => window.ponerPaginas(window.clavesIndice().map(() => '00')));  // reserva el ancho
   const tmp = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'informe-')), 'borrador.pdf');
   await pg.pdf({ ...opciones, path: tmp });
