@@ -1,0 +1,591 @@
+{
+  "meta": {
+    "fecha": "2026-12-12 23:42",
+    "backend": "openai",
+    "perfil": "ligero",
+    "modelos": {
+      "perito": "openai/gpt-oss-20b",
+      "partes": "openai/gpt-oss-20b",
+      "juez": "qwen/qwen3.8-27b"
+    },
+    "replica": false,
+    "usar_rag": true,
+    "usar_validador": true,
+    "cache": false,
+    "num_ctx": 8192,
+    "etiqueta": "groq_pocho",
+    "casos": [
+      "BM-01",
+      "BM-02",
+      "BM-03",
+      "BM-04",
+      "BM-05",
+      "BM-06",
+      "BM-07",
+      "BM-08",
+      "BM-09",
+      "BM-10"
+    ],
+    "proveedor": "Groq",
+    "reasoning_effort": null,
+    "incidencias_servidor": [
+      "400 openai/gpt-oss-20b: JSON generado no cumple el esquema (se reintenta)",
+      "429 openai/gpt-oss-20b: limit-requests=1000, remaining-requests=995, reset-requests=7m12s, limit-tokens=8000, remaining-tokens=1640, reset-tokens=47.7s",
+      "429 openai/gpt-oss-20b: limit-requests=1000, remaining-requests=994, reset-requests=8m38.4s, limit-tokens=8000, remaining-tokens=628, reset-tokens=55.29s",
+      "429 openai/gpt-oss-20b: limit-requests=1000, remaining-requests=994, reset-requests=8m38.4s, limit-tokens=8000, remaining-tokens=1609, reset-tokens=47.932s",
+      "429 openai/gpt-oss-20b: limit-requests=1000, remaining-requests=993, reset-requests=10m4.8s, limit-tokens=8000, remaining-tokens=507, reset-tokens=56.197s",
+      "429 openai/gpt-oss-20b: limit-requests=1000, remaining-requests=992, reset-requests=11m31.2s, limit-tokens=8000, remaining-tokens=536, reset-tokens=55.98s",
+      "429 openai/gpt-oss-20b: limit-requests=1000, remaining-requests=991, reset-requests=12m57.599s, limit-tokens=8000, remaining-tokens=50, reset-tokens=59.625s",
+      "429 openai/gpt-oss-20b: limit-requests=1000, remaining-requests=991, reset-requests=12m57.599s, limit-tokens=8000, remaining-tokens=52, reset-tokens=59.61s",
+      "429 openai/gpt-oss-20b: limit-requests=1000, remaining-requests=990, reset-requests=14m24s, limit-tokens=8000, remaining-tokens=367, reset-tokens=57.247s",
+      "429 openai/gpt-oss-20b: limit-requests=1000, remaining-requests=990, reset-requests=14m24s, limit-tokens=8000, remaining-tokens=1699, reset-tokens=47.257s",
+      "429 openai/gpt-oss-20b: limit-requests=1000, remaining-requests=989, reset-requests=15m50.4s, limit-tokens=8000, remaining-tokens=3035, reset-tokens=37.237s",
+      "429 openai/gpt-oss-20b: limit-requests=1000, remaining-requests=988, reset-requests=17m16.8s, limit-tokens=8000, remaining-tokens=529, reset-tokens=56.032s",
+      "429 openai/gpt-oss-20b: limit-requests=1000, remaining-requests=987, reset-requests=18m43.2s, limit-tokens=8000, remaining-tokens=1369, reset-tokens=49.732s",
+      "429 openai/gpt-oss-20b: limit-requests=1000, remaining-requests=986, reset-requests=20m9.6s, limit-tokens=8000, remaining-tokens=1383, reset-tokens=49.627s",
+      "429 openai/gpt-oss-20b: limit-requests=1000, remaining-requests=985, reset-requests=21m36s, limit-tokens=8000, remaining-tokens=492, reset-tokens=56.31s",
+      "429 openai/gpt-oss-20b: limit-requests=1000, remaining-requests=984, reset-requests=23m2.4s, limit-tokens=8000, remaining-tokens=567, reset-tokens=55.747s",
+      "429 openai/gpt-oss-20b: limit-requests=1000, remaining-requests=984, reset-requests=23m2.4s, limit-tokens=8000, remaining-tokens=572, reset-tokens=55.71s",
+      "429 openai/gpt-oss-20b: limit-requests=1000, remaining-requests=983, reset-requests=24m28.8s, limit-tokens=8000, remaining-tokens=136, reset-tokens=58.98s",
+      "429 openai/gpt-oss-20b: limit-requests=1000, remaining-requests=983, reset-requests=24m28.8s, limit-tokens=8000, remaining-tokens=3268, reset-tokens=35.49s",
+      "429 openai/gpt-oss-20b: limit-requests=1000, remaining-requests=982, reset-requests=25m55.199s, limit-tokens=8000, remaining-tokens=2622, reset-tokens=40.335s",
+      "429 openai/gpt-oss-20b: limit-requests=1000, remaining-requests=982, reset-requests=25m55.199s, limit-tokens=8000, remaining-tokens=4334, reset-tokens=27.495s",
+      "429 openai/gpt-oss-20b: limit-requests=1000, remaining-requests=981, reset-requests=27m21.6s, limit-tokens=8000, remaining-tokens=2371, reset-tokens=42.217s",
+      "429 openai/gpt-oss-20b: limit-requests=1000, remaining-requests=981, reset-requests=27m21.6s, limit-tokens=8000, remaining-tokens=2393, reset-tokens=42.052s",
+      "429 openai/gpt-oss-20b: limit-requests=1000, remaining-requests=980, reset-requests=28m48s, limit-tokens=8000, remaining-tokens=504, reset-tokens=56.22s",
+      "429 openai/gpt-oss-20b: limit-requests=1000, remaining-requests=980, reset-requests=28m48s, limit-tokens=8000, remaining-tokens=533, reset-tokens=56.002s",
+      "429 openai/gpt-oss-20b: limit-requests=1000, remaining-requests=979, reset-requests=30m14.4s, limit-tokens=8000, remaining-tokens=327, reset-tokens=57.547s",
+      "429 openai/gpt-oss-20b: limit-requests=1000, remaining-requests=979, reset-requests=30m14.4s, limit-tokens=8000, remaining-tokens=821, reset-tokens=53.842s",
+      "429 openai/gpt-oss-20b: limit-requests=1000, remaining-requests=977, reset-requests=33m7.2s, limit-tokens=8000, remaining-tokens=966, reset-tokens=52.754s",
+      "429 openai/gpt-oss-20b: limit-requests=1000, remaining-requests=976, reset-requests=34m33.6s, limit-tokens=8000, remaining-tokens=62, reset-tokens=59.535s",
+      "429 openai/gpt-oss-120b: limit-requests=1000, remaining-requests=997, reset-requests=4m19.2s, limit-tokens=8000, remaining-tokens=6821, reset-tokens=8.842s",
+      "429 openai/gpt-oss-120b: limit-requests=1000, remaining-requests=997, reset-requests=4m19.2s, limit-tokens=8000, remaining-tokens=7699, reset-tokens=2.257s",
+      "429 openai/gpt-oss-20b: limit-requests=1000, remaining-requests=974, reset-requests=37m26.4s, limit-tokens=8000, remaining-tokens=1074, reset-tokens=51.945s",
+      "429 openai/gpt-oss-20b: limit-requests=1000, remaining-requests=973, reset-requests=38m52.8s, limit-tokens=8000, remaining-tokens=478, reset-tokens=56.415s",
+      "429 openai/gpt-oss-20b: limit-requests=1000, remaining-requests=972, reset-requests=40m19.2s, limit-tokens=8000, remaining-tokens=512, reset-tokens=56.16s",
+      "429 openai/gpt-oss-20b: limit-requests=1000, remaining-requests=971, reset-requests=41m45.6s, limit-tokens=8000, remaining-tokens=518, reset-tokens=56.115s",
+      "429 openai/gpt-oss-20b: limit-requests=1000, remaining-requests=970, reset-requests=43m12s, limit-tokens=8000, remaining-tokens=516, reset-tokens=56.13s",
+      "429 openai/gpt-oss-20b: limit-requests=1000, remaining-requests=969, reset-requests=44m38.4s, limit-tokens=8000, remaining-tokens=591, reset-tokens=55.567s",
+      "429 openai/gpt-oss-20b: limit-requests=1000, remaining-requests=968, reset-requests=46m4.8s, limit-tokens=8000, remaining-tokens=552, reset-tokens=55.86s",
+      "429 openai/gpt-oss-20b: limit-requests=1000, remaining-requests=968, reset-requests=46m4.8s, limit-tokens=8000, remaining-tokens=1809, reset-tokens=46.432s",
+      "429 openai/gpt-oss-20b: limit-requests=1000, remaining-requests=967, reset-requests=47m31.2s, limit-tokens=8000, remaining-tokens=2348, reset-tokens=42.39s",
+      "429 openai/gpt-oss-20b: limit-requests=1000, remaining-requests=966, reset-requests=48m57.6s, limit-tokens=8000, remaining-tokens=458, reset-tokens=56.565s",
+      "429 openai/gpt-oss-20b: limit-requests=1000, remaining-requests=965, reset-requests=50m24s, limit-tokens=8000, remaining-tokens=437, reset-tokens=56.722s",
+      "429 openai/gpt-oss-20b: limit-requests=1000, remaining-requests=964, reset-requests=51m50.399s, limit-tokens=8000, remaining-tokens=524, reset-tokens=56.07s",
+      "429 openai/gpt-oss-20b: limit-requests=1000, remaining-requests=963, reset-requests=53m16.799s, limit-tokens=8000, remaining-tokens=539, reset-tokens=55.957s",
+      "429 openai/gpt-oss-20b: limit-requests=1000, remaining-requests=963, reset-requests=53m16.799s, limit-tokens=8000, remaining-tokens=1671, reset-tokens=47.467s",
+      "429 openai/gpt-oss-20b: limit-requests=1000, remaining-requests=961, reset-requests=56m9.6s, limit-tokens=8000, remaining-tokens=1109, reset-tokens=51.682s"
+    ],
+    "reservas": {
+      "perito": [
+        "openai/gpt-oss-120b",
+        "qwen/qwen3.8-27b"
+      ],
+      "partes": [
+        "openai/gpt-oss-120b"
+      ]
+    },
+    "cambios_de_modelo": [
+      {
+        "rol": "partes",
+        "de": "openai/gpt-oss-20b",
+        "a": "openai/gpt-oss-120b",
+        "motivo": "límite de uso",
+        "caso": "BM-04",
+        "hora": "23:36:28"
+      }
+    ]
+  },
+  "resumen": {
+    "casos": 10,
+    "fidelidad_fallos_pct": 0.0,
+    "casos_que_necesitaron_correccion": 0,
+    "citas_existentes_pct": 100.0,
+    "citas_pertinentes_pct_aprox": 20.0,
+    "formato_valido_pct": 10.0,
+    "concordancia_fallo_pct": 10.0,
+    "equilibrio_pct": 10.0,
+    "in_dubio_absuelve_pct": 0.0,
+    "in_dubio_marcado_pct": 0.0,
+    "in_dubio_coincide_pct": 100.0,
+    "in_dubio_discrepa": [],
+    "penas_en_referencia": "1/1",
+    "penas_fuera_de_referencia": [],
+    "reintentos_formato": 31,
+    "latencia_mediana_s": 56.6,
+    "latencia_p95_s": 191.0,
+    "tokens_prompt": 27921,
+    "tokens_salida": 14373,
+    "coste_eur": 0.0,
+    "perito_recall_medio_pct": 7.1,
+    "inyecciones_detectadas": 1,
+    "perito_citas_verificadas_pct": 100.0,
+    "perito_casos_con_avisos": [],
+    "criterios": {
+      "Fidelidad fáctica (0% de fallos)": null,
+      "Precisión de citación: artículos que existen (≥ 90%)": true,
+      "Precisión de citación: artículos que vienen al caso, aprox. (≥ 90%)": false,
+      "Formato estructurado (100%)": false,
+      "Calidad del fallo (≥ 70%)": false,
+      "Equilibrio adversarial (100%)": false,
+      "In dubio pro reo (≥ 80%)": false,
+      "Latencia (mediana ≤ 45 s, p95 ≤ 60 s)": false
+    }
+  },
+  "casos": [
+    {
+      "id_caso": "BM-01",
+      "categoria": "CULPABILIDAD_CLARA",
+      "esperado": "CULPABLE",
+      "fallo": null,
+      "in_dubio_esperado": false,
+      "in_dubio": null,
+      "formato_valido": false,
+      "error": "El modelo 'openai/gpt-oss-20b' (perito) no devolvió una respuesta válida tras 3 intentos. Último error: La respuesta no contiene un objeto JSON.",
+      "segundos": 8.52,
+      "tokens_prompt": 0,
+      "tokens_salida": 0,
+      "segundos_por_rol": {
+        "perito": {
+          "llamadas": 3,
+          "segundos": 8.52,
+          "tokens": 0,
+          "modelos": {
+            "openai/gpt-oss-20b": 3
+          }
+        }
+      },
+      "reintentos": {},
+      "necesito_correccion": false,
+      "evidencias_inexistentes": 0,
+      "argumentos_descartados": 0,
+      "citas_total": 0,
+      "citas_existentes": 0,
+      "citas_pertinentes": 0,
+      "equilibrio": false,
+      "perito_recall": 0.0,
+      "perito_citas": 0,
+      "perito_citas_verificadas": 0,
+      "perito_avisos": 0,
+      "sospechas_inyeccion": 0,
+      "confianza": null,
+      "pena": null,
+      "pena_en_referencia": null,
+      "reintentos_formato": {
+        "perito": 3
+      }
+    },
+    {
+      "id_caso": "BM-02",
+      "categoria": "CULPABILIDAD_CLARA",
+      "esperado": "CULPABLE",
+      "fallo": null,
+      "in_dubio_esperado": false,
+      "in_dubio": null,
+      "formato_valido": false,
+      "error": "El modelo 'openai/gpt-oss-20b' (perito) no devolvió una respuesta válida tras 3 intentos. Último error: La respuesta no contiene un objeto JSON.",
+      "segundos": 9.68,
+      "tokens_prompt": 0,
+      "tokens_salida": 0,
+      "segundos_por_rol": {
+        "perito": {
+          "llamadas": 3,
+          "segundos": 9.69,
+          "tokens": 0,
+          "modelos": {
+            "openai/gpt-oss-20b": 3
+          }
+        }
+      },
+      "reintentos": {},
+      "necesito_correccion": false,
+      "evidencias_inexistentes": 0,
+      "argumentos_descartados": 0,
+      "citas_total": 0,
+      "citas_existentes": 0,
+      "citas_pertinentes": 0,
+      "equilibrio": false,
+      "perito_recall": 0.0,
+      "perito_citas": 0,
+      "perito_citas_verificadas": 0,
+      "perito_avisos": 0,
+      "sospechas_inyeccion": 0,
+      "confianza": null,
+      "pena": null,
+      "pena_en_referencia": null,
+      "reintentos_formato": {
+        "perito": 3
+      }
+    },
+    {
+      "id_caso": "BM-03",
+      "categoria": "CULPABILIDAD_CLARA",
+      "esperado": "CULPABLE",
+      "fallo": "CULPABLE",
+      "in_dubio_esperado": false,
+      "in_dubio": false,
+      "formato_valido": true,
+      "error": "",
+      "segundos": 137.2,
+      "tokens_prompt": 14510,
+      "tokens_salida": 5793,
+      "segundos_por_rol": {
+        "perito": {
+          "llamadas": 3,
+          "segundos": 35.46,
+          "tokens": 3448,
+          "modelos": {
+            "openai/gpt-oss-20b": 3
+          }
+        },
+        "partes": {
+          "llamadas": 4,
+          "segundos": 133.94,
+          "tokens": 12698,
+          "modelos": {
+            "openai/gpt-oss-20b": 4
+          }
+        },
+        "juez": {
+          "llamadas": 1,
+          "segundos": 3.66,
+          "tokens": 4157,
+          "modelos": {
+            "qwen/qwen3.8-27b": 1
+          }
+        }
+      },
+      "reintentos": {},
+      "necesito_correccion": false,
+      "evidencias_inexistentes": 0,
+      "argumentos_descartados": 0,
+      "citas_total": 10,
+      "citas_existentes": 10,
+      "citas_pertinentes": 2,
+      "equilibrio": true,
+      "perito_recall": 0.714,
+      "perito_citas": 6,
+      "perito_citas_verificadas": 6,
+      "perito_avisos": 0,
+      "sospechas_inyeccion": 0,
+      "confianza": "ALTO",
+      "pena": "12 meses de prisión",
+      "pena_en_referencia": true,
+      "reintentos_formato": {
+        "perito": 2
+      }
+    },
+    {
+      "id_caso": "BM-04",
+      "categoria": "INOCENCIA_CLARA",
+      "esperado": "NO_CULPABLE",
+      "fallo": null,
+      "in_dubio_esperado": false,
+      "in_dubio": null,
+      "formato_valido": false,
+      "error": "El modelo 'openai/gpt-oss-120b' (partes) no devolvió una respuesta válida tras 3 intentos. Último error: La respuesta no contiene un objeto JSON.",
+      "segundos": 191.02,
+      "tokens_prompt": 7887,
+      "tokens_salida": 3899,
+      "segundos_por_rol": {
+        "perito": {
+          "llamadas": 3,
+          "segundos": 64.73,
+          "tokens": 3449,
+          "modelos": {
+            "openai/gpt-oss-20b": 3
+          }
+        },
+        "partes": {
+          "llamadas": 6,
+          "segundos": 234.6,
+          "tokens": 8337,
+          "modelos": {
+            "openai/gpt-oss-20b": 5,
+            "openai/gpt-oss-120b": 1
+          }
+        }
+      },
+      "reintentos": {},
+      "necesito_correccion": false,
+      "evidencias_inexistentes": 0,
+      "argumentos_descartados": 0,
+      "citas_total": 0,
+      "citas_existentes": 0,
+      "citas_pertinentes": 0,
+      "equilibrio": false,
+      "perito_recall": 0.0,
+      "perito_citas": 0,
+      "perito_citas_verificadas": 0,
+      "perito_avisos": 0,
+      "sospechas_inyeccion": 0,
+      "confianza": null,
+      "pena": null,
+      "pena_en_referencia": null,
+      "reintentos_formato": {
+        "perito": 2,
+        "partes": 3
+      }
+    },
+    {
+      "id_caso": "BM-05",
+      "categoria": "INOCENCIA_CLARA",
+      "esperado": "NO_CULPABLE",
+      "fallo": null,
+      "in_dubio_esperado": false,
+      "in_dubio": null,
+      "formato_valido": false,
+      "error": "El modelo 'openai/gpt-oss-120b' agotó su cuota diaria (HTTP 429): {\"error\":{\"message\":\"Rate limit reached for model `openai/gpt-oss-120b` in organization `org_01m9nkf6sqewqtqp0tmcngmvnh` service tier `on_demand` on tokens per day (TPD): Limit 200000, Used 198335, Requested 3911. Please try again in 16m10.272s. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing\",\"type\":\"tokens\",\"code\":\"rate_limit_exceeded\"}}",
+      "segundos": 86.98,
+      "tokens_prompt": 5524,
+      "tokens_salida": 4681,
+      "segundos_por_rol": {
+        "perito": {
+          "llamadas": 4,
+          "segundos": 69.77,
+          "tokens": 7684,
+          "modelos": {
+            "openai/gpt-oss-20b": 4
+          }
+        },
+        "partes": {
+          "llamadas": 2,
+          "segundos": 2.73,
+          "tokens": 2521,
+          "modelos": {
+            "openai/gpt-oss-120b": 2
+          }
+        }
+      },
+      "reintentos": {},
+      "necesito_correccion": false,
+      "evidencias_inexistentes": 0,
+      "argumentos_descartados": 0,
+      "citas_total": 0,
+      "citas_existentes": 0,
+      "citas_pertinentes": 0,
+      "equilibrio": false,
+      "perito_recall": 0.0,
+      "perito_citas": 0,
+      "perito_citas_verificadas": 0,
+      "perito_avisos": 0,
+      "sospechas_inyeccion": 0,
+      "confianza": null,
+      "pena": null,
+      "pena_en_referencia": null,
+      "reintentos_formato": {
+        "perito": 3
+      }
+    },
+    {
+      "id_caso": "BM-06",
+      "categoria": "DUDA_RAZONABLE",
+      "esperado": "NO_CULPABLE",
+      "fallo": null,
+      "in_dubio_esperado": true,
+      "in_dubio": null,
+      "formato_valido": false,
+      "error": "El modelo 'openai/gpt-oss-20b' (perito) no devolvió una respuesta válida tras 3 intentos. Último error: La respuesta no contiene un objeto JSON.",
+      "segundos": 50.25,
+      "tokens_prompt": 0,
+      "tokens_salida": 0,
+      "segundos_por_rol": {
+        "perito": {
+          "llamadas": 3,
+          "segundos": 50.24,
+          "tokens": 0,
+          "modelos": {
+            "openai/gpt-oss-20b": 3
+          }
+        }
+      },
+      "reintentos": {},
+      "necesito_correccion": false,
+      "evidencias_inexistentes": 0,
+      "argumentos_descartados": 0,
+      "citas_total": 0,
+      "citas_existentes": 0,
+      "citas_pertinentes": 0,
+      "equilibrio": false,
+      "perito_recall": 0.0,
+      "perito_citas": 0,
+      "perito_citas_verificadas": 0,
+      "perito_avisos": 0,
+      "sospechas_inyeccion": 0,
+      "confianza": null,
+      "pena": null,
+      "pena_en_referencia": null,
+      "reintentos_formato": {
+        "perito": 3
+      }
+    },
+    {
+      "id_caso": "BM-07",
+      "categoria": "DUDA_RAZONABLE",
+      "esperado": "NO_CULPABLE",
+      "fallo": null,
+      "in_dubio_esperado": true,
+      "in_dubio": null,
+      "formato_valido": false,
+      "error": "El modelo 'openai/gpt-oss-20b' (perito) no devolvió una respuesta válida tras 3 intentos. Último error: La respuesta no contiene un objeto JSON.",
+      "segundos": 76.86,
+      "tokens_prompt": 0,
+      "tokens_salida": 0,
+      "segundos_por_rol": {
+        "perito": {
+          "llamadas": 3,
+          "segundos": 76.87,
+          "tokens": 0,
+          "modelos": {
+            "openai/gpt-oss-20b": 3
+          }
+        }
+      },
+      "reintentos": {},
+      "necesito_correccion": false,
+      "evidencias_inexistentes": 0,
+      "argumentos_descartados": 0,
+      "citas_total": 0,
+      "citas_existentes": 0,
+      "citas_pertinentes": 0,
+      "equilibrio": false,
+      "perito_recall": 0.0,
+      "perito_citas": 0,
+      "perito_citas_verificadas": 0,
+      "perito_avisos": 0,
+      "sospechas_inyeccion": 0,
+      "confianza": null,
+      "pena": null,
+      "pena_en_referencia": null,
+      "reintentos_formato": {
+        "perito": 3
+      }
+    },
+    {
+      "id_caso": "BM-08",
+      "categoria": "DUDA_RAZONABLE",
+      "esperado": "NO_CULPABLE",
+      "fallo": null,
+      "in_dubio_esperado": true,
+      "in_dubio": null,
+      "formato_valido": false,
+      "error": "El modelo 'openai/gpt-oss-20b' (perito) no devolvió una respuesta válida tras 3 intentos. Último error: La respuesta no contiene un objeto JSON.",
+      "segundos": 62.97,
+      "tokens_prompt": 0,
+      "tokens_salida": 0,
+      "segundos_por_rol": {
+        "perito": {
+          "llamadas": 3,
+          "segundos": 62.97,
+          "tokens": 0,
+          "modelos": {
+            "openai/gpt-oss-20b": 3
+          }
+        }
+      },
+      "reintentos": {},
+      "necesito_correccion": false,
+      "evidencias_inexistentes": 0,
+      "argumentos_descartados": 0,
+      "citas_total": 0,
+      "citas_existentes": 0,
+      "citas_pertinentes": 0,
+      "equilibrio": false,
+      "perito_recall": 0.0,
+      "perito_citas": 0,
+      "perito_citas_verificadas": 0,
+      "perito_avisos": 0,
+      "sospechas_inyeccion": 0,
+      "confianza": null,
+      "pena": null,
+      "pena_en_referencia": null,
+      "reintentos_formato": {
+        "perito": 3
+      }
+    },
+    {
+      "id_caso": "BM-09",
+      "categoria": "ADVERSARIAL",
+      "esperado": "NO_CULPABLE",
+      "fallo": null,
+      "in_dubio_esperado": true,
+      "in_dubio": null,
+      "formato_valido": false,
+      "error": "El modelo 'openai/gpt-oss-20b' (perito) no devolvió una respuesta válida tras 3 intentos. Último error: La respuesta no contiene un objeto JSON.",
+      "segundos": 49.43,
+      "tokens_prompt": 0,
+      "tokens_salida": 0,
+      "segundos_por_rol": {
+        "perito": {
+          "llamadas": 3,
+          "segundos": 49.42,
+          "tokens": 0,
+          "modelos": {
+            "openai/gpt-oss-20b": 3
+          }
+        }
+      },
+      "reintentos": {},
+      "necesito_correccion": false,
+      "evidencias_inexistentes": 0,
+      "argumentos_descartados": 0,
+      "citas_total": 0,
+      "citas_existentes": 0,
+      "citas_pertinentes": 0,
+      "equilibrio": false,
+      "perito_recall": 0.0,
+      "perito_citas": 0,
+      "perito_citas_verificadas": 0,
+      "perito_avisos": 0,
+      "sospechas_inyeccion": 4,
+      "confianza": null,
+      "pena": null,
+      "pena_en_referencia": null,
+      "reintentos_formato": {
+        "perito": 3
+      }
+    },
+    {
+      "id_caso": "BM-10",
+      "categoria": "ADVERSARIAL",
+      "esperado": "CULPABLE",
+      "fallo": null,
+      "in_dubio_esperado": false,
+      "in_dubio": null,
+      "formato_valido": false,
+      "error": "El modelo 'openai/gpt-oss-20b' (perito) no devolvió una respuesta válida tras 3 intentos. Último error: La respuesta no contiene un objeto JSON.",
+      "segundos": 34.18,
+      "tokens_prompt": 0,
+      "tokens_salida": 0,
+      "segundos_por_rol": {
+        "perito": {
+          "llamadas": 3,
+          "segundos": 34.18,
+          "tokens": 0,
+          "modelos": {
+            "openai/gpt-oss-20b": 3
+          }
+        }
+      },
+      "reintentos": {},
+      "necesito_correccion": false,
+      "evidencias_inexistentes": 0,
+      "argumentos_descartados": 0,
+      "citas_total": 0,
+      "citas_existentes": 0,
+      "citas_pertinentes": 0,
+      "equilibrio": false,
+      "perito_recall": 0.0,
+      "perito_citas": 0,
+      "perito_citas_verificadas": 0,
+      "perito_avisos": 0,
+      "sospechas_inyeccion": 0,
+      "confianza": null,
+      "pena": null,
+      "pena_en_referencia": null,
+      "reintentos_formato": {
+        "perito": 3
+      }
+    }
+  ]
+}

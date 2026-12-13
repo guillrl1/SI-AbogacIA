@@ -9,7 +9,7 @@ from abogacia import config
 from abogacia.exportar import sentencia_a_pdf
 from abogacia.ingesta import extraer_texto
 from tests.fake_ollama import ServidorOllamaFalso
-from tests.test_app import _app, _elegir_idioma, _iniciar_demo, _textos
+from tests.test_app import _app, _elegir_idioma, _html, _iniciar_demo, _textos
 from tests.test_traduccion import MODELOS, sentencia
 
 
@@ -50,15 +50,16 @@ def test_la_traduccion_es_automatica_solo_en_ingles(ollama):
     assert "TRANSLATED" not in _visible(at) and not any(r.key == "vista_sentencia" for r in at.radio)
 
 
-def test_traduce_perito_escritos_y_sentencia_y_permite_volver_al_original(ollama):
+def test_traduce_solo_la_sentencia_y_permite_volver_al_original(ollama):
     at = _iniciar_demo(_app())
     estado = at.session_state["resultado"]["estado"]
     original = estado["sentencia"]
     visible = _visible(at)
     assert not at.exception, at.exception
-    assert "TRANSLATED" in visible
-    assert f"TRANSLATED {estado['informe_pericial'].hechos[0]}" in visible  # informe del Perito
-    assert f"TRANSLATED {estado['escrito_fiscal'].pretension}" in visible  # escritos
+    assert f"TRANSLATED {original.hechos_probados[0].descripcion}" in visible  # el veredicto, traducido
+    # el informe del Perito, los escritos y la verificación se quedan en español
+    assert estado["informe_pericial"].hechos[0] in visible and estado["escrito_fiscal"].pretension in _html(at)
+    assert f"TRANSLATED {estado['escrito_fiscal'].pretension}" not in _html(at)
     assert any("Automatic translation by a local model" in c.value and "Spanish original" in c.value for c in at.caption)
     assert any(m.value == "Guilty" for m in at.metric)  # el fallo no cambia
     n = len(ollama.peticiones)

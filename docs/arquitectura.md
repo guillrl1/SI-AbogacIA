@@ -127,12 +127,12 @@ Todos son modelos Pydantic v2 con `extra="forbid"`: se usarán como *structured 
 * `ResultadoValidacion.escrito` guarda una copia del escrito tal y como llegó a cada intento (antes de depurarlo).
   `abogacia/historial.py` (`historial_por_rol`, `resumen_rol`, `hubo_correccion`) lo convierte en intentos clasificados
   (`valido`, `devuelto`, `depurado`, `sin_corregir`). No llama a ningún modelo.
-* La interfaz muestra una sección **Verificación** (Perito, Fiscal, Defensa) y, si una parte corrigió su escrito, un
-  desplegable por intento con los argumentos fallidos tachados y su motivo. El PDF añade un **Anexo D. Rastro de verificación**
-  solo si hubo correcciones.
-* `traducir_estado()` (`abogacia/traduccion.py`) traduce al inglés con Ollama local el informe, los escritos, las consultas, la
-  sentencia y los escritos de los intentos fallidos. Las `cita` literales no se traducen; si un texto pierde un ID o un número se
-  queda en español.
+* La interfaz muestra, **antes de la sentencia**, una sección **Verificación** que fusiona el antiguo registro de validación: el
+  informe del Perito (citas literales y avisos) y el escrito exacto de cada parte con la marca «verificado» o el motivo del fallo
+  en cada argumento. Si pasó a la primera lleva debajo «(Verificado a la primera)»; si hubo correcciones, los intentos se muestran
+  juntos (los fallidos con los argumentos tachados). El PDF añade un **Anexo D. Rastro de verificación** solo si hubo correcciones.
+* La traducción al inglés (`traducir_sentencia`, Ollama local) se aplica **solo a la sentencia del Juez**; el informe, los escritos
+  y la verificación se quedan en español. (`traducir_estado` sigue disponible pero la interfaz ya no lo usa.)
 
 ## Identificadores de artículo
 

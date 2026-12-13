@@ -253,3 +253,9 @@ Todo está ya en commits de la rama local `manu/revision-12-12`.
 - Historial de intentos: `ResultadoValidacion.escrito` + `abogacia/historial.py`. La interfaz tiene la sección «Verification» con desplegables por intento (argumentos fallidos tachados con su motivo), en inglés y español. Revisada visualmente en el navegador.
 - PDF: Anexo D «Rastro de verificación» (solo si hubo correcciones). Perito: lista de citas sin verificar y avisos.
 - Corregido un fallo con resultados de traducción antiguos en `session_state` (campo `validaciones`) y ocultados los enlaces «Ask Google / Ask ChatGPT» de los errores de Streamlit (CSS).
+
+## Cambios del 13-12 (6.ª parte)
+- Traducción solo de la sentencia del Juez; el resto en español.
+- Verificación fusionada con el registro de validación y colocada antes del Juez: escritos exactos con marca por argumento, intentos juntos y «(Verificado a la primera)».
+- Evaluación: movidos a `data/resultados/descartados/` el bench de 1 caso, el de modelos pequeños (9 de 10 casos con error) y `ultimo.*`.
+- Guías del informe y de la presentación (generadas por un subagente) guardadas fuera del repositorio, no commiteadas.

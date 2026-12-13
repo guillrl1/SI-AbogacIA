@@ -337,20 +337,27 @@ def test_verificacion_muestra_el_intento_fallido_y_el_corregido(sin_ollama):
     at = _iniciar_demo(_app())
     assert not at.exception, at.exception
     etiquetas = _expanders(at)
-    assert any(e.startswith("Prosecutor. Attempt 1: returned by the Validator") for e in etiquetas)
-    assert any(e == "Prosecutor. Attempt 2: verified" for e in etiquetas)
-    assert not any(e.startswith("Defence.") for e in etiquetas)
+    assert any(e.startswith("Attempt 1: returned by the Validator") for e in etiquetas)
+    assert "Attempt 2: verified" in etiquetas
+    assert sum(e.startswith("Attempt") for e in etiquetas) == 2  # la Defensa pasó a la primera: sin desplegables
     textos = " ".join(_textos(at.main))
-    assert "Verification" in textos and "Corrected after 2 attempt(s)." in textos and "Verified on the first attempt." in textos
-    # el intento fallido muestra el motivo y el argumento tachado
-    assert "non-existent" in _html(at) and 'class="arg bad"' in _html(at)
+    assert "Verification" in textos and "Corrected after 2 attempt(s)." in textos and "(Verified on the first attempt)" in textos
+    # el escrito exacto de cada parte: el intento fallido con el argumento tachado y su motivo, y marca en los que pasaron
+    html = _html(at)
+    assert "non-existent" in html and 'class="arg bad"' in html and "✓ Verified" in html
+    # va antes del Juez y el registro en vivo ya no queda en pantalla
+    cuerpo = " ".join(m.value for m in at.main.subheader)  # los títulos de sección, en orden
+    assert "Validation log" not in cuerpo and "Validation log" not in textos
+    orden = [s.value for s in at.main.subheader]
+    assert orden.index("Verification") < orden.index("Proposed judgment")
 
 
 def test_verificacion_en_espanol(sin_ollama):
     at = _elegir_idioma(_iniciar_demo(_app()), "es")
     assert not at.exception, at.exception
-    assert any(e.startswith("Fiscal. Intento 1: devuelto") for e in _expanders(at))
-    assert "Corregido tras 2 intento(s)." in " ".join(_textos(at.main))
+    assert any(e.startswith("Intento 1: devuelto") for e in _expanders(at))
+    textos = " ".join(_textos(at.main))
+    assert "Corregido tras 2 intento(s)." in textos and "(Verificado a la primera)" in textos
 
 
 def test_un_resultado_de_traduccion_antiguo_no_rompe_la_interfaz(sin_ollama):

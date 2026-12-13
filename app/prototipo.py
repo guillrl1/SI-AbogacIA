@@ -36,7 +36,7 @@ from abogacia.ids import numero_legible  # noqa: E402
 from abogacia.ingesta import extraer_texto, preparar_expediente  # noqa: E402
 from abogacia.llm import LLMError, crear_backend  # noqa: E402
 from abogacia.pipeline import Opciones, Pipeline  # noqa: E402
-from abogacia.traduccion import modelo_traduccion, traducir_estado, traduccion_activa  # noqa: E402
+from abogacia.traduccion import modelo_traduccion, traducir_sentencia, traduccion_activa  # noqa: E402
 from abogacia.schemas import Escrito, ResultadoValidacion, SentenciaJudicial  # noqa: E402
 from app.i18n import (  # noqa: E402
     IDIOMAS, NOMBRE_IDIOMA, TEXTOS, backend_en_nube, criterio, idioma, mensaje_backend, ordinal, t,
@@ -173,6 +173,8 @@ def escrito_html(escrito: Escrito, intento: int, previa: ResultadoValidacion | N
             h_cita = f'<span class="cite">{cita}</span>'
         else:
             h_cita = ""
+        if (i - 1) not in malos and errores is not None:
+            h_cita += f'<span class="cite ok">✓ {esc(t("ver.arg_ok"))}</span>'
         if (i - 1) in malos and errores is not None:
             motivos = "; ".join(t("ver.motivo", ref=e.referencia, tipo=t(f"error.{e.tipo}")) for e in lista if e.argumento == i - 1)
             h_cita += f'<span class="cite mal">{esc(motivos)}</span>'
@@ -212,33 +214,26 @@ def tabla_evidencias(evidencias) -> str:
     return tabla_html([t(f"tabla.{c}") for c in ("id", "tipo", "descripcion", "cita", "fuente")], filas)
 
 
-def _clave_traduccion(estado: dict) -> str:
-    partes = [estado.get(k) for k in ("informe_pericial", "escrito_fiscal", "escrito_defensa", "sentencia")]
-    texto = "|".join(p.model_dump_json() if p else "" for p in partes)
-    texto += "|".join(v.model_dump_json() for v in estado.get("validaciones") or [])
-    return hashlib.sha1((texto + json.dumps(estado.get("consultas_legales") or {}, sort_keys=True, ensure_ascii=False)).encode()).hexdigest()
-
-
 def obtener_traduccion(estado: dict, reintentar: bool = False):
-    """Traducción AUTOMÁTICA al inglés de todo lo que escriben los agentes (Perito, escritos, consultas y sentencia) con el
-    modelo local de Ollama. Solo en la interfaz inglesa. Se guarda en session_state: no se repite al cambiar de idioma y volver
-    ni al volver a pintar; si falla no se reintenta sola (hay un botón)."""
+    """Traducción AUTOMÁTICA al inglés del veredicto del Juez (solo la sentencia) con el modelo local de Ollama. Solo en la
+    interfaz inglesa. Lo demás (informe, escritos, verificación) se queda en español, que es lo que escriben los agentes.
+    Se guarda en session_state: no se repite al cambiar de idioma y volver; si falla no se reintenta sola (hay un botón)."""
     if idioma() != "en" or not traduccion_activa() or not estado.get("sentencia"):
         return None
     guardadas = st.session_state.setdefault("traducciones", {})
-    clave = _clave_traduccion(estado)
+    clave = hashlib.sha1(estado["sentencia"].model_dump_json().encode()).hexdigest()
     res = guardadas.get(clave)
     if res is None or (reintentar and not res.traducida):
-        with st.spinner(t("trad.spinner_todo", modelo=modelo_traduccion())):
-            res = guardadas[clave] = traducir_estado(estado)
+        with st.spinner(t("trad.spinner", modelo=modelo_traduccion())):
+            res = guardadas[clave] = traducir_sentencia(estado["sentencia"])
         if res.traducida:
             st.session_state["vista_sentencia"] = "trad"
     return res
 
 
 def traduccion_de(estado: dict):
-    """Devuelve (estado que se muestra, si es el traducido). Traduce sola la primera vez (interfaz inglesa) y deja elegir entre
-    la traducción y el original español."""
+    """Devuelve (estado que se muestra, si la sentencia es la traducida). Traduce sola la primera vez (interfaz inglesa) y deja
+    elegir entre la traducción y el original español. Solo cambia ``sentencia``."""
     res = obtener_traduccion(estado)
     if res is None:
         return estado, False
@@ -255,9 +250,7 @@ def traduccion_de(estado: dict):
                      format_func=lambda v: TEXTOS["en"]["trad.ver_traduccion" if v == "trad" else "trad.ver_original"])
     if vista == "trad":
         st.caption(t("trad.nota", modelo=res.modelo))
-        return {**estado, "informe_pericial": res.informe, "escrito_fiscal": res.fiscal, "escrito_defensa": res.defensa,
-                "sentencia": res.sentencia, "consultas_legales": res.consultas,
-                "validaciones": getattr(res, "validaciones", [])}, True  # getattr: un resultado guardado antes de actualizar el código no lo tiene
+        return {**estado, "sentencia": res.sentencia}, True
     return estado, False
 
 
@@ -267,11 +260,6 @@ def frase(texto: str) -> str:
     return texto if texto[-1:] in ".;:!?" else texto + "."
 
 
-def pintar_sentencia(original: SentenciaJudicial, estado: dict, stats: dict) -> None:
-    with st.container(key="hoja"):
-        _pintar_sentencia(original, estado, stats)
-
-
 def _estado_rol(rol: str, intentos: list) -> tuple[str, bool]:
     """(frase de estado, ¿es un problema?) de la verificación de una parte."""
     r = resumen_rol(intentos)
@@ -279,41 +267,53 @@ def _estado_rol(rol: str, intentos: list) -> tuple[str, bool]:
     return texto, r["estado"] in ("depurado", "con_errores")
 
 
-def _desplegables_intentos(rol: str, intentos: list, final: Escrito | None) -> None:
-    """Un desplegable por intento: el escrito tal y como se validó, con los argumentos fallidos tachados y su motivo."""
+def _nota(texto: str, problema: bool = False) -> None:
+    st.html(f'<p class="nota{" mal" if problema else ""}">{esc(texto)}</p>')
+
+
+def _bloque_parte(rol: str, intentos: list, final: Escrito | None) -> None:
+    """Escrito exacto de una parte con la marca de cada argumento. Verificado a la primera: el escrito y su mensaje debajo. Con
+    correcciones: todos los intentos juntos (los fallidos con sus argumentos tachados y el motivo) y el estado al final."""
+    st.markdown(f"**{t(f'ver.parte.{rol}')}**")
+    texto, problema = _estado_rol(rol, intentos)
+    if not hubo_correccion(intentos):
+        if intentos[-1].escrito is not None:
+            st.html(escrito_html(intentos[-1].escrito, 1, errores=[]))
+        _nota(texto)
+        return
     for i in intentos:
         if i.escrito is None:
             continue
         clave = {VALIDO: "valido", DEVUELTO: "devuelto", DEPURADO: "depurado", SIN_CORREGIR: "sin_corregir"}[i.resultado]
-        etiqueta = f"{t(f'parte.{rol}')}. " + t(f"ver.intento.{clave}", n=i.numero, k=len(i.errores), d=i.descartados)
-        with st.expander(etiqueta, expanded=False):
+        with st.expander(t(f"ver.intento.{clave}", n=i.numero, k=len(i.errores), d=i.descartados), expanded=True):
             if i.errores:
                 st.caption(t("ver.nota_corregido"))
             st.html(escrito_html(i.escrito, 1, errores=i.errores))
     ultimo = intentos[-1]
     if ultimo.resultado in (DEPURADO, SIN_CORREGIR) and final is not None:
-        with st.expander(f"{t(f'parte.{rol}')}. " + t("ver.final"), expanded=False):
+        with st.expander(t("ver.final"), expanded=True):
             st.html(escrito_html(final, ultimo.numero, depurado=ultimo.resultado == DEPURADO))
+    _nota(texto, problema)
 
 
-def pintar_verificacion(vista: dict) -> None:
-    """Resumen de la verificación (Perito, Fiscal, Defensa) con desplegables por intento cuando hubo correcciones."""
-    historial = historial_por_rol(vista)
-    informe = vista.get("informe_pericial")
+def pintar_verificacion(estado: dict) -> None:
+    """Sección de verificación, antes del Juez: Perito (citas literales y cifras) y los escritos de cada parte, exactos, con lo
+    que pasó o falló en cada argumento. Fusiona lo que antes era el registro de validación."""
+    historial = historial_por_rol(estado)
+    informe = estado.get("informe_pericial")
     if not historial and informe is None:
         return
-    st.subheader(t("ver.titulo"))
-    st.caption(t("ver.sub"))
-    columnas = st.columns(3, gap="large")
-    with columnas[0], st.container(key="ver_perito"):
-        st.markdown(f"**{t('ver.rol.PERITO')}**")
+    with st.container(key="verificacion"):
+        st.subheader(t("ver.titulo"))
+        st.caption(t("ver.sub"))
         if informe is not None:
+            st.markdown(f"**{t('ver.rol.PERITO')}**")
             con_cita = [e for e in informe.evidencias if e.cita]
             if con_cita:
                 ok = sum(1 for e in con_cita if e.cita_verificada is not False)
-                st.caption(t("ver.perito.ok", n=ok, total=len(con_cita)))
+                _nota(t("ver.perito.ok", n=ok, total=len(con_cita)), ok < len(con_cita))
             else:
-                st.caption(t("ver.perito.sin_citas"))
+                _nota(t("ver.perito.sin_citas"))
             sin_verificar = [e for e in con_cita if e.cita_verificada is False]
             if sin_verificar or informe.avisos:
                 with st.expander(t("ver.perito.avisos"), expanded=False):
@@ -321,20 +321,19 @@ def pintar_verificacion(vista: dict) -> None:
                         st.markdown(f"- **{e.id}** ({t('tabla.cita_nv')}): «{e.cita}»")
                     for a in informe.avisos:
                         st.markdown(f"- {a}")
-    for columna, rol in zip(columnas[1:], ("FISCAL", "DEFENSA")):
-        with columna, st.container(key=f"ver_{rol.lower()}"):
-            st.markdown(f"**{t(f'parte.{rol}')}**")
+        for rol in ("FISCAL", "DEFENSA"):
             intentos = historial.get(rol, [])
-            if not intentos:
-                st.caption(t("ver.estado.sin_datos"))
-                continue
-            texto, problema = _estado_rol(rol, intentos)
-            st.html(f'<p class="nota{" mal" if problema else ""}">{esc(texto)}</p>')
-    # Los desplegables van a ancho completo (en una columna estrecha las etiquetas se parten en varias líneas)
-    for rol in ("FISCAL", "DEFENSA"):
-        intentos = historial.get(rol, [])
-        if intentos and hubo_correccion(intentos):
-            _desplegables_intentos(rol, intentos, vista.get("escrito_fiscal" if rol == "FISCAL" else "escrito_defensa"))
+            if intentos:
+                _bloque_parte(rol, intentos, estado.get("escrito_fiscal" if rol == "FISCAL" else "escrito_defensa"))
+            else:
+                st.markdown(f"**{t(f'ver.parte.{rol}')}**")
+                _nota(t("ver.estado.sin_datos"))
+
+
+def pintar_sentencia(original: SentenciaJudicial, estado: dict, stats: dict) -> None:
+    pintar_verificacion(estado)  # antes del Juez, fuera de la hoja de la sentencia
+    with st.container(key="hoja"):
+        _pintar_sentencia(original, estado, stats)
 
 
 def _pintar_sentencia(original: SentenciaJudicial, estado: dict, stats: dict) -> None:
@@ -380,8 +379,6 @@ def _pintar_sentencia(original: SentenciaJudicial, estado: dict, stats: dict) ->
     if idioma() == "en":
         lineas.append(t("nota_razonamiento"))
     st.html('<div class="pie-hoja">' + "".join(f"<p>{esc(x)}</p>" for x in lineas) + "</div>")
-
-    pintar_verificacion(vista)
 
     if stats:
         st.caption(". ".join(f"{t('stat.' + k)}: {nombre_proveedor(v) if k == 'proveedor' else v}" for k, v in stats.items()) + ".")
@@ -528,7 +525,8 @@ with tab_juicio:
             st.markdown(t("col.defensa"))
             zona_defensa = st.empty()
             zona_defensa.caption(t("esperando_perito"))
-        st.subheader(t("reg.titulo"))
+        titulo_registro = st.empty()  # el registro es solo el avance en vivo: al acabar lo recoge la sección Verification
+        titulo_registro.subheader(t("reg.titulo"))
         linea_estado = st.empty()
         linea_estado.caption(t("paso.perito"))
         zona_registro = st.empty()
@@ -589,17 +587,8 @@ with tab_juicio:
 
         estado_final["consultas_legales"] = consultas_acum
         estado_final["validaciones"] = validaciones_acum
-        if idioma() == "en" and traduccion_activa() and estado_final.get("sentencia"):
-            # Los agentes escriben en español; en la interfaz inglesa se repintan, ya traducidos, el informe y los escritos.
-            res_t = obtener_traduccion(estado_final)
-            if res_t is not None and res_t.traducida:
-                if res_t.informe:
-                    with zona_perito.container():
-                        st.markdown(t("hechos") + " " + " ".join(f"({i}) {h}" for i, h in enumerate(res_t.informe.hechos, start=1)))
-                        st.html(tabla_evidencias(res_t.informe.evidencias))
-                for rol, zona, escrito in (("FISCAL", zona_fiscal, res_t.fiscal), ("DEFENSA", zona_defensa, res_t.defensa)):
-                    if escrito:
-                        zona.html(escrito_html(escrito, intentos[rol], consultas=res_t.consultas.get(rol), depurado=depurados[rol]))
+        titulo_registro.empty()
+        zona_registro.empty()
         estado_final["_fin"] = True
         # Claves estables (no el texto mostrado): se traducen al pintar, así cambiar de idioma no pierde nada.
         stats = {"tiempo": f"{time.perf_counter() - inicio:.0f} s"}

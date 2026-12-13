@@ -102,8 +102,10 @@ table.ed.ancha th, table.ed.ancha td { white-space: nowrap; }
 }
 
 /* Verificación: estado por parte, con el mismo tono que las notas del escrito */
-.st-key-ver_fiscal .nota, .st-key-ver_defensa .nota { font-style: italic; color: var(--mute); font-size: 0.95rem; margin: 0 0 0.5rem; }
-.st-key-ver_fiscal .nota.mal, .st-key-ver_defensa .nota.mal { color: var(--gr); }
+.st-key-verificacion .nota { font-style: italic; color: var(--mute); font-size: 0.95rem; margin: 0.2rem 0 1.2rem; }
+.st-key-verificacion .nota.mal { color: var(--gr); }
+.st-key-verificacion h3 { font-size: 1.4rem; padding: 0.6rem 0 0.4rem; }
+.esc .cite.ok { color: var(--mute); }
 
 /* Sin enlaces «Ask Google» / «Ask ChatGPT» en los mensajes de error de Streamlit (se deja «Copy») */
 [data-testid="stException"] a[href*="google.com/search"], [data-testid="stException"] a[href*="chatgpt.com"] { display: none; }
