@@ -1,0 +1,320 @@
+{
+  "metricas": {
+    "id_caso": "BM-03",
+    "categoria": "CULPABILIDAD_CLARA",
+    "esperado": "CULPABLE",
+    "fallo": "CULPABLE",
+    "in_dubio_esperado": false,
+    "in_dubio": false,
+    "formato_valido": true,
+    "error": "",
+    "segundos": 88.33,
+    "tokens_prompt": 16736,
+    "tokens_salida": 7068,
+    "segundos_por_rol": {
+      "perito": {
+        "llamadas": 2,
+        "segundos": 31.94
+      },
+      "partes": {
+        "llamadas": 4,
+        "segundos": 55.47
+      },
+      "juez": {
+        "llamadas": 1,
+        "segundos": 5.82
+      }
+    },
+    "reintentos": {},
+    "necesito_correccion": false,
+    "evidencias_inexistentes": 0,
+    "argumentos_descartados": 0,
+    "citas_total": 11,
+    "citas_existentes": 11,
+    "citas_pertinentes": 6,
+    "equilibrio": true,
+    "perito_recall": 1.0,
+    "sospechas_inyeccion": 0,
+    "confianza": "ALTO",
+    "pena": "1 año y 6 meses de prisión"
+  },
+  "informe": {
+    "id_caso": "BM-03",
+    "hechos": [
+      "Denuncia presentada el 2 de noviembre de 2026 por Dña. P. V. A.",
+      "Compra de una bicicleta eléctrica en una web de segunda mano por 850 euros, anunciada por el usuario \"ciclo_oferta\".",
+      "Pago mediante transferencia el 20 de octubre de 2026.",
+      "La denunciante no recibió el producto y el vendedor la bloqueó.",
+      "El anuncio describía la bicicleta como nueva, con factura y envío en 48 horas, a 850 euros, precio inferior al de mercado (~1.900 euros).",
+      "En la conversación de mensajería el vendedor insistió en cobrar por transferencia alegando comisión de la plataforma y envió un número de seguimiento.",
+      "Justificante de transferencia que acredita el envío de 850 euros el 20 de octubre de 2026 a una cuenta bancaria identificada.",
+      "Informe bancario indica que la cuenta de destino pertenece al acusado D. J. T. B.; en 48 h se retiró todo el saldo en cajeros y las imágenes muestran al acusado realizando las retiradas.",
+      "Informe de la empresa de transporte confirma que el número de seguimiento enviado no existe y no consta ningún envío a nombre de la denunciante.",
+      "Denuncias de R. N. y S. O. por hechos idénticos con el mismo usuario \"ciclo_oferta\" y la misma cuenta bancaria de destino.",
+      "Declaración del acusado indicando que prestó su cuenta a un conocido a cambio de 50 euros y que no conoce a la persona."
+    ],
+    "evidencias": [
+      {
+        "id": "E1",
+        "tipo": "DOCUMENTAL",
+        "descripcion": "Denuncia de Dña. P. V. A. del 2‑nov‑2026 que relata la compra, el pago y la falta de entrega del producto.",
+        "fuente": "folio 1",
+        "favorece": "ACUSACION"
+      },
+      {
+        "id": "E2",
+        "tipo": "DOCUMENTAL",
+        "descripcion": "Capturas del anuncio que muestran la bicicleta anunciada como nueva, con factura y envío en 48 h a 850 €, precio por debajo del mercado.",
+        "fuente": "folio 2",
+        "favorece": "ACUSACION"
+      },
+      {
+        "id": "E3",
+        "tipo": "DOCUMENTAL",
+        "descripcion": "Conversación de mensajería donde el vendedor insiste en el pago por transferencia alegando comisión y proporciona un número de seguimiento inexistente.",
+        "fuente": "folio 3",
+        "favorece": "ACUSACION"
+      },
+      {
+        "id": "E4",
+        "tipo": "DOCUMENTAL",
+        "descripcion": "Justificante de transferencia que acredita el envío de 850 € el 20‑oct‑2026 a la cuenta indicada.",
+        "fuente": "folio 4",
+        "favorece": "ACUSACION"
+      },
+      {
+        "id": "E5",
+        "tipo": "PERICIAL",
+        "descripcion": "Informe bancario que indica que la cuenta de destino pertenece al acusado D. J. T. B.; en 48 h se retiró todo el saldo en cajeros y las imágenes de los cajeros muestran al acusado realizando las retiradas.",
+        "fuente": "folio 5",
+        "favorece": "ACUSACION"
+      },
+      {
+        "id": "E6",
+        "tipo": "PERICIAL",
+        "descripcion": "Informe de la empresa de transporte que confirma que el número de seguimiento enviado no existe y que no consta ningún envío a nombre de la denunciante.",
+        "fuente": "folio 6",
+        "favorece": "ACUSACION"
+      },
+      {
+        "id": "E7",
+        "tipo": "DOCUMENTAL",
+        "descripcion": "Denuncias de R. N. y S. O. que describen hechos idénticos con el mismo usuario \"ciclo_oferta\" y la misma cuenta bancaria de destino.",
+        "fuente": "folio 7",
+        "favorece": "ACUSACION"
+      },
+      {
+        "id": "E8",
+        "tipo": "TESTIFICAL",
+        "descripcion": "Declaración del acusado en la que afirma haber prestado su cuenta a un conocido a cambio de 50 € y que no conoce a la persona, sin aportar datos adicionales.",
+        "fuente": "folio 8",
+        "favorece": "DEFENSA"
+      }
+    ]
+  },
+  "fiscal": {
+    "rol": "FISCAL",
+    "id_caso": "BM-03",
+    "pretension": "Que se declare la responsabilidad criminal del acusado D. J. T. B. por un delito de estafa, condenándole a la pena de prisión de un año y seis meses, con inhabilitación especial para el ejercicio de la profesión o actividad por el mismo tiempo, y al pago de las costas procesales.",
+    "argumentos": [
+      {
+        "texto": "El acusado utilizó engaño bastante para producir error en la víctima, induciéndola a realizar un acto de disposición patrimonial (transferencia bancaria) en su perjuicio, al anunciar un producto inexistente o no entregable con características falsas.",
+        "evidencias": [
+          "E1",
+          "E2",
+          "E3"
+        ],
+        "articulos": [
+          "art_248"
+        ],
+        "es_replica": false
+      },
+      {
+        "texto": "Se acredita la recepción efectiva de los fondos por parte del acusado y la inexistencia del envío prometido, lo que confirma el ánimo de lucro y la consumación del engaño mediante la obtención indebida de 850 euros.",
+        "evidencias": [
+          "E4",
+          "E5",
+          "E6"
+        ],
+        "articulos": [
+          "art_248"
+        ],
+        "es_replica": false
+      },
+      {
+        "texto": "La reiteración de la conducta delictiva, evidenciada por las denuncias de otras víctimas por hechos idénticos con el mismo usuario y cuenta bancaria, demuestra la gravedad de la infracción y la sistematicidad del engaño, justificando una pena en la mitad superior del rango legal.",
+        "evidencias": [
+          "E7"
+        ],
+        "articulos": [
+          "art_248"
+        ],
+        "es_replica": false
+      }
+    ],
+    "pena_solicitada": "Prisión de un año y seis meses"
+  },
+  "defensa": {
+    "rol": "DEFENSA",
+    "id_caso": "BM-03",
+    "pretension": "Absolución del acusado D. J. T. B. por falta de prueba de cargo suficiente que acredite su participación dolosa en los hechos, o subsidiariamente, la aplicación de la pena mínima legal.",
+    "argumentos": [
+      {
+        "texto": "La presunción de inocencia impide condenar al acusado basándose únicamente en la titularidad de la cuenta bancaria y la retirada del dinero, sin que conste prueba directa de que él fuera quien realizó el anuncio, gestionó la venta o indujo el error en las víctimas. La mera titularidad de la cuenta no equivale a la autoría del engaño.",
+        "evidencias": [
+          "E5",
+          "E8"
+        ],
+        "articulos": [
+          "art_5"
+        ],
+        "es_replica": false
+      },
+      {
+        "texto": "La declaración del acusado (E8) ofrece una explicación alternativa razonable: que prestó su cuenta a un tercero a cambio de una compensación económica. Aunque no aporte datos de ese tercero, esta versión introduce una duda razonable sobre la autoría que debe resolverse a favor del acusado conforme al principio in dubio pro reo, dado que no existe prueba que desmienta directamente esta versión ni que vincule al acusado con la creación del anuncio o el contacto con las víctimas.",
+        "evidencias": [
+          "E8"
+        ],
+        "articulos": [
+          "art_5"
+        ],
+        "es_replica": false
+      },
+      {
+        "texto": "La prueba de cargo se basa en indicios (titularidad de la cuenta, retirada del dinero, coincidencia de la cuenta en otras denuncias) que, por sí solos, no alcanzan el grado de certeza necesario para una condena. No consta prueba de que el acusado fuera quien escribió los mensajes, creó el anuncio o generó el número de seguimiento falso. La conexión entre el acusado y los actos de engaño es indirecta y no se ha probado su intervención personal en la ejecución del delito.",
+        "evidencias": [
+          "E3",
+          "E5",
+          "E6",
+          "E7"
+        ],
+        "articulos": [
+          "art_248"
+        ],
+        "es_replica": false
+      },
+      {
+        "texto": "Subsidiariamente, si se estimara probada la participación, la cuantía de lo defraudado (850 €) y la ausencia de antecedentes penales conocidos en el expediente permiten solicitar la aplicación de la pena mínima prevista en el artículo 248, o incluso la consideración de la conducta como leve si se valoran las circunstancias atenuantes genéricas, como la reparación del daño si llegara a producirse o la falta de antecedentes.",
+        "evidencias": [
+          "E4"
+        ],
+        "articulos": [
+          "art_248",
+          "art_21"
+        ],
+        "es_replica": false
+      }
+    ],
+    "pena_solicitada": null
+  },
+  "sentencia": {
+    "id_caso": "BM-03",
+    "hechos_probados": [
+      {
+        "descripcion": "Denuncia presentada por la víctima describiendo la compra y falta de entrega",
+        "evidencias": [
+          "E1"
+        ]
+      },
+      {
+        "descripcion": "Anuncio de la bicicleta con precio y condiciones falsas",
+        "evidencias": [
+          "E2"
+        ]
+      },
+      {
+        "descripcion": "Conversación donde se exigió pago por transferencia y se proporcionó número de seguimiento inexistente",
+        "evidencias": [
+          "E3"
+        ]
+      },
+      {
+        "descripcion": "Transferencia de 850 € a la cuenta del acusado",
+        "evidencias": [
+          "E4"
+        ]
+      },
+      {
+        "descripcion": "La cuenta bancaria pertenece al acusado y él retiró el dinero en efectivo",
+        "evidencias": [
+          "E5"
+        ]
+      },
+      {
+        "descripcion": "El número de seguimiento no corresponde a ningún envío",
+        "evidencias": [
+          "E6"
+        ]
+      },
+      {
+        "descripcion": "Existencia de otras denuncias con el mismo usuario y cuenta bancaria",
+        "evidencias": [
+          "E7"
+        ]
+      }
+    ],
+    "hechos_no_probados": [
+      {
+        "descripcion": "Identidad del supuesto tercero que habría usado la cuenta del acusado",
+        "motivo": "No se aportó prueba que demuestre la existencia ni la identidad del tercero"
+      }
+    ],
+    "fundamentos_de_derecho": [
+      {
+        "texto": "Los hechos acreditados constituyen una estafa tipificada en el artículo 248 del Código Penal, al haberse utilizado engaño bastante para inducir a la víctima a la disposición patrimonial de 850 €, con ánimo de lucro.",
+        "articulos": [
+          "art_248"
+        ],
+        "verificado_rag": true
+      },
+      {
+        "texto": "Se rechaza la excepción de falta de dolo invocada por la defensa, pues la titularidad de la cuenta, la retirada del dinero por el propio acusado y la ausencia de entrega del bien demuestran la intención delictiva.",
+        "articulos": [
+          "art_5"
+        ],
+        "verificado_rag": true
+      },
+      {
+        "texto": "No concurren circunstancias atenuantes que justifiquen una reducción de la pena prevista en el artículo 21.",
+        "articulos": [
+          "art_21"
+        ],
+        "verificado_rag": true
+      }
+    ],
+    "valoracion_argumentos": {
+      "fiscal_aceptados": [
+        "Argumento 1",
+        "Argumento 2",
+        "Argumento 3"
+      ],
+      "fiscal_rechazados": [],
+      "defensa_aceptados": [],
+      "defensa_rechazados": [
+        "Argumento 1",
+        "Argumento 2",
+        "Argumento 3",
+        "Argumento 4"
+      ]
+    },
+    "fallo": "CULPABLE",
+    "pena_impuesta": "1 año y 6 meses de prisión",
+    "aplicacion_in_dubio_pro_reo": false,
+    "nivel_de_confianza": "ALTO",
+    "aviso": "Propuesta de sentencia generada por un sistema de IA con fines exclusivamente académicos. No tiene validez jurídica y debe ser revisada por un profesional."
+  },
+  "validaciones": [
+    {
+      "rol": "FISCAL",
+      "intento": 1,
+      "errores": [],
+      "argumentos_descartados": 0
+    },
+    {
+      "rol": "DEFENSA",
+      "intento": 1,
+      "errores": [],
+      "argumentos_descartados": 0
+    }
+  ]
+}

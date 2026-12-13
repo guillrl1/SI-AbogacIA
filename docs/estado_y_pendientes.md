@@ -26,8 +26,10 @@ funcionan, **no** que un modelo real razone bien.
 
 ## No verificado (hay que ejecutarlo con Ollama en un equipo real)
 
-El entorno donde se desarrolló esta versión no tenía acceso a Ollama ni a Hugging Face, así que **nunca se ha ejecutado un
-modelo real**. Es previsible que haga falta ajustar prompts, temperaturas o modelos al ver cómo se comportan.
+Al escribir este documento no se había ejecutado ningún modelo real. **Actualización del 12-12-2026:** ya se ha ejecutado
+con modelos reales: BM-01 y BM-02 en local (perfil `ligero`) y los 10 casos con Groq
+(`data/resultados/benchmark_groq10_20261212-172610.md`, recalculado con las métricas revisadas en
+`..._recalculado.md`). El detalle, los fallos vistos y lo pendiente están en `Manu/SEGUIMIENTO.md`.
 
 1. **Funcionamiento con modelos reales**: `python -m scripts.comprobar_entorno`, `python -m scripts.instalar_modelos` y
    `python -m scripts.ejecutar_caso BM-01`. Si un modelo no devuelve JSON válido o es demasiado lento, cambia el perfil o los

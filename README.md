@@ -10,7 +10,7 @@ Proyecto de la asignatura de Sistemas Inteligentes (ULL, curso 2026-27).
 
 1. El **Perito** lee el expediente y extrae los hechos y una matriz de evidencias (`E1`, `E2`...).
 2. El **Fiscal** y el **Defensor** redactan sus escritos en paralelo: formulan consultas al Código Penal, la herramienta
-   de búsqueda híbrida (vectorial + palabras clave) les devuelve los artículos y redactan citando solo evidencias y artículos reales.
+   de búsqueda vectorial (con palabras clave como respaldo) les devuelve los artículos y redactan citando solo evidencias y artículos reales.
 3. (Opcional) **Ronda de réplica** breve de cada parte.
 4. El **Validador Fáctico** comprueba, sin IA, que cada evidencia y cada artículo citados existen. Si hay errores, devuelve
    el escrito a su autor (máximo 2 veces); después descarta lo que no se pueda verificar.
@@ -73,6 +73,10 @@ python -m streamlit run app/prototipo.py                 # interfaz (carga de ca
 python -m scripts.ejecutar_caso BM-01 --pdf sentencia.pdf  # un juicio desde la terminal
 python -m pytest                                         # tests (no necesitan Ollama)
 ```
+
+La interfaz está en inglés por defecto; el selector «Language / Idioma» de la barra lateral la cambia a español. Solo se traduce la interfaz: el razonamiento de los agentes y el PDF generado siguen en español (las fuentes están en español). Con un backend en la nube (Groq, Google) la interfaz avisa de que el expediente sale del equipo.
+
+**Traducir la sentencia al inglés.** Con la interfaz en inglés aparece el botón «Translate judgment to English (local model)», que traduce solo para mostrar los textos de la sentencia (hechos, fundamentos, valoración, pena) con un modelo local de Ollama (`TRADUCCION_MODELO`, por defecto `gemma3:4b`; `TRADUCCION_ACTIVA=0` lo oculta). Va siempre a Ollama, aunque los agentes usen Groq, así que no gasta cuota ni envía la sentencia fuera. Los IDs de evidencias y artículos, el fallo y la confianza no se traducen (un texto que pierda un ID se queda en español), se puede volver al original y el PDF en inglés usa la traducción si existe. Es una traducción automática: vale el original en español.
 
 ### Evaluación
 

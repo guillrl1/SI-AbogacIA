@@ -19,8 +19,11 @@ class ServidorOllamaFalso:
         self.responder = responder
         self.modelos = modelos if modelos is not None else ["llama3.2:3b", "qwen2.5:7b", "llama3.1:8b", "bge-m3:latest"]
         self.peticiones: list[tuple[str, dict]] = []
+        # Opcional: ``embed_hook(payload) -> (codigo_http, cuerpo_json)`` para simular fallos de /api/embed.
+        self.embed_hook: Callable[[dict], tuple[int, dict]] | None = None
+        self.dimension_embed = 128
         servidor = self
-        emb = HashEmbedder(128)
+        embs: dict[int, HashEmbedder] = {}
 
         class Handler(BaseHTTPRequestHandler):
             def log_message(self, *a):  # silencio
@@ -68,6 +71,11 @@ class ServidorOllamaFalso:
                 elif self.path == "/api/embed":
                     entradas = payload["input"]
                     entradas = [entradas] if isinstance(entradas, str) else entradas
+                    if servidor.embed_hook is not None:
+                        codigo, cuerpo = servidor.embed_hook(payload)
+                        self._json(codigo, cuerpo)
+                        return
+                    emb = embs.setdefault(servidor.dimension_embed, HashEmbedder(servidor.dimension_embed))
                     self._json(200, {"embeddings": emb.documentos(entradas)})
                 else:
                     self._json(404, {"error": "no encontrado"})

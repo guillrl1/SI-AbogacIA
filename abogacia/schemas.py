@@ -53,7 +53,13 @@ class Evidencia(Modelo):
     tipo: TipoEvidencia
     descripcion: str = Field(min_length=1, description="Qué dice la prueba.")
     fuente: str = Field(min_length=1, description="Dónde aparece en el expediente (ej. folio 4).")
-    favorece: Favorece
+    # favorece: Favorece  # OCULTO (12-12): el Perito ya no lo produce y no se muestra. Para revertir: descomentar esta línea,
+    # quitar la siguiente y buscar «OCULTO (12-12)» en prompts.py, esquemas.py, prototipo.py y exportar.py.
+    favorece: Optional[Favorece] = Field(default=None, description="(Oculto) Lo que antes opinaba el Perito; ya no se usa.")
+    cita: Optional[str] = Field(default=None, description="Fragmento copiado literalmente del folio de la fuente.")
+    cita_verificada: Optional[bool] = Field(
+        default=None, description="El código comprobó que la cita aparece en el folio (None: sin comprobar)."
+    )
 
 
 class InformePericial(Modelo):
@@ -62,6 +68,7 @@ class InformePericial(Modelo):
     id_caso: str = Field(min_length=1, examples=["EXP-2026-882"])
     hechos: list[str] = Field(min_length=1)
     evidencias: list[Evidencia] = Field(min_length=1)
+    avisos: list[str] = Field(default_factory=list, description="Lo que el código no pudo verificar contra el expediente.")
 
     @field_validator("evidencias")
     @classmethod
@@ -93,6 +100,9 @@ class Argumento(Modelo):
         default_factory=list, description="IDs de artículo citados (art_234, art_234_bis...)."
     )
     es_replica: bool = Field(default=False, description="True si el argumento procede de la ronda de réplica.")
+    cita_articulo: Optional[str] = Field(
+        default=None, description="Fragmento copiado literalmente del artículo que sostiene el argumento."
+    )
 
     @field_validator("evidencias")
     @classmethod
@@ -130,7 +140,9 @@ class Escrito(Modelo):
 
 
 class ErrorValidacion(Modelo):
-    tipo: Literal["EVIDENCIA_INEXISTENTE", "ARTICULO_INEXISTENTE", "ARGUMENTO_SIN_CITAS"]
+    tipo: Literal[
+        "EVIDENCIA_INEXISTENTE", "ARTICULO_INEXISTENTE", "ARGUMENTO_SIN_CITAS", "CITA_ARTICULO_NO_VERIFICADA"
+    ]
     referencia: str = Field(description="El ID citado que no existe (o 'sin citas').")
     argumento: int = Field(ge=0, description="Índice del argumento dentro del escrito.")
 
@@ -140,6 +152,8 @@ class ResultadoValidacion(Modelo):
     intento: int = Field(ge=1)
     errores: list[ErrorValidacion] = Field(default_factory=list)
     argumentos_descartados: int = 0
+    # Copia del escrito tal y como llegó a este intento (antes de depurarlo): permite mostrar el historial de correcciones
+    escrito: Optional[Escrito] = None
 
     @property
     def valido(self) -> bool:

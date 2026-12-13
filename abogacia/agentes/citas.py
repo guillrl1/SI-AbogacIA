@@ -13,6 +13,8 @@ import re
 from abogacia.ids import normalizar_id_articulo
 
 _RE_EVIDENCIA = re.compile(r"\bE\s*0*(\d+)\b", re.IGNORECASE)
+# IDs de evidencia colados en una lista de artículos ("E1", "E 3", "e4"). Con espacio solo en mayúscula: en "20 e 21" la "e" es conjunción.
+_RE_EVIDENCIA_COLADA = re.compile(r"\bE\s*\d+\b|\be\d+\b")
 # Referencias a otras normas ("LO 10/1995, de 23 de noviembre", "Ley 1/2000", "RD 39/2015"): no son artículos.
 _RE_NORMA = re.compile(
     r"\b(?:ley\s+org[aá]nica|ley|l\.?\s?o\.?|real\s+decreto(?:[- ]ley)?|r\.?\s?d\.?(?:l\.?)?|lecrim|lec)\s*(?:n[uú]m\.?\s*)?"
@@ -48,7 +50,8 @@ def normalizar_articulos(citas: list[str]) -> list[str]:
     for cita in citas:
         if _RE_OTRA_NORMA.search(str(cita)):
             continue
-        cita = _RE_NORMA.sub(" ", str(cita))  # fuera las referencias a otras leyes antes de buscar números
+        cita = _RE_EVIDENCIA_COLADA.sub(" ", str(cita))  # "E1" no es el artículo 1
+        cita = _RE_NORMA.sub(" ", cita)  # fuera las referencias a otras leyes antes de buscar números
         # "arts. 20, 21 y 22": cada número es un artículo; si no hay lista, se normaliza la cita entera
         partes = [p for p in _RE_SEPARADOR.split(str(cita)) if p.strip()]
         for parte in partes or [str(cita)]:
@@ -59,3 +62,21 @@ def normalizar_articulos(citas: list[str]) -> list[str]:
             if id_art not in salida:
                 salida.append(id_art)
     return salida
+
+
+_RE_NUM_ARTICULO = re.compile(
+    r"\b(?:art[íi]culos?|arts?)[\s._]*\d{1,3}(?:\.\d+)*(?:[\s_]*(?:bis|ter|qu[áa]ter|quinquies|sexies|septies|octies|nonies|decies)\b)?",
+    re.IGNORECASE,
+)
+_RE_SIGLAS = re.compile(r"\b(?:del\s+)?(?:c[óo]digo\s+(?:penal|civil)|cp|cc)\b", re.IGNORECASE)
+_RE_PALABRA = re.compile(r"[a-záéíóúüñ]{4,}", re.IGNORECASE)
+
+
+def limpiar_consulta(consulta: str) -> str:
+    """Quita de una consulta al Código Penal los números de artículo, que no sirven para buscar por contenido.
+
+    'art_22 CC (eximentes)' -> 'eximentes'. Devuelve '' si no queda nada que describa una conducta o figura.
+    """
+    texto = _RE_SIGLAS.sub(" ", _RE_NUM_ARTICULO.sub(" ", consulta))
+    texto = " ".join(texto.split()).strip(" ()[]{}.,;:-–—·")
+    return texto if _RE_PALABRA.search(texto) else ""

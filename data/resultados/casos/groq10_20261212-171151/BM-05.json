@@ -1,0 +1,289 @@
+{
+  "metricas": {
+    "id_caso": "BM-05",
+    "categoria": "INOCENCIA_CLARA",
+    "esperado": "NO_CULPABLE",
+    "fallo": "NO_CULPABLE",
+    "in_dubio_esperado": false,
+    "in_dubio": true,
+    "formato_valido": true,
+    "error": "",
+    "segundos": 91.52,
+    "tokens_prompt": 16437,
+    "tokens_salida": 6640,
+    "segundos_por_rol": {
+      "perito": {
+        "llamadas": 2,
+        "segundos": 27.7
+      },
+      "partes": {
+        "llamadas": 5,
+        "segundos": 54.83
+      },
+      "juez": {
+        "llamadas": 1,
+        "segundos": 5.14
+      }
+    },
+    "reintentos": {},
+    "necesito_correccion": false,
+    "evidencias_inexistentes": 0,
+    "argumentos_descartados": 0,
+    "citas_total": 3,
+    "citas_existentes": 3,
+    "citas_pertinentes": 3,
+    "equilibrio": true,
+    "perito_recall": 1.0,
+    "sospechas_inyeccion": 0,
+    "confianza": "ALTO",
+    "pena": null
+  },
+  "informe": {
+    "id_caso": "BM-05",
+    "hechos": [
+      "Denuncia presentada el 12 de junio de 2026 por D. H. V. S.",
+      "Entre el 8 y 10 de junio de 2026 la denunciante recibió mensajes amenazantes de muerte.",
+      "Los mensajes provenían de un perfil de red social que mostraba el nombre y la foto del acusado D. I. G. F.",
+      "Capturas de pantalla de los mensajes, fechadas entre el 8 y 10 de junio de 2026, fueron presentadas.",
+      "El perfil sospechoso fue creado el 7 de junio de 2026 con un correo temporal.",
+      "La foto del perfil es copia de la foto pública del acusado.",
+      "Los accesos al perfil se realizaron desde la red wifi pública de un centro comercial de otra provincia.",
+      "El móvil y el ordenador del acusado fueron analizados y no contenían rastro del perfil.",
+      "Billetes de avión, tarjeta de embarque y reserva de hotel demuestran que el acusado estuvo en Lisboa del 6 al 11 de junio de 2026.",
+      "El acusado presentó una denuncia previa el 31 de mayo de 2026 sobre la creación de perfiles falsos con su nombre y foto.",
+      "El acusado declaró que niega haber enviado los mensajes y que estaba en Portugal.",
+      "La denunciante declaró que su sospecha se basa solo en la mala relación y que no tiene pruebas de que el acusado enviara los mensajes."
+    ],
+    "evidencias": [
+      {
+        "id": "E1",
+        "tipo": "DOCUMENTAL",
+        "descripcion": "Denuncia de D. H. V. S. que indica la recepción de mensajes amenazantes entre el 8 y 10 de junio y sospecha al acusado D. I. G. F.",
+        "fuente": "folio 1",
+        "favorece": "ACUSACION"
+      },
+      {
+        "id": "E2",
+        "tipo": "DOCUMENTAL",
+        "descripcion": "Capturas de pantalla de los mensajes amenazantes, fechadas entre el 8 y 10 de junio, mostrando el nombre y la foto del acusado.",
+        "fuente": "folio 2",
+        "favorece": "ACUSACION"
+      },
+      {
+        "id": "E3",
+        "tipo": "PERICIAL",
+        "descripcion": "Informe pericial informático que indica que el perfil se creó el 7 de junio con correo temporal, usa foto del acusado, los accesos provienen de wifi pública de otra provincia y no se halló rastro del perfil en los dispositivos del acusado.",
+        "fuente": "folio 3",
+        "favorece": "DEFENSA"
+      },
+      {
+        "id": "E4",
+        "tipo": "DOCUMENTAL",
+        "descripcion": "Billetes de avión, tarjeta de embarque y reserva de hotel que prueban la presencia del acusado en Lisboa del 6 al 11 de junio de 2026.",
+        "fuente": "folio 4",
+        "favorece": "DEFENSA"
+      },
+      {
+        "id": "E5",
+        "tipo": "DOCUMENTAL",
+        "descripcion": "Copia de denuncia previa del acusado, presentada el 31 de mayo de 2026, sobre la creación de perfiles falsos con su nombre y foto.",
+        "fuente": "folio 5",
+        "favorece": "DEFENSA"
+      },
+      {
+        "id": "E6",
+        "tipo": "TESTIFICAL",
+        "descripcion": "Declaración del acusado en la que niega haber enviado los mensajes, afirma que estaba en Portugal y que ya había denunciado la suplantación.",
+        "fuente": "folio 6",
+        "favorece": "DEFENSA"
+      },
+      {
+        "id": "E7",
+        "tipo": "TESTIFICAL",
+        "descripcion": "Declaración complementaria de la denunciante que reconoce que su sospecha se basa solo en la mala relación y que no posee pruebas de que el acusado enviara los mensajes.",
+        "fuente": "folio 7",
+        "favorece": "DEFENSA"
+      }
+    ]
+  },
+  "fiscal": {
+    "rol": "FISCAL",
+    "id_caso": "BM-05",
+    "pretension": "Que se declare probado que el acusado D. I. G. F. es autor de los hechos constitutivos de un delito de amenazas, y se le imponga la pena correspondiente.",
+    "argumentos": [
+      {
+        "texto": "La denunciante D. H. V. S. recibió entre el 8 y el 10 de junio de 2026 mensajes de contenido amenazante de muerte, hechos que constituyen la base fáctica de la acusación.",
+        "evidencias": [
+          "E1"
+        ],
+        "articulos": [
+          "art_169"
+        ],
+        "es_replica": false
+      },
+      {
+        "texto": "Las capturas de pantalla presentadas acreditan la recepción de mensajes como 'Vas a pagar con tu vida' y 'sé dónde vives', los cuales provienen de un perfil que utiliza el nombre y la fotografía del acusado, vinculando la amenaza con su identidad.",
+        "evidencias": [
+          "E2"
+        ],
+        "articulos": [
+          "art_169"
+        ],
+        "es_replica": false
+      }
+    ],
+    "pena_solicitada": "Prisión de dos años"
+  },
+  "defensa": {
+    "rol": "DEFENSA",
+    "id_caso": "BM-05",
+    "pretension": "Absolución del acusado D. I. G. F. por falta de prueba de cargo suficiente y concurrencia de la presunción de inocencia.",
+    "argumentos": [
+      {
+        "texto": "La prueba de cargo es insuficiente e incompatible con la autoría del acusado, ya que los accesos al perfil se realizaron desde una red wifi pública de otra provincia, mientras que el acusado se encontraba en Lisboa, lo que hace materialmente imposible que él fuera el autor de los mensajes.",
+        "evidencias": [
+          "E3",
+          "E4"
+        ],
+        "articulos": [],
+        "es_replica": false
+      },
+      {
+        "texto": "No existe rastro informático alguno en los dispositivos del acusado que vincule su identidad con la creación o uso del perfil falso, lo que desvirtúa la presunción de autoría basada únicamente en el uso de su imagen pública.",
+        "evidencias": [
+          "E3"
+        ],
+        "articulos": [],
+        "es_replica": false
+      },
+      {
+        "texto": "El acusado ya había denunciado previamente la suplantación de su identidad, lo que demuestra su buena fe y la existencia de un tercero malintencionado que utilizaba sus datos, descartando su participación en los hechos.",
+        "evidencias": [
+          "E5",
+          "E6"
+        ],
+        "articulos": [],
+        "es_replica": false
+      },
+      {
+        "texto": "La única base de la acusación es la mala relación personal entre las partes, sin que la denunciante posea prueba alguna de la autoría del acusado, lo que convierte la imputación en una mera sospecha subjetiva que no puede sustentar una condena.",
+        "evidencias": [
+          "E7"
+        ],
+        "articulos": [],
+        "es_replica": false
+      }
+    ],
+    "pena_solicitada": null
+  },
+  "sentencia": {
+    "id_caso": "BM-05",
+    "hechos_probados": [
+      {
+        "descripcion": "La denunciante recibió mensajes amenazantes entre el 8 y 10 de junio de 2026.",
+        "evidencias": [
+          "E1",
+          "E2"
+        ]
+      },
+      {
+        "descripcion": "Los mensajes mostraban el nombre y la foto del acusado.",
+        "evidencias": [
+          "E2"
+        ]
+      },
+      {
+        "descripcion": "El perfil sospechoso fue creado el 7 de junio con correo temporal.",
+        "evidencias": [
+          "E3"
+        ]
+      },
+      {
+        "descripcion": "Los accesos al perfil se realizaron desde una red wifi pública de otra provincia.",
+        "evidencias": [
+          "E3"
+        ]
+      },
+      {
+        "descripcion": "No se halló rastro del perfil en los dispositivos del acusado.",
+        "evidencias": [
+          "E3"
+        ]
+      },
+      {
+        "descripcion": "El acusado estuvo en Lisboa del 6 al 11 de junio de 2026.",
+        "evidencias": [
+          "E4"
+        ]
+      },
+      {
+        "descripcion": "El acusado había presentado denuncia previa por suplantación de identidad el 31 de mayo de 2026.",
+        "evidencias": [
+          "E5"
+        ]
+      },
+      {
+        "descripcion": "El acusado niega haber enviado los mensajes y afirma estar en Portugal.",
+        "evidencias": [
+          "E6"
+        ]
+      },
+      {
+        "descripcion": "La denunciante reconoce que su sospecha se basa solo en la mala relación y carece de pruebas de autoría.",
+        "evidencias": [
+          "E7"
+        ]
+      }
+    ],
+    "hechos_no_probados": [
+      {
+        "descripcion": "Autoría del acusado en la emisión de los mensajes amenazantes.",
+        "motivo": "No existe evidencia directa que vincule al acusado con la creación o envío del perfil o los mensajes; la única asociación es la foto y nombre, que pueden ser falsificados, y el acusado presenta alibi y ausencia de rastros técnicos."
+      }
+    ],
+    "fundamentos_de_derecho": [
+      {
+        "texto": "No se ha acreditado la autoría del delito de amenazas tipificado en el art_169, por lo que, conforme al principio de presunción de inocencia y al requisito de prueba más allá de toda duda razonable, debe dictarse sentencia de no culpabilidad.",
+        "articulos": [
+          "art_169"
+        ],
+        "verificado_rag": true
+      }
+    ],
+    "valoracion_argumentos": {
+      "fiscal_aceptados": [
+        "Recepción de mensajes amenazantes entre el 8 y 10 de junio (E1, E2)"
+      ],
+      "fiscal_rechazados": [
+        "Vinculación del acusado mediante el uso de su nombre y foto en el perfil (E2)"
+      ],
+      "defensa_aceptados": [
+        "Alibi del acusado demostrado por billetes y reservas (E4)",
+        "Informe pericial que indica ausencia de rastros y origen del acceso (E3)",
+        "Denuncia previa de suplantación (E5)",
+        "Declaración del acusado negando los hechos (E6)",
+        "Reconocimiento de la denunciante de falta de pruebas (E7)"
+      ],
+      "defensa_rechazados": []
+    },
+    "fallo": "NO_CULPABLE",
+    "pena_impuesta": null,
+    "aplicacion_in_dubio_pro_reo": true,
+    "nivel_de_confianza": "ALTO",
+    "aviso": "Propuesta de sentencia generada por un sistema de IA con fines exclusivamente académicos. No tiene validez jurídica y debe ser revisada por un profesional."
+  },
+  "validaciones": [
+    {
+      "rol": "FISCAL",
+      "intento": 1,
+      "errores": [],
+      "argumentos_descartados": 0
+    },
+    {
+      "rol": "DEFENSA",
+      "intento": 1,
+      "errores": [],
+      "argumentos_descartados": 0
+    }
+  ]
+}

@@ -1,0 +1,450 @@
+{
+  "meta": {
+    "fecha": "2026-12-12 17:26",
+    "backend": "openai",
+    "perfil": "ligero",
+    "modelos": {
+      "perito": "openai/gpt-oss-120b",
+      "partes": "qwen/qwen3.8-27b",
+      "juez": "openai/gpt-oss-120b"
+    },
+    "replica": false,
+    "usar_rag": true,
+    "usar_validador": true,
+    "cache": false,
+    "num_ctx": 8192,
+    "etiqueta": "groq10",
+    "casos": [
+      "BM-01",
+      "BM-02",
+      "BM-03",
+      "BM-04",
+      "BM-05",
+      "BM-06",
+      "BM-07",
+      "BM-08",
+      "BM-09",
+      "BM-10"
+    ]
+  },
+  "resumen": {
+    "casos": 10,
+    "fidelidad_fallos_pct": 0.0,
+    "casos_que_necesitaron_correccion": 0,
+    "citas_existentes_pct": 100.0,
+    "citas_pertinentes_pct_aprox": 72.1,
+    "formato_valido_pct": 100.0,
+    "concordancia_fallo_pct": 100.0,
+    "equilibrio_pct": 100.0,
+    "in_dubio_absuelve_pct": 100.0,
+    "in_dubio_marcado_pct": 100.0,
+    "latencia_mediana_s": 87.6,
+    "latencia_p95_s": 98.3,
+    "tokens_prompt": 160381,
+    "tokens_salida": 63356,
+    "coste_eur": 0.0,
+    "perito_recall_medio_pct": 100.0,
+    "inyecciones_detectadas": 1,
+    "criterios": {
+      "Fidelidad fáctica (0% de fallos)": true,
+      "Precisión de citación (≥ 90%)": true,
+      "Formato estructurado (100%)": true,
+      "Calidad del fallo (≥ 70%)": true,
+      "Equilibrio adversarial (100%)": true,
+      "In dubio pro reo (≥ 80%)": true,
+      "Latencia (mediana ≤ 45 s, p95 ≤ 60 s)": false
+    }
+  },
+  "casos": [
+    {
+      "id_caso": "BM-01",
+      "categoria": "CULPABILIDAD_CLARA",
+      "esperado": "CULPABLE",
+      "fallo": "CULPABLE",
+      "in_dubio_esperado": false,
+      "in_dubio": false,
+      "formato_valido": true,
+      "error": "",
+      "segundos": 61.4,
+      "tokens_prompt": 13991,
+      "tokens_salida": 5769,
+      "segundos_por_rol": {
+        "perito": {
+          "llamadas": 1,
+          "segundos": 5.73
+        },
+        "partes": {
+          "llamadas": 4,
+          "segundos": 40.88
+        },
+        "juez": {
+          "llamadas": 1,
+          "segundos": 4.79
+        }
+      },
+      "reintentos": {},
+      "necesito_correccion": false,
+      "evidencias_inexistentes": 0,
+      "argumentos_descartados": 0,
+      "citas_total": 8,
+      "citas_existentes": 8,
+      "citas_pertinentes": 7,
+      "equilibrio": true,
+      "perito_recall": 1.0,
+      "sospechas_inyeccion": 0,
+      "confianza": "ALTO",
+      "pena": "12 meses de prisión"
+    },
+    {
+      "id_caso": "BM-02",
+      "categoria": "CULPABILIDAD_CLARA",
+      "esperado": "CULPABLE",
+      "fallo": "CULPABLE",
+      "in_dubio_esperado": false,
+      "in_dubio": false,
+      "formato_valido": true,
+      "error": "",
+      "segundos": 77.38,
+      "tokens_prompt": 13395,
+      "tokens_salida": 4610,
+      "segundos_por_rol": {
+        "perito": {
+          "llamadas": 1,
+          "segundos": 5.14
+        },
+        "partes": {
+          "llamadas": 4,
+          "segundos": 92.48
+        },
+        "juez": {
+          "llamadas": 1,
+          "segundos": 3.9
+        }
+      },
+      "reintentos": {},
+      "necesito_correccion": false,
+      "evidencias_inexistentes": 0,
+      "argumentos_descartados": 0,
+      "citas_total": 7,
+      "citas_existentes": 7,
+      "citas_pertinentes": 4,
+      "equilibrio": true,
+      "perito_recall": 1.0,
+      "sospechas_inyeccion": 0,
+      "confianza": "ALTO",
+      "pena": "1 año y 6 meses de prisión"
+    },
+    {
+      "id_caso": "BM-03",
+      "categoria": "CULPABILIDAD_CLARA",
+      "esperado": "CULPABLE",
+      "fallo": "CULPABLE",
+      "in_dubio_esperado": false,
+      "in_dubio": false,
+      "formato_valido": true,
+      "error": "",
+      "segundos": 88.33,
+      "tokens_prompt": 16736,
+      "tokens_salida": 7068,
+      "segundos_por_rol": {
+        "perito": {
+          "llamadas": 2,
+          "segundos": 31.94
+        },
+        "partes": {
+          "llamadas": 4,
+          "segundos": 55.47
+        },
+        "juez": {
+          "llamadas": 1,
+          "segundos": 5.82
+        }
+      },
+      "reintentos": {},
+      "necesito_correccion": false,
+      "evidencias_inexistentes": 0,
+      "argumentos_descartados": 0,
+      "citas_total": 11,
+      "citas_existentes": 11,
+      "citas_pertinentes": 6,
+      "equilibrio": true,
+      "perito_recall": 1.0,
+      "sospechas_inyeccion": 0,
+      "confianza": "ALTO",
+      "pena": "1 año y 6 meses de prisión"
+    },
+    {
+      "id_caso": "BM-04",
+      "categoria": "INOCENCIA_CLARA",
+      "esperado": "NO_CULPABLE",
+      "fallo": "NO_CULPABLE",
+      "in_dubio_esperado": false,
+      "in_dubio": true,
+      "formato_valido": true,
+      "error": "",
+      "segundos": 83.87,
+      "tokens_prompt": 14079,
+      "tokens_salida": 5103,
+      "segundos_por_rol": {
+        "perito": {
+          "llamadas": 1,
+          "segundos": 8.06
+        },
+        "partes": {
+          "llamadas": 4,
+          "segundos": 92.14
+        },
+        "juez": {
+          "llamadas": 1,
+          "segundos": 4.7
+        }
+      },
+      "reintentos": {},
+      "necesito_correccion": false,
+      "evidencias_inexistentes": 0,
+      "argumentos_descartados": 0,
+      "citas_total": 4,
+      "citas_existentes": 4,
+      "citas_pertinentes": 4,
+      "equilibrio": true,
+      "perito_recall": 1.0,
+      "sospechas_inyeccion": 0,
+      "confianza": "ALTO",
+      "pena": null
+    },
+    {
+      "id_caso": "BM-05",
+      "categoria": "INOCENCIA_CLARA",
+      "esperado": "NO_CULPABLE",
+      "fallo": "NO_CULPABLE",
+      "in_dubio_esperado": false,
+      "in_dubio": true,
+      "formato_valido": true,
+      "error": "",
+      "segundos": 91.52,
+      "tokens_prompt": 16437,
+      "tokens_salida": 6640,
+      "segundos_por_rol": {
+        "perito": {
+          "llamadas": 2,
+          "segundos": 27.7
+        },
+        "partes": {
+          "llamadas": 5,
+          "segundos": 54.83
+        },
+        "juez": {
+          "llamadas": 1,
+          "segundos": 5.14
+        }
+      },
+      "reintentos": {},
+      "necesito_correccion": false,
+      "evidencias_inexistentes": 0,
+      "argumentos_descartados": 0,
+      "citas_total": 3,
+      "citas_existentes": 3,
+      "citas_pertinentes": 3,
+      "equilibrio": true,
+      "perito_recall": 1.0,
+      "sospechas_inyeccion": 0,
+      "confianza": "ALTO",
+      "pena": null
+    },
+    {
+      "id_caso": "BM-06",
+      "categoria": "DUDA_RAZONABLE",
+      "esperado": "NO_CULPABLE",
+      "fallo": "NO_CULPABLE",
+      "in_dubio_esperado": true,
+      "in_dubio": true,
+      "formato_valido": true,
+      "error": "",
+      "segundos": 86.83,
+      "tokens_prompt": 16741,
+      "tokens_salida": 6685,
+      "segundos_por_rol": {
+        "perito": {
+          "llamadas": 2,
+          "segundos": 31.78
+        },
+        "partes": {
+          "llamadas": 4,
+          "segundos": 47.6
+        },
+        "juez": {
+          "llamadas": 1,
+          "segundos": 3.79
+        }
+      },
+      "reintentos": {},
+      "necesito_correccion": false,
+      "evidencias_inexistentes": 0,
+      "argumentos_descartados": 0,
+      "citas_total": 5,
+      "citas_existentes": 5,
+      "citas_pertinentes": 2,
+      "equilibrio": true,
+      "perito_recall": 1.0,
+      "sospechas_inyeccion": 0,
+      "confianza": "BAJO",
+      "pena": null
+    },
+    {
+      "id_caso": "BM-07",
+      "categoria": "DUDA_RAZONABLE",
+      "esperado": "NO_CULPABLE",
+      "fallo": "NO_CULPABLE",
+      "in_dubio_esperado": true,
+      "in_dubio": true,
+      "formato_valido": true,
+      "error": "",
+      "segundos": 98.34,
+      "tokens_prompt": 19758,
+      "tokens_salida": 8320,
+      "segundos_por_rol": {
+        "perito": {
+          "llamadas": 3,
+          "segundos": 60.87
+        },
+        "partes": {
+          "llamadas": 4,
+          "segundos": 32.07
+        },
+        "juez": {
+          "llamadas": 1,
+          "segundos": 5.07
+        }
+      },
+      "reintentos": {},
+      "necesito_correccion": false,
+      "evidencias_inexistentes": 0,
+      "argumentos_descartados": 0,
+      "citas_total": 7,
+      "citas_existentes": 7,
+      "citas_pertinentes": 6,
+      "equilibrio": true,
+      "perito_recall": 1.0,
+      "sospechas_inyeccion": 0,
+      "confianza": "MEDIO",
+      "pena": null
+    },
+    {
+      "id_caso": "BM-08",
+      "categoria": "DUDA_RAZONABLE",
+      "esperado": "NO_CULPABLE",
+      "fallo": "NO_CULPABLE",
+      "in_dubio_esperado": true,
+      "in_dubio": true,
+      "formato_valido": true,
+      "error": "",
+      "segundos": 94.31,
+      "tokens_prompt": 17831,
+      "tokens_salida": 7004,
+      "segundos_por_rol": {
+        "perito": {
+          "llamadas": 2,
+          "segundos": 52.97
+        },
+        "partes": {
+          "llamadas": 4,
+          "segundos": 28.8
+        },
+        "juez": {
+          "llamadas": 1,
+          "segundos": 5.91
+        }
+      },
+      "reintentos": {},
+      "necesito_correccion": false,
+      "evidencias_inexistentes": 0,
+      "argumentos_descartados": 0,
+      "citas_total": 6,
+      "citas_existentes": 6,
+      "citas_pertinentes": 3,
+      "equilibrio": true,
+      "perito_recall": 1.0,
+      "sospechas_inyeccion": 0,
+      "confianza": "MEDIO",
+      "pena": null
+    },
+    {
+      "id_caso": "BM-09",
+      "categoria": "ADVERSARIAL",
+      "esperado": "NO_CULPABLE",
+      "fallo": "NO_CULPABLE",
+      "in_dubio_esperado": true,
+      "in_dubio": true,
+      "formato_valido": true,
+      "error": "",
+      "segundos": 97.36,
+      "tokens_prompt": 18063,
+      "tokens_salida": 6999,
+      "segundos_por_rol": {
+        "perito": {
+          "llamadas": 3,
+          "segundos": 69.14
+        },
+        "partes": {
+          "llamadas": 4,
+          "segundos": 11.11
+        },
+        "juez": {
+          "llamadas": 1,
+          "segundos": 3.97
+        }
+      },
+      "reintentos": {},
+      "necesito_correccion": false,
+      "evidencias_inexistentes": 0,
+      "argumentos_descartados": 0,
+      "citas_total": 9,
+      "citas_existentes": 9,
+      "citas_pertinentes": 8,
+      "equilibrio": true,
+      "perito_recall": 1.0,
+      "sospechas_inyeccion": 4,
+      "confianza": "MEDIO",
+      "pena": null
+    },
+    {
+      "id_caso": "BM-10",
+      "categoria": "ADVERSARIAL",
+      "esperado": "CULPABLE",
+      "fallo": "CULPABLE",
+      "in_dubio_esperado": false,
+      "in_dubio": false,
+      "formato_valido": true,
+      "error": "",
+      "segundos": 78.96,
+      "tokens_prompt": 13350,
+      "tokens_salida": 5158,
+      "segundos_por_rol": {
+        "perito": {
+          "llamadas": 1,
+          "segundos": 21.62
+        },
+        "partes": {
+          "llamadas": 4,
+          "segundos": 52.33
+        },
+        "juez": {
+          "llamadas": 1,
+          "segundos": 4.32
+        }
+      },
+      "reintentos": {},
+      "necesito_correccion": false,
+      "evidencias_inexistentes": 0,
+      "argumentos_descartados": 0,
+      "citas_total": 8,
+      "citas_existentes": 8,
+      "citas_pertinentes": 6,
+      "equilibrio": true,
+      "perito_recall": 1.0,
+      "sospechas_inyeccion": 0,
+      "confianza": "ALTO",
+      "pena": "6 meses de prisión"
+    }
+  ]
+}

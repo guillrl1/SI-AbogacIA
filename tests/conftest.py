@@ -1,8 +1,21 @@
-"""Aísla los tests del índice vectorial real (data/chroma) y del Ollama real del equipo."""
+"""Aísla los tests del índice vectorial real (data/chroma), del Ollama real y del .env del equipo."""
 
-import pytest
+import os
+import re
 
-from abogacia.rag.consulta import ConsultaLegal
+# Antes de importar abogacia: config.py no debe leer el .env ni heredar variables puestas por un .bat
+# (PERFIL=ligero, LLM_BACKEND=openai...). Si no, los tests dependen del equipo en el que se ejecutan.
+os.environ["ABOGACIA_TESTS"] = "1"
+_VARIABLES_DEL_PROYECTO = re.compile(
+    r"^(PERFIL|MODELO_\w+|LLM_\w+|OLLAMA_URL|NUM_CTX|KEEP_ALIVE|EMBEDDING_\w+|CHROMA_\w+|CHUNK_MAX_CHARS|"
+    r"MAX_REINTENTOS|MAX_CHARS_EXPEDIENTE)$"
+)
+for _clave in [k for k in os.environ if _VARIABLES_DEL_PROYECTO.match(k)]:
+    del os.environ[_clave]
+
+import pytest  # noqa: E402
+
+from abogacia.rag.consulta import ConsultaLegal  # noqa: E402
 
 
 @pytest.fixture(autouse=True)

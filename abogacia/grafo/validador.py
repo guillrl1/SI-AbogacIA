@@ -7,17 +7,20 @@ argumento cita al menos una evidencia o un artículo (trazabilidad).
 
 from __future__ import annotations
 
-from typing import Callable
+from typing import Callable, Optional
 
 from abogacia.schemas import ARGUMENTO_VACIO, Argumento, ErrorValidacion, Escrito, InformePericial
+from abogacia.verificacion import cita_en_articulo
 
 VerificadorArticulos = Callable[[str], bool]
+TextoArticulo = Callable[[str], Optional[str]]
 
 
 def validar_escrito(
     escrito: Escrito,
     informe: InformePericial,
     existe_articulo: VerificadorArticulos,
+    texto_articulo: Optional[TextoArticulo] = None,
 ) -> list[ErrorValidacion]:
     ids_validos = informe.ids_evidencias
     errores: list[ErrorValidacion] = []
@@ -27,9 +30,18 @@ def validar_escrito(
         for ev in argumento.evidencias:
             if ev not in ids_validos:
                 errores.append(ErrorValidacion(tipo="EVIDENCIA_INEXISTENTE", referencia=ev, argumento=i))
-        for art in argumento.articulos:
-            if not existe_articulo(art):
-                errores.append(ErrorValidacion(tipo="ARTICULO_INEXISTENTE", referencia=art, argumento=i))
+        malos = [art for art in argumento.articulos if not existe_articulo(art)]
+        for art in malos:
+            errores.append(ErrorValidacion(tipo="ARTICULO_INEXISTENTE", referencia=art, argumento=i))
+        # Con el artículo ya comprobado, la cita literal dice si la parte lo ha leído (VERIFICAR_CITA_ARTICULO).
+        if texto_articulo is not None and argumento.articulos and not malos:
+            textos = [t for art in argumento.articulos if (t := texto_articulo(art))]
+            if not cita_en_articulo(argumento.cita_articulo or "", textos):
+                errores.append(
+                    ErrorValidacion(
+                        tipo="CITA_ARTICULO_NO_VERIFICADA", referencia=argumento.articulos[0], argumento=i
+                    )
+                )
     return errores
 
 

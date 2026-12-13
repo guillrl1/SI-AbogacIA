@@ -25,7 +25,7 @@ flowchart TD
 | Nodo | Implementación | Modelo (perfil `estandar`) |
 |---|---|---|
 | `perito` | LLM con salida estructurada (`InformeLLM`); el código asigna los IDs `E1..En` y el `id_caso` | `llama3.2:3b` |
-| `fiscal`, `defensor` | LLM en dos pasos: formula consultas al Código Penal → búsqueda híbrida → redacta el `Escrito` | `qwen2.5:7b` (ambos) |
+| `fiscal`, `defensor` | LLM en dos pasos: formula consultas al Código Penal → búsqueda vectorial → redacta el `Escrito` | `qwen2.5:7b` (ambos) |
 | `replica` (opcional) | Una réplica breve de cada parte, en paralelo, entre los escritos y el Validador | `qwen2.5:7b` |
 | `validador` | **Determinista, sin IA** (`abogacia/grafo/validador.py`) | — |
 | `juez` | LLM de otra familia; recibe solo la matriz y los escritos ya verificados (no el expediente en bruto) | `llama3.1:8b` |
@@ -92,7 +92,14 @@ Todos son modelos Pydantic v2 con `extra="forbid"`: se usarán como *structured 
 * `id_caso`, `hechos: list[str]`
 * `evidencias: list[Evidencia]`, cada una con `id` (`E1`, `E2`...; validado con regex y sin
   repetidos), `tipo` (TESTIFICAL, DOCUMENTAL, PERICIAL, MATERIAL), `descripcion`, `fuente`, `favorece`
-  (ACUSACION, DEFENSA, NEUTRA).
+  (ACUSACION, DEFENSA, NEUTRA), `cita` (fragmento copiado literalmente del folio) y `cita_verificada`.
+* `avisos`: lo que el código no pudo verificar contra el expediente.
+* **Verificación (`abogacia/verificacion.py`, sin modelos):** la cita debe aparecer en el folio de `fuente` y las cifras y
+  fechas de `hechos` y `descripcion` deben constar en el expediente. Si falla, el Perito recibe los fallos y repite (hasta
+  `PERITO_REINTENTOS_VERIFICACION` = 2 llamadas más); lo que no se verifique queda marcado, no tira el caso.
+* `favorece` está **oculto** (12-12): el Perito ya no lo produce y no se muestra en la interfaz, el PDF ni las partes o el Juez
+  (sesgo de anclaje). El campo sigue en el esquema como opcional y el código original queda comentado («OCULTO (12-12)») para
+  poder revertirlo. Una evidencia con cita sin verificar llega a las partes y al Juez marcada como «cita no verificada».
 
 ### `Escrito` (Fiscal y Defensor)
 * `rol` (FISCAL / DEFENSA), `id_caso`, `pretension`, `pena_solicitada` (opcional)
@@ -115,8 +122,52 @@ Todos son modelos Pydantic v2 con `extra="forbid"`: se usarán como *structured 
   * si se aplica *in dubio pro reo*, el fallo es NO_CULPABLE;
   * el aviso no se puede modificar.
 
+### Historial de intentos y traducción (12-12)
+
+* `ResultadoValidacion.escrito` guarda una copia del escrito tal y como llegó a cada intento (antes de depurarlo).
+  `abogacia/historial.py` (`historial_por_rol`, `resumen_rol`, `hubo_correccion`) lo convierte en intentos clasificados
+  (`valido`, `devuelto`, `depurado`, `sin_corregir`). No llama a ningún modelo.
+* La interfaz muestra, **antes de la sentencia**, una sección **Verificación** que fusiona el antiguo registro de validación: el
+  informe del Perito (citas literales y avisos) y el escrito exacto de cada parte con la marca «verificado» o el motivo del fallo
+  en cada argumento. Si pasó a la primera lleva debajo «(Verificado a la primera)»; si hubo correcciones, los intentos se muestran
+  juntos (los fallidos con los argumentos tachados). El PDF añade un **Anexo D. Rastro de verificación** solo si hubo correcciones.
+* La traducción al inglés (`traducir_sentencia`, Ollama local) se aplica **solo a la sentencia del Juez**; el informe, los escritos
+  y la verificación se quedan en español. (`traducir_estado` sigue disponible pero la interfaz ya no lo usa.)
+
 ## Identificadores de artículo
 
 Todo el sistema usa la forma canónica `art_<número>[_<sufijo>]`: `art_234`, `art_31_bis`,
 `art_570_quater`. `normalizar_id_articulo()` convierte citas libres ("Artículo 570 quáter",
 "art. 234bis") a esa forma. Así, el RAG, los agentes y el Validador hablan el mismo idioma.
+
+## La capa de verificación (13-12)
+
+Dos comprobaciones deterministas, sin modelos de lenguaje, con la misma forma: quien afirma algo copia
+un fragmento literal de la fuente, y el código comprueba que ese fragmento está ahí.
+
+| Quién | Campo | Contra qué se comprueba | Si falla |
+|---|---|---|---|
+| Perito | `Evidencia.cita` | El folio que la propia evidencia declara en `fuente` | Vuelve al Perito (`PERITO_REINTENTOS_VERIFICACION`); lo que sigue sin verificar se marca, no se borra |
+| Fiscal y Defensa | `Argumento.cita_articulo` | El texto del artículo que el argumento invoca | El Validador devuelve el escrito a su parte, como con una evidencia inexistente |
+
+Ambas viven en `abogacia/verificacion.py` (`cita_en_expediente` y `cita_en_articulo`) y comparten
+normalización: sin acentos, sin puntuación, tolerando saltos de línea y palabras partidas, con «...» para
+elidir texto y un mínimo de 12 caracteres alfanuméricos para que una cita identifique algo.
+
+La del artículo está detrás de `VERIFICAR_CITA_ARTICULO`, **apagada por defecto**, para poder medir el
+sistema con y sin ella (`scripts.evaluar_benchmark --cita-articulo` / `--sin-cita-articulo`). El
+Validador solo comprueba la cita si el artículo existe, para no informar dos veces del mismo fallo.
+
+Lo que esto **no** resuelve: la pertinencia. Un argumento puede citar un fragmento real de un artículo
+real que no viene al caso. Lo que sí consigue es que la cita sea comprobable por una persona de un
+vistazo, y que el agente tenga que apoyarse en el texto que ha recuperado.
+
+### Límites de formato y modo estricto
+
+El modo `json_schema` de Groq exige que todas las propiedades estén en `required` y rechaza algunas
+palabras clave, así que `_esquema_estricto` (`abogacia/llm.py`) quita `minLength`, `maxLength`,
+`minItems` y `maxItems` del esquema que se manda. Por eso los topes que el modelo debe respetar van en
+la **descripción** del campo, que sí viaja, y se aplican al convertir, recortando (`MAX_CONSULTAS`,
+`MAX_ARGUMENTOS_REPLICA`) o descartando el elemento malo (`con_texto`), en vez de invalidar la respuesta
+entera y gastar otra llamada. Los `min_length` que quedan en `agentes/esquemas.py` son los que protegen
+de una salida vacía, donde reintentar sí es lo correcto.

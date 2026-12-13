@@ -11,7 +11,9 @@ from pathlib import Path
 try:  # python-dotenv es opcional: si no está, se usan las variables del sistema.
     from dotenv import load_dotenv
 
-    load_dotenv()
+    # Los tests no leen el .env del equipo: sus resultados no deben depender del perfil o el backend locales.
+    if os.getenv("ABOGACIA_TESTS") != "1":
+        load_dotenv()
 except ImportError:  # pragma: no cover
     pass
 
@@ -55,6 +57,9 @@ def nombre_embeddings(backend: str, modelo: str | None) -> str:
 
 
 EMBEDDING_MODEL = nombre_embeddings(EMBEDDING_BACKEND, os.getenv("EMBEDDING_MODEL"))
+# Prefijos opcionales para modelos que los exigen (solo backend ollama). bge-m3: vacíos. Se guardan en el índice al indexar.
+EMBEDDING_PREFIJO_CONSULTA = os.getenv("EMBEDDING_PREFIJO_CONSULTA", "").replace("\\n", "\n")
+EMBEDDING_PREFIJO_DOCUMENTO = os.getenv("EMBEDDING_PREFIJO_DOCUMENTO", "").replace("\\n", "\n")
 EMBEDDING_DEVICE = os.getenv("EMBEDDING_DEVICE", "cpu")  # "cuda"/"mps" solo con sentence-transformers
 
 # Troceado: un fragmento por artículo salvo que supere este tamaño (en caracteres).
@@ -72,7 +77,14 @@ MAX_REINTENTOS = int(os.getenv("MAX_REINTENTOS", "2"))
 LLM_BACKEND = os.getenv("LLM_BACKEND", "ollama").strip().lower()
 OLLAMA_URL = os.getenv("OLLAMA_URL", "http://localhost:11434").rstrip("/")
 LLM_URL = os.getenv("LLM_URL", "http://localhost:1234/v1").rstrip("/")  # solo backend "openai"
-LLM_API_KEY = os.getenv("LLM_API_KEY", "local")
+# La clave se lee de LLM_API_KEY o, si se indica LLM_API_KEY_VAR, de la variable con ese nombre
+# (por ejemplo GOOGLE_AI_STUDIO_API_KEY). Así pueden convivir en el .env las claves de Groq y de Google.
+LLM_API_KEY_VAR = os.getenv("LLM_API_KEY_VAR", "LLM_API_KEY").strip() or "LLM_API_KEY"
+LLM_API_KEY = os.getenv(LLM_API_KEY_VAR) or "local"
+# Solo backend "openai": esfuerzo de razonamiento (low/medium/high) para modelos que piensan (Gemini, gpt-oss).
+LLM_REASONING_EFFORT = os.getenv("LLM_REASONING_EFFORT", "").strip().lower()
+# Intentos ante HTTP 429/5xx. El plan gratuito de Gemini limita peticiones por minuto: conviene subirlo.
+LLM_MAX_INTENTOS = int(os.getenv("LLM_MAX_INTENTOS", "5"))
 
 # Perfiles según el equipo. Los nombres son valores por defecto de la biblioteca de Ollama:
 # compruébalos con `ollama list` y cámbialos en .env si prefieres otros.
@@ -95,6 +107,15 @@ def modelo_de(rol: str, perfil: str | None = None) -> str:
     return os.getenv(f"MODELO_{rol.upper()}") or PERFILES[perfil or PERFIL][rol]
 
 
+def reservas_de(rol: str) -> list[str]:
+    """Modelos de reserva de un rol (MODELO_RESERVA_<ROL>, separados por comas), en orden de preferencia.
+
+    Se usan cuando el modelo del rol agota su cuota (por ejemplo, los 200.000 tokens diarios de Groq). Nunca se
+    elige una reserva que deje al Juez en la misma familia de modelo que Fiscal y Defensa.
+    """
+    return [m.strip() for m in os.getenv(f"MODELO_RESERVA_{rol.upper()}", "").split(",") if m.strip()]
+
+
 # Ventana de contexto. El valor por defecto de Ollama (2048-4096) truncaría el expediente en silencio.
 NUM_CTX = int(os.getenv("NUM_CTX", "8192"))
 KEEP_ALIVE = os.getenv("KEEP_ALIVE", "15m")
@@ -102,6 +123,11 @@ LLM_TIMEOUT = float(os.getenv("LLM_TIMEOUT", "600"))  # s; los modelos locales s
 LLM_SEED = int(os.getenv("LLM_SEED", "42"))
 TEMPERATURAS = {"perito": 0.0, "partes": 0.3, "juez": 0.1}
 LLM_REINTENTOS_FORMATO = int(os.getenv("LLM_REINTENTOS_FORMATO", "2"))
+# Veces que se le devuelve al Perito su informe si la cita literal o las cifras no están en el expediente (0: no verificar)
+PERITO_REINTENTOS_VERIFICACION = int(os.getenv("PERITO_REINTENTOS_VERIFICACION", "2"))
+# Exigir a las partes una cita literal del artículo que invocan, comprobada contra su texto (13-12).
+# Apagado por defecto para poder medir el antes y el después; se enciende con VERIFICAR_CITA_ARTICULO=1.
+VERIFICAR_CITA_ARTICULO = os.getenv("VERIFICAR_CITA_ARTICULO", "0") == "1"
 
 # Caché en disco de las respuestas (útil al repetir benchmarks o demos).
 LLM_CACHE = os.getenv("LLM_CACHE", "0") == "1"

@@ -78,7 +78,12 @@ class ConsultaLegal:
         embedder = self._embedder
         if embedder is None:
             try:
-                embedder = crear_embedder(modelo_indice) if modelo_indice else embedder_por_defecto()
+                if modelo_indice:
+                    meta = coleccion.metadata or {}
+                    prefijos = {k: meta[k] for k in ("prefijo_consulta", "prefijo_documento") if k in meta}
+                    embedder = crear_embedder(modelo_indice, **prefijos)
+                else:
+                    embedder = embedder_por_defecto()
             except ImportError:  # índice creado con sentence-transformers y esa librería no está instalada
                 if obligatorio:
                     raise
@@ -94,11 +99,27 @@ class ConsultaLegal:
         return True
 
     def _ranking_vectorial(self, consulta: str, n: int) -> list[tuple[str, float]]:
-        res = self._coleccion.query(
-            query_embeddings=[self._embedder.consulta(consulta)],
-            n_results=min(n * 3, self._coleccion.count()),
-            include=["metadatas", "distances"],
-        )
+        total = self._coleccion.count()
+        if total == 0:
+            self.aviso = "El índice vectorial está vacío: reindexa con `python -m scripts.indexar`."
+            return []
+        vector = self._embedder.consulta(consulta)
+        dim_indice = (self._coleccion.metadata or {}).get("embedding_dim")
+        if dim_indice and len(vector) != dim_indice:
+            raise RuntimeError(
+                f"El modelo {self._embedder.nombre} da vectores de dimensión {len(vector)} y el índice es de {dim_indice}: "
+                "reindexa con `python -m scripts.indexar`."
+            )
+        try:
+            res = self._coleccion.query(
+                query_embeddings=[vector], n_results=min(n * 3, total), include=["metadatas", "distances"]
+            )
+        except Exception as e:  # índices antiguos sin embedding_dim: Chroma protesta por la dimensión
+            if "dimension" in str(e).lower():
+                raise RuntimeError(
+                    f"Las dimensiones del modelo ({len(vector)}) y del índice no coinciden: reindexa con `python -m scripts.indexar`."
+                ) from e
+            raise
         vistos: dict[str, float] = {}
         for meta, dist in zip(res["metadatas"][0], res["distances"][0]):
             vistos.setdefault(meta["articulo_id"], round(1 - dist, 4))
@@ -114,15 +135,18 @@ class ConsultaLegal:
         """Los ``k`` artículos más relevantes (sin repetir artículo).
 
         ``modo``: "hibrido" (vectorial + BM25 fusionados con RRF; si falta el índice o el
-        servidor de embeddings, solo palabras clave), "vectorial" o "palabras".
+        servidor de embeddings, solo palabras clave), "vectorial", "palabras" o "auto" (vectorial y,
+        solo si no se puede usar, palabras clave).
         """
         with self._cerrojo:
             return self._buscar(consulta, k, modo)
 
     def _buscar(self, consulta: str, k: int, modo: str) -> list[Resultado]:
+        if k <= 0 or not consulta.strip():
+            return []
         n = max(k * 4, 20)
         vectorial: list[tuple[str, float]] = []
-        if modo in ("hibrido", "vectorial"):
+        if modo in ("hibrido", "vectorial", "auto"):
             try:
                 if self._preparar(obligatorio=(modo == "vectorial")):
                     vectorial = self._ranking_vectorial(consulta, n)
@@ -130,7 +154,8 @@ class ConsultaLegal:
                 if modo == "vectorial":
                     raise
                 self.aviso = f"{e} Se usa solo la búsqueda por palabras clave."
-        palabras = self._ranking_palabras(consulta, n) if modo in ("hibrido", "palabras") else []
+        con_palabras = modo in ("hibrido", "palabras") or (modo == "auto" and not vectorial)
+        palabras = self._ranking_palabras(consulta, n) if con_palabras else []
 
         sim = dict(vectorial)
         fusion: dict[str, float] = {}
@@ -150,8 +175,9 @@ class ConsultaLegal:
         """Une los resultados de varias consultas (herramienta de consulta legal de los agentes).
 
         Se reparten por turnos entre las consultas para que cada una aporte sus mejores artículos.
+        Busca solo en vectorial: en las consultas de prueba el modo híbrido acierta menos (docs/rag.md).
         """
-        listas = [self.buscar(c, k_por_consulta) for c in consultas if c.strip()]
+        listas = [self.buscar(c, k_por_consulta, modo="auto") for c in consultas if c.strip()]
         unidos: dict[str, Resultado] = {}
         for pos in range(k_por_consulta):
             for lista in listas:

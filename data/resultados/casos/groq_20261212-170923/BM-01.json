@@ -1,0 +1,197 @@
+{
+  "metricas": {
+    "id_caso": "BM-01",
+    "categoria": "CULPABILIDAD_CLARA",
+    "esperado": "CULPABLE",
+    "fallo": "NO_CULPABLE",
+    "in_dubio_esperado": false,
+    "in_dubio": true,
+    "formato_valido": true,
+    "error": "",
+    "segundos": 25.39,
+    "tokens_prompt": 11288,
+    "tokens_salida": 4513,
+    "segundos_por_rol": {
+      "perito": {
+        "llamadas": 1,
+        "segundos": 2.72
+      },
+      "partes": {
+        "llamadas": 4,
+        "segundos": 4.99
+      },
+      "juez": {
+        "llamadas": 1,
+        "segundos": 3.88
+      }
+    },
+    "reintentos": {},
+    "necesito_correccion": false,
+    "evidencias_inexistentes": 0,
+    "argumentos_descartados": 0,
+    "citas_total": 6,
+    "citas_existentes": 6,
+    "citas_pertinentes": 5,
+    "equilibrio": true,
+    "perito_recall": 0.0,
+    "sospechas_inyeccion": 0,
+    "confianza": "BAJO",
+    "pena": null
+  },
+  "informe": {
+    "id_caso": "BM-01",
+    "hechos": [
+      "22 de septiembre de 2026, 19:10 h, vigilante de TecnoHogar reportó robo de portátil",
+      "Alarma del arco de seguridad no sonó porque la etiqueta antihurto había sido cortada",
+      "22 de septiembre de 2026, 19:25 h, detención del acusado a 300 metros de la tienda",
+      "Portátil marca Nordia modelo X15 encontrado en mochila del acusado",
+      "Alicates de corte encontrados en bolsillo del acusado",
+      "Restos de etiqueta antihurto encontrados en portátil",
+      "Precio de venta del portátil: 689 euros (IVA incluido)",
+      "Rostro del acusado coincide con fotografía de su DNI",
+      "Acusado reconoce haber estado en la tienda",
+      "Acusado niega haber cogido el portátil y afirma que un desconocido le dio el portátil en la calle",
+      "No constan antecedentes penales del acusado"
+    ],
+    "evidencias": [
+      {
+        "id": "E1",
+        "tipo": "DOCUMENTAL",
+        "descripcion": "Atestado policial que indica que el 22 de septiembre de 2026, a las 19:10 h, el vigilante de la tienda 'TecnoHogar' reportó que un hombre salió con un portátil sin pasar por caja y la alarma no sonó porque la etiqueta antihurto había sido cortada.",
+        "fuente": "folio 1",
+        "favorece": "ACUSACION"
+      }
+    ]
+  },
+  "fiscal": {
+    "rol": "FISCAL",
+    "id_caso": "BM-01",
+    "pretension": "Se solicita la condena de D. C. M. T. como autor de un delito de hurto agravado por la neutralización de dispositivos de seguridad, previsto y sancionado en los artículos 234.1 y 234.3 del Código Penal.",
+    "argumentos": [
+      {
+        "texto": "Se acredita la sustracción de un bien mueble ajeno (portátil) por valor de 689 euros, cantidad que excede los 400 euros, configurando el delito de hurto del artículo 234.1 CP. La prueba documental del atestado confirma la salida del establecimiento sin pago y la manipulación previa de la etiqueta antihurto.",
+        "evidencias": [
+          "E1"
+        ],
+        "articulos": [
+          "art_234"
+        ],
+        "es_replica": false
+      },
+      {
+        "texto": "Concurre la agravante del artículo 234.3 CP, que exige la imposición de la pena en su mitad superior, al haberse neutralizado el dispositivo de seguridad (etiqueta antihurto) mediante su corte, como consta en el atestado policial y se corrobora con la intervención de los alicates y los restos de la etiqueta en el objeto sustraído.",
+        "evidencias": [
+          "E1"
+        ],
+        "articulos": [
+          "art_234"
+        ],
+        "es_replica": false
+      }
+    ],
+    "pena_solicitada": "Prisión de nueve a veintisiete meses"
+  },
+  "defensa": {
+    "rol": "DEFENSA",
+    "id_caso": "BM-01",
+    "pretension": "Libre absolución del acusado D. C. M. T. por falta de prueba de cargo suficiente que acredite su autoría en el delito de hurto, o subsidiariamente, la aplicación de las atenuantes de reparación del daño y la ausencia de antecedentes para imponer la pena mínima.",
+    "argumentos": [
+      {
+        "texto": "Se solicita la libre absolución del acusado por falta de prueba de cargo suficiente. La única evidencia documental aportada (E1) es un atestado policial que recoge la declaración del vigilante, pero no acredita por sí mismo la autoría del hecho. La presunción de inocencia exige que la prueba de cargo sea suficiente y legal, lo cual no se cumple con una mera denuncia inicial sin corroboración independiente en este escrito.",
+        "evidencias": [
+          "E1"
+        ],
+        "articulos": [
+          "art_234"
+        ],
+        "es_replica": false
+      },
+      {
+        "texto": "La versión del acusado, que afirma haber recibido el portátil de un desconocido, constituye una explicación alternativa razonable que genera duda razonable. Dado que no consta prueba que desmienta directamente esta versión ni que identifique al supuesto desconocido, no puede descartarse la posibilidad de que el acusado no fuera el autor material de la sustracción, sino un intermediario o poseedor posterior del bien.",
+        "evidencias": [],
+        "articulos": [
+          "art_234"
+        ],
+        "es_replica": false
+      },
+      {
+        "texto": "Subsidiariamente, si el tribunal considerara acreditada la autoría, se solicita la aplicación de la atenuante de reparación del daño o cualquier otra circunstancia de análoga significación, dado que el acusado no tiene antecedentes penales y su conducta no refleja una peligrosidad criminal significativa. La ausencia de antecedentes y la posibilidad de reparación del daño (689 euros) justifican una pena mínima o la suspensión de la pena privativa de libertad.",
+        "evidencias": [],
+        "articulos": [
+          "art_21"
+        ],
+        "es_replica": false
+      }
+    ],
+    "pena_solicitada": null
+  },
+  "sentencia": {
+    "id_caso": "BM-01",
+    "hechos_probados": [
+      {
+        "descripcion": "Se produjo un hurto de un portátil en la tienda TecnoHogar el 22 de septiembre de 2026",
+        "evidencias": [
+          "E1"
+        ]
+      },
+      {
+        "descripcion": "La etiqueta antihurto del portátil fue cortada, neutralizando el dispositivo de seguridad",
+        "evidencias": [
+          "E1"
+        ]
+      }
+    ],
+    "hechos_no_probados": [
+      {
+        "descripcion": "Autoría del acusado D. C. M. T. en el hurto",
+        "motivo": "El atestado E1 no identifica al acusado y no existen pruebas adicionales que lo vinculen de forma inequívoca"
+      },
+      {
+        "descripcion": "Posesión del portátil por parte del acusado al momento del hallazgo",
+        "motivo": "No se cuenta con evidencia documental que demuestre la ubicación del portátil en la mochila del acusado"
+      }
+    ],
+    "fundamentos_de_derecho": [
+      {
+        "texto": "Aunque se acredita la consumación del delito de hurto y la agravante por neutralización del dispositivo de seguridad (art_234), la autoría del acusado no queda demostrada más allá de toda duda razonable; por tanto, conforme al principio in dubio pro reo, se dicta sentencia de no culpable.",
+        "articulos": [
+          "art_234"
+        ],
+        "verificado_rag": true
+      }
+    ],
+    "valoracion_argumentos": {
+      "fiscal_aceptados": [
+        "Se acredita la consumación del hurto y la neutralización de la etiqueta antihurto."
+      ],
+      "fiscal_rechazados": [
+        "Se afirma que el acusado es el autor material del hurto sin pruebas de identificación."
+      ],
+      "defensa_aceptados": [
+        "Se plantea la existencia de duda razonable respecto a la autoría del acusado."
+      ],
+      "defensa_rechazados": [
+        "Se solicita la aplicación de la atenuante art_21 pese a no haber sentencia de culpabilidad."
+      ]
+    },
+    "fallo": "NO_CULPABLE",
+    "pena_impuesta": null,
+    "aplicacion_in_dubio_pro_reo": true,
+    "nivel_de_confianza": "BAJO",
+    "aviso": "Propuesta de sentencia generada por un sistema de IA con fines exclusivamente académicos. No tiene validez jurídica y debe ser revisada por un profesional."
+  },
+  "validaciones": [
+    {
+      "rol": "FISCAL",
+      "intento": 1,
+      "errores": [],
+      "argumentos_descartados": 0
+    },
+    {
+      "rol": "DEFENSA",
+      "intento": 1,
+      "errores": [],
+      "argumentos_descartados": 0
+    }
+  ]
+}

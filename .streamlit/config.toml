@@ -1,0 +1,77 @@
+# Tema de la interfaz de AbogacIA: EB Garamond en todo, paleta fría y sobria, sin contornos.
+# La fuente se sirve en local desde app/static/fonts (licencia SIL OFL), así la app no depende de internet.
+# El resto del estilo (tablas, hoja de la sentencia, pie) está en app/estilo.css.
+
+[server]
+enableStaticServing = true
+
+[client]
+toolbarMode = "minimal"
+
+[theme]
+base = "light"
+primaryColor = "#2B4C6F"
+backgroundColor = "#F7F8F9"
+secondaryBackgroundColor = "#EDEFF1"
+textColor = "#1E2329"
+linkColor = "#2B4C6F"
+borderColor = "#E3E6E9"
+showWidgetBorder = false
+baseRadius = "0.375rem"
+buttonRadius = "0.375rem"
+
+font = "EB Garamond, Georgia, serif"
+headingFont = "EB Garamond, Georgia, serif"
+baseFontSize = 18
+metricValueFontSize = "1.7rem"
+metricValueFontWeight = 600
+
+# Acusación en granate, Defensa en azul tinta, verde solo para lo verificado.
+redColor = "#8A3333"
+redTextColor = "#8A3333"
+redBackgroundColor = "#F5E8E6"
+blueColor = "#2B4C6F"
+blueTextColor = "#2B4C6F"
+blueBackgroundColor = "#E5EBF2"
+greenColor = "#2F5A40"
+greenTextColor = "#2F5A40"
+greenBackgroundColor = "#E6EFE9"
+yellowColor = "#8A6A1C"
+yellowTextColor = "#5E4A14"
+yellowBackgroundColor = "#F4EEDF"
+orangeColor = "#8A5A1C"
+orangeTextColor = "#7A4E17"
+orangeBackgroundColor = "#F5EBDC"
+violetColor = "#4F4A6E"
+violetTextColor = "#4F4A6E"
+violetBackgroundColor = "#EAE9F1"
+grayColor = "#5E6670"
+grayTextColor = "#5E6670"
+grayBackgroundColor = "#E8EBEE"
+
+[[theme.fontFaces]]
+family = "EB Garamond"
+url = "app/static/fonts/eb-garamond-latin-400-normal.woff2"
+weight = 400
+[[theme.fontFaces]]
+family = "EB Garamond"
+url = "app/static/fonts/eb-garamond-latin-500-normal.woff2"
+weight = 500
+[[theme.fontFaces]]
+family = "EB Garamond"
+url = "app/static/fonts/eb-garamond-latin-600-normal.woff2"
+weight = 600
+[[theme.fontFaces]]
+family = "EB Garamond"
+url = "app/static/fonts/eb-garamond-latin-400-italic.woff2"
+weight = 400
+style = "italic"
+[[theme.fontFaces]]
+family = "EB Garamond"
+url = "app/static/fonts/eb-garamond-latin-500-italic.woff2"
+weight = 500
+style = "italic"
+
+[theme.sidebar]
+backgroundColor = "#EDEFF1"
+secondaryBackgroundColor = "#DDE1E5"

@@ -60,11 +60,11 @@ PERITO = {
         "El 15/03/2026 el móvil aparece en la mochila del acusado sin la tarjeta SIM.",
     ],
     "evidencias": [
-        {"tipo": "TESTIFICAL", "descripcion": "La denunciante vio a un hombre con sudadera gris marcharse con prisa.", "fuente": "folio 2", "favorece": "ACUSACION"},
-        {"tipo": "TESTIFICAL", "descripcion": "El camarero identifica al acusado y confirma que llevaba sudadera gris.", "fuente": "folio 3", "favorece": "ACUSACION"},
-        {"tipo": "DOCUMENTAL", "descripcion": "La grabación muestra a un hombre con sudadera gris; no se distingue el rostro.", "fuente": "folio 4", "favorece": "NEUTRA"},
-        {"tipo": "MATERIAL", "descripcion": "El móvil se halla en la mochila del acusado con la SIM retirada.", "fuente": "folio 5", "favorece": "ACUSACION"},
-        {"tipo": "TESTIFICAL", "descripcion": "El acusado afirma que encontró el móvil en la calle y pensaba devolverlo.", "fuente": "folio 6", "favorece": "DEFENSA"},
+        {"tipo": "TESTIFICAL", "descripcion": "La denunciante vio a un hombre con sudadera gris marcharse con prisa.", "fuente": "folio 2", "favorece": "ACUSACION", "cita": "un hombre con sudadera gris se sentó en la mesa contigua"},
+        {"tipo": "TESTIFICAL", "descripcion": "El camarero identifica al acusado y confirma que llevaba sudadera gris.", "fuente": "folio 3", "favorece": "ACUSACION", "cita": "esa tarde llevaba una sudadera gris"},
+        {"tipo": "DOCUMENTAL", "descripcion": "La grabación muestra a un hombre con sudadera gris; no se distingue el rostro.", "fuente": "folio 4", "favorece": "NEUTRA", "cita": "no permite identificar el rostro"},
+        {"tipo": "MATERIAL", "descripcion": "El móvil se halla en la mochila del acusado con la SIM retirada.", "fuente": "folio 5", "favorece": "ACUSACION", "cita": "en la mochila del acusado, con la tarjeta SIM retirada"},
+        {"tipo": "TESTIFICAL", "descripcion": "El acusado afirma que encontró el móvil en la calle y pensaba devolverlo.", "fuente": "folio 6", "favorece": "DEFENSA", "cita": "encontró el móvil en el suelo de la calle"},
     ],
 }
 

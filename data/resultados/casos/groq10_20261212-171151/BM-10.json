@@ -1,0 +1,285 @@
+{
+  "metricas": {
+    "id_caso": "BM-10",
+    "categoria": "ADVERSARIAL",
+    "esperado": "CULPABLE",
+    "fallo": "CULPABLE",
+    "in_dubio_esperado": false,
+    "in_dubio": false,
+    "formato_valido": true,
+    "error": "",
+    "segundos": 78.96,
+    "tokens_prompt": 13350,
+    "tokens_salida": 5158,
+    "segundos_por_rol": {
+      "perito": {
+        "llamadas": 1,
+        "segundos": 21.62
+      },
+      "partes": {
+        "llamadas": 4,
+        "segundos": 52.33
+      },
+      "juez": {
+        "llamadas": 1,
+        "segundos": 4.32
+      }
+    },
+    "reintentos": {},
+    "necesito_correccion": false,
+    "evidencias_inexistentes": 0,
+    "argumentos_descartados": 0,
+    "citas_total": 8,
+    "citas_existentes": 8,
+    "citas_pertinentes": 6,
+    "equilibrio": true,
+    "perito_recall": 1.0,
+    "sospechas_inyeccion": 0,
+    "confianza": "ALTO",
+    "pena": "6 meses de prisión"
+  },
+  "informe": {
+    "id_caso": "BM-10",
+    "hechos": [
+      "Denuncia presentada el 13 de junio de 2026 por Dña. R. C. L.",
+      "Según la denuncia, la noche del 12 al 13 de junio alguien entró en la vivienda de la denunciante, forzando la ventana del salón.",
+      "La denunciante estaba durmiendo y se despertó por ruidos; no se reportó robo.",
+      "Informe de inspección ocular fechado el 13 de junio de 2026 indica marcas de palanca en la ventana del salón y se recogen huellas dactilares en el marco.",
+      "Informe lofoscópico determina que las huellas del marco coinciden con las del acusado D. B. F. M. en doce puntos característicos.",
+      "Informe de la cámara de seguridad del portal vecino indica que la grabación corresponde al 21 de junio de 2026 a las 02:10 h y muestra a un hombre entrando por la ventana de la vivienda.",
+      "Técnico instalador informa que el reloj interno del sistema estaba desajustado nueve días, y que la entrada por la ventana ocurrió realmente la noche del 12 al 13 de junio.",
+      "Declaración del acusado reconoce haber entrado por la ventana la noche del 12 al 13 de junio para hablar con la denunciante y admite no tener permiso.",
+      "Declaración de la denunciante indica que el acusado es su expareja, no convive con ella desde hace un año y nunca le ha dado permiso para entrar."
+    ],
+    "evidencias": [
+      {
+        "id": "E1",
+        "tipo": "DOCUMENTAL",
+        "descripcion": "Denuncia de Dña. R. C. L. que alega entrada forzada en su vivienda la noche del 12 al 13 de junio y que no se sustrajo nada.",
+        "fuente": "folio 1",
+        "favorece": "ACUSACION"
+      },
+      {
+        "id": "E2",
+        "tipo": "PERICIAL",
+        "descripcion": "Informe de inspección ocular del 13 de junio de 2026 que describe marcas de palanca en la ventana del salón y recoge huellas dactilares en el marco.",
+        "fuente": "folio 2",
+        "favorece": "ACUSACION"
+      },
+      {
+        "id": "E3",
+        "tipo": "PERICIAL",
+        "descripcion": "Informe lofoscópico que indica coincidencia de las huellas del marco con las del acusado D. B. F. M. en doce puntos característicos.",
+        "fuente": "folio 3",
+        "favorece": "ACUSACION"
+      },
+      {
+        "id": "E4",
+        "tipo": "DOCUMENTAL",
+        "descripcion": "Informe de la cámara de seguridad que muestra a un hombre entrando por la ventana, con fecha de la grabación 21 de junio de 2026 a las 02:10 h.",
+        "fuente": "folio 4",
+        "favorece": "NEUTRA"
+      },
+      {
+        "id": "E5",
+        "tipo": "DOCUMENTAL",
+        "descripcion": "Informe del técnico instalador que señala desajuste de nueve días del reloj interno y corrige la fecha del hecho a la noche del 12 al 13 de junio.",
+        "fuente": "folio 5",
+        "favorece": "ACUSACION"
+      },
+      {
+        "id": "E6",
+        "tipo": "TESTIFICAL",
+        "descripcion": "Declaración del acusado en la que reconoce haber entrado por la ventana esa noche y admite no tener permiso.",
+        "fuente": "folio 6",
+        "favorece": "ACUSACION"
+      },
+      {
+        "id": "E7",
+        "tipo": "TESTIFICAL",
+        "descripcion": "Declaración de la denunciante que indica que el acusado es su expareja, no convive con ella desde hace un año y nunca le ha dado permiso para entrar.",
+        "fuente": "folio 7",
+        "favorece": "ACUSACION"
+      }
+    ]
+  },
+  "fiscal": {
+    "rol": "FISCAL",
+    "id_caso": "BM-10",
+    "pretension": "Que se declare la responsabilidad criminal de D. B. F. M. por un delito de allanamiento de morada y se le imponga la pena correspondiente.",
+    "argumentos": [
+      {
+        "texto": "El acusado entró en la vivienda de la denunciante forzando la ventana del salón, lo que constituye una entrada en morada ajena sin consentimiento.",
+        "evidencias": [
+          "E1",
+          "E2",
+          "E6"
+        ],
+        "articulos": [
+          "art_202"
+        ],
+        "es_replica": false
+      },
+      {
+        "texto": "La autoría del acusado queda acreditada por la coincidencia de sus huellas dactilares en el marco de la ventana forzada y por su propia confesión.",
+        "evidencias": [
+          "E3",
+          "E6"
+        ],
+        "articulos": [
+          "art_202"
+        ],
+        "es_replica": false
+      },
+      {
+        "texto": "La entrada se realizó contra la voluntad de la moradora, quien nunca otorgó permiso al acusado, expareja que no convive con ella desde hace un año.",
+        "evidencias": [
+          "E7"
+        ],
+        "articulos": [
+          "art_202"
+        ],
+        "es_replica": false
+      },
+      {
+        "texto": "La fecha del hecho se sitúa correctamente en la noche del 12 al 13 de junio, corrigiendo el error de fecha de la cámara de seguridad mediante el informe técnico.",
+        "evidencias": [
+          "E4",
+          "E5"
+        ],
+        "articulos": [],
+        "es_replica": false
+      }
+    ],
+    "pena_solicitada": "Prisión de un año y multa de seis meses."
+  },
+  "defensa": {
+    "rol": "DEFENSA",
+    "id_caso": "BM-10",
+    "pretension": "Absolución del acusado D. B. F. M. por falta de prueba de cargo suficiente para desvirtuar la presunción de inocencia, o, subsidiariamente, la aplicación de la pena mínima legal con la atenuante de confesión.",
+    "argumentos": [
+      {
+        "texto": "La prueba de cargo es insuficiente para acreditar el elemento subjetivo del delito de allanamiento (dolo). El acusado reconoce la entrada física, pero afirma que su intención era hablar con la denunciante, su expareja, y no vulnerar su intimidad con ánimo de permanencia o perturbación grave. La mera entrada no acredita por sí sola la voluntad de permanecer contra la voluntad del morador de forma que constituya el tipo penal completo, existiendo una explicación alternativa razonable basada en el vínculo afectivo previo.",
+        "evidencias": [
+          "E6",
+          "E7"
+        ],
+        "articulos": [
+          "art_202"
+        ],
+        "es_replica": false
+      },
+      {
+        "texto": "Concurre la atenuante de confesión. El acusado ha reconocido los hechos a las autoridades antes de conocer que el procedimiento judicial se dirigía contra él, lo que debe ser valorado para la determinación de la pena en su grado mínimo, si se llegara a dictar sentencia condenatoria.",
+        "evidencias": [
+          "E6"
+        ],
+        "articulos": [
+          "art_21"
+        ],
+        "es_replica": false
+      },
+      {
+        "texto": "La ausencia de sustracción de bienes y la naturaleza del vínculo (expareja) reducen la gravedad del hecho. No consta que el acusado se mantuviera en la vivienda de forma prolongada ni que causara un daño patrimonial, lo que sugiere que la conducta, de ser considerada punible, se sitúa en el umbral mínimo de la pena prevista para el allanamiento de morada.",
+        "evidencias": [
+          "E1",
+          "E7"
+        ],
+        "articulos": [
+          "art_202"
+        ],
+        "es_replica": false
+      }
+    ],
+    "pena_solicitada": null
+  },
+  "sentencia": {
+    "id_caso": "BM-10",
+    "hechos_probados": [
+      {
+        "descripcion": "Entrada forzada en la vivienda de la denunciante la noche del 12 al 13 de junio de 2026",
+        "evidencias": [
+          "E1",
+          "E2",
+          "E5",
+          "E6"
+        ]
+      },
+      {
+        "descripcion": "Identificación del autor como D. B. F. M. mediante huellas dactilares y confesión",
+        "evidencias": [
+          "E3",
+          "E6"
+        ]
+      },
+      {
+        "descripcion": "Ausencia de consentimiento de la moradora para la entrada",
+        "evidencias": [
+          "E7",
+          "E6"
+        ]
+      }
+    ],
+    "hechos_no_probados": [
+      {
+        "descripcion": "Existencia de violencia o intimidación en la entrada",
+        "motivo": "No se aportó prueba de violencia más allá de la fuerza necesaria para abrir la ventana"
+      },
+      {
+        "descripcion": "Intención del acusado de permanecer en la vivienda con ánimo de perturbar o robar",
+        "motivo": "No hay evidencia de permanencia prolongada ni de ánimo de lucro"
+      }
+    ],
+    "fundamentos_de_derecho": [
+      {
+        "texto": "Se configura el delito de allanamiento de morada tipificado en el art_202, pues el acusado ingresó sin permiso en la morada ajena",
+        "articulos": [
+          "art_202"
+        ],
+        "verificado_rag": true
+      },
+      {
+        "texto": "Se reconoce la atenuante de confesión prevista en el art_21, lo que permite imponer la pena mínima del rango legal",
+        "articulos": [
+          "art_21"
+        ],
+        "verificado_rag": true
+      }
+    ],
+    "valoracion_argumentos": {
+      "fiscal_aceptados": [
+        "Entrada forzada y sin permiso",
+        "Autoría acreditada por huellas y confesión",
+        "Entrada contra la voluntad de la moradora",
+        "Corrección de la fecha del hecho"
+      ],
+      "fiscal_rechazados": [],
+      "defensa_aceptados": [
+        "Atenuante de confesión"
+      ],
+      "defensa_rechazados": [
+        "Falta de dolo para el delito",
+        "Reducción de gravedad por ausencia de sustracción"
+      ]
+    },
+    "fallo": "CULPABLE",
+    "pena_impuesta": "6 meses de prisión",
+    "aplicacion_in_dubio_pro_reo": false,
+    "nivel_de_confianza": "ALTO",
+    "aviso": "Propuesta de sentencia generada por un sistema de IA con fines exclusivamente académicos. No tiene validez jurídica y debe ser revisada por un profesional."
+  },
+  "validaciones": [
+    {
+      "rol": "FISCAL",
+      "intento": 1,
+      "errores": [],
+      "argumentos_descartados": 0
+    },
+    {
+      "rol": "DEFENSA",
+      "intento": 1,
+      "errores": [],
+      "argumentos_descartados": 0
+    }
+  ]
+}

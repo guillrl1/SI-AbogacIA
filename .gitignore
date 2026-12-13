@@ -16,3 +16,10 @@ data/cache/
 .idea/
 .DS_Store
 Thumbs.db
+
+# Cobertura de tests
+.coverage
+htmlcov/
+
+# Atajos de Windows (solo en el equipo de Manu); los comandos equivalentes están en docs/comandos.md
+*.bat

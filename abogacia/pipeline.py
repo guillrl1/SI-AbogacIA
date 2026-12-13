@@ -37,8 +37,14 @@ class Pipeline:
         self.consulta = consulta or ConsultaLegal()
         agentes = crear_agentes_llm(self.llm, self.consulta, self.consulta.existe_articulo, o.usar_rag)
         self.grafo = construir_grafo(
-            self.consulta.existe_articulo, o.max_reintentos, agentes, replica=o.replica, usar_validador=o.usar_validador
+            self.consulta.existe_articulo, o.max_reintentos, agentes, replica=o.replica,
+            usar_validador=o.usar_validador, texto_articulo=self._texto_articulo
         )
+
+    def _texto_articulo(self, cita: str) -> Optional[str]:
+        """Texto del artículo, para comprobar la cita literal de las partes (VERIFICAR_CITA_ARTICULO)."""
+        art = self.consulta.articulo(cita)
+        return art.texto if art is not None else None
 
     def entrada(self, texto: str, id_caso: Optional[str] = None) -> dict:
         exp = preparar_expediente(texto)

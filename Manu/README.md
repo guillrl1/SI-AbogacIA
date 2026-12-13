@@ -104,11 +104,10 @@ Más detalle en `docs/modelos_locales.md`.
 
 ## 4. Modo opcional con Groq (nube gratuita)
 
-Es para que el benchmark vaya en segundos y se pueda iterar. **Rompe la regla "todo en local" y los expedientes salen de tu
-equipo**, así que úsalo solo con los casos ficticios del benchmark. El cliente `OpenAICompatBackend` ya
-envía `response_format` con `json_schema` estricto y la clave en `Authorization`, pero **todavía no reintenta ante 429/5xx ni
-tiene reserva si el servidor rechaza `json_schema`**: eso es la tarea 1 de `TAREAS.md` y conviene hacerlo antes de lanzar el
-benchmark con Groq (los límites del plan gratuito son fáciles de alcanzar). Comprueba en `git log` si alguien lo ha subido ya.
+Es para iterar más rápido. **Rompe la regla "todo en local" y los expedientes salen de tu
+equipo**, así que úsalo solo con los casos ficticios del benchmark. El cliente `OpenAICompatBackend` envía
+`response_format` con `json_schema` estricto, reintenta ante 429/5xx y, si el servidor rechaza el esquema, prueba
+un modo menos estricto. El plan gratuito tiene límites de tokens por minuto y por día: míralos en tu cuenta.
 
 1. Crea una cuenta en `console.groq.com` y genera una clave API gratuita (no la compartas ni la subas).
 2. En tu `.env` (que está en `.gitignore`) añade:
@@ -117,14 +116,25 @@ benchmark con Groq (los límites del plan gratuito son fáciles de alcanzar). Co
 LLM_BACKEND=openai
 LLM_URL=https://api.groq.com/openai/v1
 LLM_API_KEY=<tu clave>
-MODELO_PERITO=llama-3.1-8b-instant
-MODELO_PARTES=llama-3.3-70b-versatile
-MODELO_JUEZ=llama-3.3-70b-versatile
+MODELO_PERITO=openai/gpt-oss-120b
+MODELO_PARTES=openai/gpt-oss-120b
+MODELO_JUEZ=qwen/qwen3.8-27b
+MODELO_RESERVA_PERITO=openai/gpt-oss-20b,openai/gpt-oss-safeguard-20b,qwen/qwen3.8-27b
+MODELO_RESERVA_PARTES=openai/gpt-oss-20b,openai/gpt-oss-safeguard-20b
 ```
+(Es el reparto de `bench_groq.bat`: Juez de otra familia que las partes y reservas para cuando un modelo agota su cuota diaria.)
 
-Los nombres de modelos y la URL son de memoria: verifícalos en la documentación de Groq. Los embeddings siguen en Ollama (bge-m3).
+Modelos comprobados en la cuenta de Groq el 12-12-2026 (`probar_modelos_groq.bat`): solo 4 son de texto. Los embeddings siguen en Ollama (bge-m3). Más fácil: pon solo `LLM_API_KEY` en `.env` y usa `probar_groq.bat`.
 3. Prueba `python -m scripts.ejecutar_caso BM-01` y anota el tiempo.
-4. **Las métricas con modelos de 70B no equivalen a las de modelos locales de 3B.** Apunta siempre con qué modelo se midió cada cifra.
+4. **Las métricas con los modelos de Groq no equivalen a las de modelos locales de 3B.** Apunta siempre con qué modelo se midió cada cifra.
+
+Los `.bat` que se mencionan en este documento son atajos de Windows que no van al repositorio; los comandos equivalentes (macOS, Linux y Windows) están en `docs/comandos.md`.
+
+**Google AI Studio (Gemini)** funciona igual, por su API compatible con OpenAI. Pon `GOOGLE_AI_STUDIO_API_KEY=...` en
+`.env` (convive con la de Groq; las claves nuevas empiezan por `AQ.`). `probar_proveedores.bat` prueba las dos claves sin
+mandar expedientes, `bench_google.bat` lanza los 10 casos con Gemini y `bench_paralelo.bat` lanza Groq y Google a la vez.
+Con Google, los tres roles usan la misma familia (Gemini), lo que rompe la regla de «Juez de otro proveedor»: sirve para
+comparar proveedores, no como configuración final.
 
 ## 5. Qué hacer primero
 

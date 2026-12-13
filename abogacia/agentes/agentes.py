@@ -7,21 +7,25 @@ Fiscal y Defensor trabajan en dos pasos (más fiable con modelos locales de 3-8B
 *tool calling* nativo):
 
 1. el agente formula 2-4 consultas al Código Penal en lenguaje jurídico (salida estructurada);
-2. se recuperan los artículos con la herramienta de consulta legal (búsqueda híbrida) y se
+2. se recuperan los artículos con la herramienta de consulta legal (búsqueda vectorial) y se
    redacta el escrito con esos artículos y la lista de evidencias válidas a la vista.
 """
 
 from __future__ import annotations
 
+import json
 import re
 from concurrent.futures import ThreadPoolExecutor
 from typing import Callable, Optional
 
+from abogacia import config
 from abogacia.agentes import prompts
+from abogacia.agentes.citas import limpiar_consulta
 from abogacia.agentes.esquemas import (
     ConsultasLLM,
     EscritoLLM,
     InformeLLM,
+    MAX_CONSULTAS,
     ReplicaLLM,
     SentenciaLLM,
     a_escrito,
@@ -31,9 +35,10 @@ from abogacia.agentes.esquemas import (
 )
 from abogacia.grafo.estado import Agentes, EstadoJuicio, Nodo
 from abogacia.ingesta import envolver
-from abogacia.llm import LLM
+from abogacia.llm import LLM, LLMError
 from abogacia.rag.consulta import ConsultaLegal, Resultado
-from abogacia.schemas import Escrito
+from abogacia.schemas import Escrito, InformePericial
+from abogacia.verificacion import marcar_informe, verificar_informe
 
 ROL_A_CLAVE = {"FISCAL": "escrito_fiscal", "DEFENSA": "escrito_defensa"}
 
@@ -43,9 +48,53 @@ def detectar_id_caso(expediente: str) -> str:
     return m.group(1) if m else "EXP-SIN-ID"
 
 
+def _consultas_utiles(r: ConsultasLLM) -> list[str]:
+    """Las consultas sin números de artículo; si no queda ninguna, pide al modelo que las reformule."""
+    utiles = [limpia for c in r.consultas if (limpia := limpiar_consulta(c))][:MAX_CONSULTAS]
+    if not utiles:
+        raise ValueError(
+            "Las consultas no pueden ser números de artículo. Describe con palabras la conducta o la figura que buscas, "
+            "por ejemplo «delito de hurto de cosa mueble ajena con ánimo de lucro»."
+        )
+    return utiles
+
+
 # ---------------------------------------------------------------------------------------
 # Perito
 # ---------------------------------------------------------------------------------------
+
+
+def _verificar(llm: LLM, informe: InformePericial, expediente: str, usuario: str) -> InformePericial:
+    """Comprueba citas y cifras del Perito contra el expediente; si fallan, se le devuelven (cada vuelta es una llamada más).
+
+    Se queda con el informe que menos fallos tenga. Lo que no se logre verificar queda marcado en el propio informe
+    (``cita_verificada=False`` y ``avisos``) en lugar de tirar el caso.
+    """
+    mejor, res = informe, verificar_informe(informe, expediente)
+    for _ in range(max(0, config.PERITO_REINTENTOS_VERIFICACION)):
+        if res.ok:
+            break
+        uso = getattr(llm, "uso", None)
+        if uso is not None:
+            uso.reintento_formato("perito")
+        anterior = [
+            {"tipo": e.tipo, "descripcion": e.descripcion, "fuente": e.fuente, "cita": e.cita}  # OCULTO (12-12): sin "favorece"
+            for e in mejor.evidencias
+        ]
+        feedback = (
+            f"{usuario}\n\nTU RESPUESTA ANTERIOR (hechos y evidencias):\n"
+            + json.dumps({"hechos": mejor.hechos, "evidencias": anterior}, ensure_ascii=False)
+            + "\n\nLA VERIFICACIÓN CONTRA EL EXPEDIENTE ENCONTRÓ ESTOS FALLOS:\n"
+            + "\n".join(f"- {p}" for p in res.problemas(mejor))
+            + "\n\nVuelve a responder con el JSON completo corrigiendo SOLO esto: copia las citas tal cual del folio y usa "
+            "únicamente cifras y fechas que consten en el expediente."
+        )
+        id_caso = mejor.id_caso
+        candidato = llm.estructurado("perito", prompts.PERITO, feedback, InformeLLM, lambda i: a_informe(i, id_caso))
+        nuevo = verificar_informe(candidato, expediente)
+        if nuevo.n_problemas <= res.n_problemas:
+            mejor, res = candidato, nuevo
+    return marcar_informe(mejor, res)
 
 
 def crear_perito(llm: LLM) -> Nodo:
@@ -54,7 +103,7 @@ def crear_perito(llm: LLM) -> Nodo:
         id_caso = estado.get("id_caso") or detectar_id_caso(expediente)
         usuario = f"Extrae los hechos y las evidencias del siguiente expediente.\n\n{envolver(expediente)}"
         informe = llm.estructurado("perito", prompts.PERITO, usuario, InformeLLM, lambda i: a_informe(i, id_caso))
-        return {"informe_pericial": informe}
+        return {"informe_pericial": _verificar(llm, informe, expediente, usuario)}
 
     return perito
 
@@ -78,10 +127,16 @@ def crear_parte(rol: str, llm: LLM, consulta: Optional[ConsultaLegal], usar_rag:
             f"{prompts.matriz(estado['informe_pericial'])}\n\n"
             f"Formula entre 2 y 4 consultas al Código Penal, en lenguaje jurídico técnico (por ejemplo «delito de hurto de "
             f"cosa mueble ajena con ánimo de lucro»), para localizar los artículos que necesitas para {_OBJETIVO[rol]}. "
+            "Describe la conducta o la figura jurídica con palabras; no escribas números de artículo. "
             'Responde con JSON: {"consultas": ["...", "..."]}.'
         )
-        r = llm.estructurado("partes", sistema, usuario, ConsultasLLM)
-        return [c.strip() for c in r.consultas if c.strip()]
+        try:
+            return llm.estructurado("partes", sistema, usuario, ConsultasLLM, _consultas_utiles)
+        except LLMError:
+            # El modelo insiste en citar números: se busca por lo que pasó, que sí describe la conducta
+            informe = estado["informe_pericial"]
+            relato = " ".join([*informe.hechos, *(e.descripcion for e in informe.evidencias)])
+            return [limpiar_consulta(relato)[:500]]
 
     def nodo(estado: EstadoJuicio) -> dict:
         informe = estado["informe_pericial"]

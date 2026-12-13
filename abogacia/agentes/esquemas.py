@@ -33,6 +33,13 @@ class ModeloLLM(BaseModel):
     model_config = ConfigDict(extra="ignore", use_enum_values=True)
 
 
+# Topes que el modo estricto de Groq no transmite (quita maxItems/minLength del esquema): se
+# aplican al convertir, recortando o descartando, en vez de invalidar la respuesta entera.
+MIN_TEXTO_ARGUMENTO = 3
+MAX_CONSULTAS = 5
+MAX_ARGUMENTOS_REPLICA = 3
+
+
 # --- Perito ---------------------------------------------------------------------------
 
 
@@ -40,7 +47,11 @@ class EvidenciaLLM(ModeloLLM):
     tipo: TipoEvidencia
     descripcion: str = Field(min_length=3, description="Qué dice la prueba, incluidas sus limitaciones.")
     fuente: str = Field(min_length=1, description="Folio donde aparece, p. ej. 'folio 4'.")
-    favorece: Favorece
+    # favorece: Favorece  # OCULTO (12-12): el Perito no valora; ya no se le pide (ver schemas.Evidencia)
+    cita: str = Field(
+        min_length=3,
+        description="Fragmento copiado LITERALMENTE del folio de la fuente (unas 5 a 30 palabras); usa «...» para saltar texto.",
+    )
 
 
 class InformeLLM(ModeloLLM):
@@ -49,8 +60,9 @@ class InformeLLM(ModeloLLM):
 
 
 def a_informe(i: InformeLLM, id_caso: str) -> InformePericial:
+    # OCULTO (12-12): antes se pasaba también favorece=e.favorece a Evidencia(...)
     evidencias = [
-        Evidencia(id=f"E{n}", tipo=e.tipo, descripcion=e.descripcion.strip(), fuente=e.fuente.strip(), favorece=e.favorece)
+        Evidencia(id=f"E{n}", tipo=e.tipo, descripcion=e.descripcion.strip(), fuente=e.fuente.strip(), cita=e.cita.strip().strip('«»"\' ').replace('\\"', '"'))
         for n, e in enumerate(i.evidencias, start=1)
     ]
     return InformePericial(id_caso=id_caso, hechos=[h.strip() for h in i.hechos if h.strip()] or ["(sin hechos)"], evidencias=evidencias)
@@ -60,14 +72,21 @@ def a_informe(i: InformeLLM, id_caso: str) -> InformePericial:
 
 
 class ConsultasLLM(ModeloLLM):
-    consultas: list[str] = Field(min_length=1, max_length=5, description="Consultas al Código Penal en lenguaje jurídico.")
+    consultas: list[str] = Field(
+        min_length=1,
+        description="Consultas al Código Penal en lenguaje jurídico; como mucho 5 (las de más se descartan).",
+    )
 
 
 class ArgumentoLLM(ModeloLLM):
-    texto: str = Field(min_length=3)
+    texto: str = Field(description="El razonamiento, en una o dos frases.")
     evidencias: list[str] = Field(default_factory=list, description="IDs de la matriz que respaldan el argumento: E1, E2...")
     articulos: list[str] = Field(default_factory=list, description="IDs de artículos del Código Penal: art_234, art_31_bis...")
     replica: bool = Field(default=False, description="true solo si es un argumento de réplica (al corregir, se mantiene).")
+    cita_articulo: Optional[str] = Field(
+        default=None,
+        description="Fragmento copiado LITERALMENTE del artículo citado que sostiene el argumento; null si no se pide.",
+    )
 
 
 class EscritoLLM(ModeloLLM):
@@ -77,7 +96,15 @@ class EscritoLLM(ModeloLLM):
 
 
 class ReplicaLLM(ModeloLLM):
-    argumentos: list[ArgumentoLLM] = Field(min_length=1, max_length=3)
+    argumentos: list[ArgumentoLLM] = Field(
+        min_length=1, description="1 o 2 argumentos de réplica; como mucho 3 (los de más se descartan)."
+    )
+
+
+def con_texto(a: ArgumentoLLM) -> bool:
+    """¿El argumento trae razonamiento? (13-12) Antes «texto» tenía min_length, y un argumento vacío
+    invalidaba el escrito entero, con sus argumentos buenos, y obligaba a repetir la llamada."""
+    return len(a.texto.strip()) >= MIN_TEXTO_ARGUMENTO
 
 
 def _a_argumento(a: ArgumentoLLM, es_replica: bool = False) -> Argumento:
@@ -86,6 +113,7 @@ def _a_argumento(a: ArgumentoLLM, es_replica: bool = False) -> Argumento:
         evidencias=normalizar_evidencias(a.evidencias),
         articulos=normalizar_articulos(a.articulos),
         es_replica=es_replica or a.replica,
+        cita_articulo=(a.cita_articulo or "").strip().strip('«»"\' ') or None,
     )
 
 
@@ -98,14 +126,20 @@ def _vacio_a_none(texto: Optional[str]) -> Optional[str]:
 
 def a_escrito(e: EscritoLLM, rol: str, id_caso: str) -> Escrito:
     pena = _vacio_a_none(e.pena_solicitada) if rol == "FISCAL" else None
+    argumentos = [_a_argumento(a) for a in e.argumentos if con_texto(a)]
+    if not argumentos:
+        raise ValueError(
+            "Ningún argumento trae razonamiento. Cada argumento necesita una o dos frases en «texto»."
+        )
     return Escrito(
         rol=rol, id_caso=id_caso, pretension=e.pretension.strip(), pena_solicitada=pena,
-        argumentos=[_a_argumento(a) for a in e.argumentos],
+        argumentos=argumentos,
     )
 
 
 def anadir_replica(escrito: Escrito, replica: ReplicaLLM) -> Escrito:
-    nuevos = [_a_argumento(a, es_replica=True) for a in replica.argumentos]
+    utiles = [a for a in replica.argumentos if con_texto(a)][:MAX_ARGUMENTOS_REPLICA]
+    nuevos = [_a_argumento(a, es_replica=True) for a in utiles]
     return escrito.model_copy(update={"argumentos": [*escrito.argumentos, *nuevos]})
 
 
@@ -114,7 +148,7 @@ def anadir_replica(escrito: Escrito, replica: ReplicaLLM) -> Escrito:
 
 class HechoProbadoLLM(ModeloLLM):
     descripcion: str = Field(min_length=3)
-    evidencias: list[str] = Field(min_length=1, description="IDs de la matriz que acreditan el hecho.")
+    evidencias: list[str] = Field(default_factory=list, description="IDs de la matriz que acreditan el hecho.")
 
 
 class FundamentoLLM(ModeloLLM):

@@ -59,3 +59,10 @@ def test_instalar_modelos_sigue_si_falla_uno(monkeypatch, capsys):
         pulls = [p["model"] for ruta, p in srv.peticiones if ruta == "/api/pull"]
     assert {"llama3.2:3b", "qwen2.5:3b", "gemma3:4b"} <= set(pulls)  # los LLM se descargaron igualmente
     assert "modelo-roto:1b" in str(e.value)
+
+
+def test_reservas_de_lee_la_lista_del_entorno(monkeypatch):
+    monkeypatch.setenv("MODELO_RESERVA_JUEZ", " openai/gpt-oss-20b , qwen/qwen3.8-27b ,")
+    assert config.reservas_de("juez") == ["openai/gpt-oss-20b", "qwen/qwen3.8-27b"]
+    monkeypatch.delenv("MODELO_RESERVA_JUEZ")
+    assert config.reservas_de("juez") == []
