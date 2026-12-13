@@ -56,8 +56,17 @@ figcaption { font-size: 9.4pt; color: var(--gris); margin: 0.3em auto 0; width: 
 .portada .abajo { margin-top: auto; font-size: 11pt; line-height: 1.55; }
 .portada .abajo .eq { font-weight: 600; }
 
-.indice { columns: 2; column-gap: 1.4cm; font-size: 10.6pt; margin: 0.2em 0 0.8em; }
-.indice div { break-inside: avoid; }
+/* Índice: lo rellena el script del final; generar_pdf.js pone los números de página */
+.indice-pag { break-after: page; }
+#indice { margin-top: 0.6em; }
+#indice a { display: flex; align-items: baseline; color: inherit; text-decoration: none; }
+#indice a.h2 { font-weight: 600; font-size: 12.4pt; margin-top: 0.75em; }
+#indice a.h2:first-child { margin-top: 0; }
+#indice a.h2 .t b { color: var(--acento); display: inline-block; width: 1.4em; font-weight: 600; }
+#indice a.h3 { font-size: 11pt; padding-left: 1.4em; margin-top: 0.22em; }
+#indice .pts { flex: 1; border-bottom: 0.8pt dotted var(--filete); margin: 0 0.45em; transform: translateY(-0.28em); }
+#indice .p { min-width: 1.4em; text-align: right; font-variant-numeric: tabular-nums; }
+#indice a.h2 .p { color: var(--acento); }
 .ref p { text-align: left; padding-left: 1.4em; text-indent: -1.4em; font-size: 10.2pt; margin-bottom: 0.3em; }
 svg text { font-family: "EBG", serif; }
 </style>
@@ -81,15 +90,17 @@ svg text { font-family: "EBG", serif; }
   </div>
 </section>
 
+<!-- ============================== ÍNDICE ============================== -->
+<section class="indice-pag">
+  <h2 style="margin-top:0">Índice</h2>
+  <nav id="indice"></nav>
+</section>
+
 <!-- ============================== RESUMEN ============================== -->
 <h2 style="margin-top:0">Resumen</h2>
 <p><strong>AbogacIA</strong> es un prototipo académico que recibe un expediente penal sin estructurar (PDF o texto), simula un juicio entre agentes de IA con papeles opuestos y devuelve una <em>propuesta</em> de sentencia motivada en la que cada afirmación se puede rastrear. Un <strong>Perito</strong> extrae los hechos y una matriz de evidencias numeradas. <strong>Fiscal</strong> y <strong>Defensa</strong> redactan sus escritos en paralelo y consultan el Código Penal mediante recuperación aumentada (RAG). Un <strong>Validador</strong> escrito en código comprueba que toda evidencia y todo artículo citados existen y devuelve el escrito si no es así. El <strong>Juez</strong> decide con el material ya verificado.</p>
 <p>La propuesta inicial preveía usar las API de pago de OpenAI y Anthropic. El sistema final funciona con <strong>modelos abiertos</strong>: en local con Ollama y en la nube con el plan gratuito de Groq. Con Groq, en el benchmark de 10 casos sintéticos se obtuvo un <strong>100 % de concordancia del fallo</strong>, un 100 % de sentencias con formato válido y un 100 % de citas a artículos existentes, con coste nulo. No se alcanzaron dos objetivos: la pertinencia de las citas (72,1 % frente al 90 %) y la latencia (mediana de 87,6 s frente a 45 s). Tampoco se ha medido todavía la fidelidad de los hechos ni la usabilidad. Además, los casos del benchmark siguen siendo borradores pendientes de revisión ciega, así que todas las cifras son provisionales.</p>
 
-<div class="indice">
-  <div>1. Propuesta</div><div>2. Desarrollo</div><div>3. Evaluación y requisitos alcanzados</div>
-  <div>4. Descripción del funcionamiento</div><div>5. Conclusiones y trabajo futuro</div><div>Referencias</div>
-</div>
 
 <!-- ============================== 1. PROPUESTA ============================== -->
 <h2><span class="n">1</span>Propuesta</h2>
@@ -375,5 +386,28 @@ svg text { font-family: "EBG", serif; }
 <p>[10] Ley Orgánica 10/1995, de 23 de noviembre, del Código Penal. BOE n.º 281, BOE-A-1995-25444, texto consolidado.</p>
 </div>
 
+<script>
+// Índice a partir de los títulos h2 y h3. generar_pdf.js rellena los números de página con window.ponerPaginas.
+(function () {
+  const nav = document.getElementById("indice");
+  const titulos = [...document.querySelectorAll("h2, h3")].filter(h => !h.closest(".indice-pag"));
+  titulos.forEach((h, i) => {
+    h.id = "s" + i;
+    const n = h.querySelector(".n");
+    const resto = [...h.childNodes].filter(x => x !== n).map(x => x.textContent).join("").trim();
+    const a = document.createElement("a");
+    a.href = "#s" + i; a.className = h.tagName.toLowerCase(); a.dataset.clave = ((n ? n.textContent : "") + resto);
+    a.innerHTML = '<span class="t"></span><span class="pts"></span><span class="p"></span>';
+    const t = a.querySelector(".t");
+    if (n) { const b = document.createElement("b"); b.textContent = n.textContent; t.appendChild(b); }
+    t.appendChild(document.createTextNode(resto));
+    nav.appendChild(a);
+  });
+  window.clavesIndice = () => [...nav.querySelectorAll("a")].map(a => a.dataset.clave);
+  window.ponerPaginas = paginas => [...nav.querySelectorAll("a")].forEach((a, i) => {
+    a.querySelector(".p").textContent = paginas[i] ?? "";
+  });
+})();
+</script>
 </body>
 </html>
