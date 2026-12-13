@@ -6,6 +6,7 @@ Uso:
   python -m scripts.evaluar_benchmark --modelo-juez gemma3:12b --etiqueta juez-gemma   # comparar jueces
   python -m scripts.evaluar_benchmark --sin-rag --etiqueta ablacion-sin-rag
   python -m scripts.evaluar_benchmark --sin-validador --etiqueta ablacion-sin-validador
+  python -m scripts.evaluar_benchmark --cita-articulo --etiqueta con-cita-articulo   # con el arnés de la cita
 
 Los resultados se guardan en data/resultados/ (JSON + informe Markdown) y se ven en el panel
 de métricas de la interfaz. Además, cada caso se guarda al terminar en data/resultados/casos/. Con modelos locales cada caso tarda minutos, no segundos.
@@ -58,9 +59,20 @@ def main() -> None:
     p.add_argument("--replica", action="store_true", help="Activa la ronda de réplica")
     p.add_argument("--sin-rag", action="store_true", help="Ablación: los agentes no consultan el Código Penal")
     p.add_argument("--sin-validador", action="store_true", help="Ablación: el Validador solo registra, no corrige")
+    g = p.add_mutually_exclusive_group()
+    g.add_argument("--cita-articulo", action="store_true",
+                   help="Exige a las partes una cita literal del artículo que invocan")
+    g.add_argument("--sin-cita-articulo", action="store_true",
+                   help="No la exige (por defecto; con VERIFICAR_CITA_ARTICULO=1 en el .env, la desactiva)")
     p.add_argument("--cache", action="store_true", help="Usa la caché de respuestas (falsea la latencia)")
     p.add_argument("--etiqueta", default="", help="Nombre de la ejecución en los resultados")
     args = p.parse_args()
+
+    # El grafo lee el flag al construirse, así que se fija antes de crear el Pipeline.
+    if args.cita_articulo:
+        config.VERIFICAR_CITA_ARTICULO = True
+    elif args.sin_cita_articulo:
+        config.VERIFICAR_CITA_ARTICULO = False
 
     casos = cargar_casos()
     if args.casos:
@@ -85,7 +97,10 @@ def main() -> None:
     if reservas:
         print(f"Modelos de reserva: {reservas}")
 
-    print(f"Modelos: {opciones.modelos_efectivos()}  |  réplica={args.replica} rag={not args.sin_rag} validador={not args.sin_validador}")
+    print(
+        f"Modelos: {opciones.modelos_efectivos()}  |  réplica={args.replica} rag={not args.sin_rag} "
+        f"validador={not args.sin_validador} cita_articulo={config.VERIFICAR_CITA_ARTICULO}"
+    )
     etiqueta = args.etiqueta or "run"
     carpeta = config.RESULTADOS_DIR / "casos" / f"{etiqueta}_{datetime.now():%Y%m%d-%H%M%S}"
     _registrar_log(carpeta)
@@ -104,6 +119,7 @@ def main() -> None:
         "fecha": datetime.now().strftime("%Y-%m-%d %H:%M"), "backend": config.LLM_BACKEND, "perfil": args.perfil,
         "modelos": opciones.modelos_efectivos(), "replica": args.replica, "usar_rag": not args.sin_rag,
         "usar_validador": not args.sin_validador, "cache": args.cache, "num_ctx": config.NUM_CTX,
+        "verificar_cita_articulo": config.VERIFICAR_CITA_ARTICULO,
         "etiqueta": args.etiqueta, "casos": [c.id_caso for c in casos],
         "proveedor": proveedor(config.LLM_BACKEND, config.LLM_URL),
         "reasoning_effort": config.LLM_REASONING_EFFORT or None,

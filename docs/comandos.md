@@ -132,3 +132,17 @@ git push -u origin manu/revision-12-12     # nunca main, dev ni version-actual; 
 
 Después, abrir un pull request hacia `main` desde la web de GitHub (o con `gh pr create --base main`). Hace falta permiso de escritura en
 `guillrl1/SI-AbogacIA`; si no, hacer un fork y abrir el PR desde el fork.
+
+## Comparativa con y sin la cita literal del artículo (13-12)
+
+El arnés está detrás de `VERIFICAR_CITA_ARTICULO` y apagado por defecto. Para medir lo que aporta,
+dos ejecuciones con la misma cuota diaria de Groq:
+
+```bash
+python -m scripts.evaluar_benchmark --sin-cita-articulo --etiqueta base
+python -m scripts.evaluar_benchmark --cita-articulo     --etiqueta con-cita-articulo
+```
+
+El informe guarda `verificar_cita_articulo` en los metadatos de cada ejecución, así que las dos se
+distinguen después. Para dejarlo encendido en la interfaz y en el pipeline, `VERIFICAR_CITA_ARTICULO=1`
+en el `.env`.
