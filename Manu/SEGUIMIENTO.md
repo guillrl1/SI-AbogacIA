@@ -259,3 +259,30 @@ Todo está ya en commits de la rama local `manu/revision-12-12`.
 - Verificación fusionada con el registro de validación y colocada antes del Juez: escritos exactos con marca por argumento, intentos juntos y «(Verificado a la primera)».
 - Evaluación: movidos a `data/resultados/descartados/` el bench de 1 caso, el de modelos pequeños (9 de 10 casos con error) y `ultimo.*`.
 - Guías del informe y de la presentación (generadas por un subagente) guardadas fuera del repositorio, no commiteadas.
+
+## Cambios del 13-12 (7.ª parte): límites de formato
+
+Revisión de «¿es Pydantic demasiado estricto?». Respuesta: donde importa, no. Los agentes no validan
+contra los modelos del dominio sino contra `ModeloLLM` (`agentes/esquemas.py`), que usa `extra="ignore"`,
+y los IDs `E1, E2...` los pone el código en `a_informe`, así que el `pattern` de `schemas.py` nunca ve
+salida del modelo. En el log del 12-12 hay **un** HTTP 400 frente a 43 HTTP 429.
+
+Sí había un hueco real: `_esquema_estricto` quita `minLength`, `maxLength`, `minItems` y `maxItems` del
+esquema que se manda a Groq, pero Python los seguía exigiendo. Cuatro arreglos, todos del lado de la
+conversión (recortar o descartar) en vez de invalidar la respuesta entera:
+
+- `ConsultasLLM.consultas`: fuera `max_length=5`; el tope va en la descripción (que sí se manda) y
+  `_consultas_utiles` recorta a `MAX_CONSULTAS`.
+- `ReplicaLLM.argumentos`: fuera `max_length=3`; `anadir_replica` recorta a `MAX_ARGUMENTOS_REPLICA`.
+- `ArgumentoLLM.texto`: fuera `min_length=3`; `a_escrito` descarta los argumentos sin razonamiento
+  (`con_texto`) y solo falla si no queda ninguno, en vez de tirar el escrito con sus argumentos buenos.
+- `HechoProbadoLLM.evidencias`: fuera `min_length=1`; ese caso ya lo explica `a_sentencia` con un
+  mensaje mucho más útil para que el modelo corrija.
+
+Sin tocar: los `min_length` que protegen de una salida vacía (`hechos`, `evidencias`, `argumentos`,
+`fundamentos_de_derecho`, `pretension`, `cita`, `descripcion`, `fuente`), donde reintentar es lo correcto;
+`extra="ignore"`; el `required` de todas las propiedades en modo estricto, que es regla de Groq; y el
+filtro `_CLAVES_NO_ESTRICTAS`, que se puso para el 400.
+
+5 tests nuevos en `tests/test_agentes.py`. Cuánto pesaba esto lo dirá `reintentos_formato` por rol en el
+benchmark del 14-12; esa ejecución no lo registraba.

@@ -25,6 +25,7 @@ from abogacia.agentes.esquemas import (
     ConsultasLLM,
     EscritoLLM,
     InformeLLM,
+    MAX_CONSULTAS,
     ReplicaLLM,
     SentenciaLLM,
     a_escrito,
@@ -49,7 +50,7 @@ def detectar_id_caso(expediente: str) -> str:
 
 def _consultas_utiles(r: ConsultasLLM) -> list[str]:
     """Las consultas sin números de artículo; si no queda ninguna, pide al modelo que las reformule."""
-    utiles = [limpia for c in r.consultas if (limpia := limpiar_consulta(c))]
+    utiles = [limpia for c in r.consultas if (limpia := limpiar_consulta(c))][:MAX_CONSULTAS]
     if not utiles:
         raise ValueError(
             "Las consultas no pueden ser números de artículo. Describe con palabras la conducta o la figura que buscas, "

@@ -244,3 +244,66 @@ def test_si_el_modelo_insiste_en_numeros_se_busca_con_los_hechos(consulta):
 )
 def test_un_id_de_evidencia_no_es_un_articulo(citas, esperado):
     assert normalizar_articulos(citas) == esperado
+
+
+# --- Revisión del 13-12: límites que el modo estricto de Groq no transmite -----------------
+# El esquema que se manda quita maxItems y minLength, así que el modelo nunca se entera del
+# tope. Recortar o descartar sale más barato que invalidar la respuesta y repetir la llamada.
+
+
+def test_las_consultas_de_mas_se_recortan_en_vez_de_tirar_la_llamada():
+    from abogacia.agentes.agentes import _consultas_utiles
+    from abogacia.agentes.esquemas import MAX_CONSULTAS, ConsultasLLM
+
+    r = ConsultasLLM(consultas=[f"delito de hurto variante {n}" for n in range(MAX_CONSULTAS + 3)])
+    assert len(_consultas_utiles(r)) == MAX_CONSULTAS
+
+
+def test_un_argumento_sin_texto_se_descarta_y_el_escrito_sobrevive():
+    from abogacia.agentes.esquemas import ArgumentoLLM, EscritoLLM, a_escrito
+
+    e = EscritoLLM(
+        pretension="Condena por hurto.",
+        argumentos=[
+            ArgumentoLLM(texto="  ", evidencias=["E1"]),
+            ArgumentoLLM(texto="El acusado tomó el móvil con ánimo de lucro.", evidencias=["E1"]),
+        ],
+    )
+    escrito = a_escrito(e, "FISCAL", "EXP-1")
+    assert [a.texto for a in escrito.argumentos] == ["El acusado tomó el móvil con ánimo de lucro."]
+
+
+def test_un_escrito_sin_ningun_argumento_con_texto_si_se_rechaza():
+    from abogacia.agentes.esquemas import ArgumentoLLM, EscritoLLM, a_escrito
+
+    e = EscritoLLM(pretension="Condena por hurto.", argumentos=[ArgumentoLLM(texto="")])
+    with pytest.raises(ValueError, match="razonamiento"):
+        a_escrito(e, "FISCAL", "EXP-1")
+
+
+def test_la_replica_se_recorta_al_tope():
+    from abogacia.agentes.esquemas import (
+        MAX_ARGUMENTOS_REPLICA,
+        ArgumentoLLM,
+        EscritoLLM,
+        ReplicaLLM,
+        a_escrito,
+        anadir_replica,
+    )
+
+    escrito = a_escrito(
+        EscritoLLM(pretension="Absolución.", argumentos=[ArgumentoLLM(texto="No consta la autoría.")]),
+        "DEFENSA",
+        "EXP-1",
+    )
+    r = ReplicaLLM(argumentos=[ArgumentoLLM(texto=f"Réplica número {n}.") for n in range(MAX_ARGUMENTOS_REPLICA + 2)])
+    ampliado = anadir_replica(escrito, r)
+    assert sum(a.es_replica for a in ampliado.argumentos) == MAX_ARGUMENTOS_REPLICA
+
+
+def test_un_hecho_probado_sin_evidencias_lo_explica_a_sentencia_no_pydantic():
+    """Antes saltaba min_length=1 de Pydantic, con un mensaje peor que el de a_sentencia."""
+    from abogacia.agentes.esquemas import HechoProbadoLLM
+
+    h = HechoProbadoLLM(descripcion="El acusado estaba en la cafetería.", evidencias=[])
+    assert h.evidencias == []
