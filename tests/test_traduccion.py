@@ -223,28 +223,11 @@ def test_traducir_estado_traduce_tambien_el_intento_fallido(monkeypatch):
 
 
 # --- Motor DeepL (13-12) --------------------------------------------------------------------
-# La diferencia con un modelo generativo: los IDs y las cifras no se le confían, se le impiden
-# tocar con el modo XML (tag_handling=xml + ignore_tags).
+# Nada se protege: en inglés no se enseña ni una palabra en español, aunque la traducción de una
+# referencia como «Folio 2» no sea exacta.
 
 
-def test_proteger_envuelve_ids_cifras_e_importes_y_la_vuelta_es_exacta():
-    from abogacia.traduccion import desproteger, proteger
-
-    t = "El acusado tomó el móvil (E1, E4) valorado en 450 € el 14/03/2026, art_234."
-    p = proteger(t)
-    assert "<noxlate>E1</noxlate>" in p and "<noxlate>art_234</noxlate>" in p and "<noxlate>450 €</noxlate>" in p
-    assert desproteger(p) == t
-
-
-def test_proteger_escapa_los_caracteres_que_romperian_el_xml():
-    from abogacia.traduccion import desproteger, proteger
-
-    t = "Daños < 400 € y perjuicios & costas"
-    assert "&lt;" in proteger(t) and "&amp;" in proteger(t)
-    assert desproteger(proteger(t)) == t
-
-
-def test_deepl_traduce_el_lote_y_devuelve_el_texto_sin_etiquetas(monkeypatch):
+def test_deepl_manda_el_texto_tal_cual_sin_modo_xml(monkeypatch):
     from abogacia import traduccion
 
     monkeypatch.setenv("DEEPL_API_KEY", "clave-de-prueba:fx")
@@ -252,13 +235,13 @@ def test_deepl_traduce_el_lote_y_devuelve_el_texto_sin_etiquetas(monkeypatch):
 
     def enviar(url, clave, datos):
         enviado.update(url=url, clave=clave, datos=datos)
-        return {"translations": [{"text": "The defendant took the phone (<noxlate>E1</noxlate>)."}]}
+        return {"translations": [{"text": "The defendant took the phone (E1)."}]}
 
     salida = traduccion._pedir_lote_deepl(["El acusado tomó el móvil (E1)."], enviar=enviar)
     assert salida == ["The defendant took the phone (E1)."]
     assert enviado["url"].startswith("https://api-free.deepl.com")  # la clave acaba en :fx
-    assert enviado["datos"]["tag_handling"] == "xml"
-    assert enviado["datos"]["ignore_tags"] == ["noxlate"]
+    assert enviado["datos"]["text"] == ["El acusado tomó el móvil (E1)."]  # sin etiquetas ni escapes
+    assert "tag_handling" not in enviado["datos"] and "ignore_tags" not in enviado["datos"]
 
 
 def test_deepl_sin_clave_no_llama_y_devuelve_none(monkeypatch):
@@ -386,11 +369,17 @@ def test_con_la_traduccion_desactivada_no_se_llama_al_motor(monkeypatch):
     assert t("Hechos probados") == "Hechos probados" and t.codigo == "desactivada"
 
 
-def test_el_folio_se_protege_entero_para_que_no_cambie_de_nombre():
-    """Traducido sale «Exhibit 1» en un sitio y «Page 1» en otro, y deja de casar con la matriz."""
-    from abogacia.traduccion import desproteger, proteger
+def test_el_folio_tambien_se_manda_a_traducir(monkeypatch):
+    """«Folio» es español: en la interfaz en inglés no se deja, aunque DeepL lo traduzca a su aire."""
+    from abogacia import traduccion
+
+    monkeypatch.setenv("DEEPL_API_KEY", "clave-de-prueba:fx")
+    enviado = {}
+
+    def enviar(url, clave, datos):
+        enviado.update(datos=datos)
+        return {"translations": [{"text": "Page 4. The folio 4 recording does not identify the face."}]}
 
     t = "Folio 4. La grabación del folio 4 no identifica el rostro."
-    p = proteger(t)
-    assert "<noxlate>Folio 4</noxlate>" in p and "<noxlate>folio 4</noxlate>" in p
-    assert desproteger(p) == t
+    assert traduccion._pedir_lote_deepl([t], enviar=enviar) is not None
+    assert enviado["datos"]["text"] == [t]

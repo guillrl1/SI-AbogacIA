@@ -71,30 +71,6 @@ _ID_ARTICULO = re.compile(r"\bart_\d{1,3}(?:_[a-z]+)?\b")
 _NUMERO = re.compile(r"\d+")
 
 
-_ETIQUETA = "noxlate"
-# El folio va primero: es una referencia, como E1 o art_234, y el código la usa para comprobar
-# las citas (`folios_de_fuente`). Traducido sale «Exhibit 1» aquí y «Page 1» allá, y deja de casar
-# con lo que dice la matriz de evidencias.
-_RE_PROTEGIDO = re.compile(
-    rf"[Ff]olios?\s+\d+|{_ID_EVIDENCIA.pattern}|{_ID_ARTICULO.pattern}|\d+(?:[.,]\d+)*(?:\s?[%€])?"
-)
-
-
-def proteger(texto: str) -> str:
-    """Envuelve IDs, cifras e importes en una etiqueta que DeepL no traduce (tag_handling=xml).
-
-    Es la diferencia con un modelo generativo: aquí no se confía en que respete los
-    identificadores, se le impide tocarlos.
-    """
-    escapado = texto.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
-    return _RE_PROTEGIDO.sub(lambda m: f"<{_ETIQUETA}>{m.group(0)}</{_ETIQUETA}>", escapado)
-
-
-def desproteger(texto: str) -> str:
-    sin_etiquetas = texto.replace(f"<{_ETIQUETA}>", "").replace(f"</{_ETIQUETA}>", "")
-    return sin_etiquetas.replace("&lt;", "<").replace("&gt;", ">").replace("&amp;", "&")
-
-
 @dataclass
 class ResultadoTraduccion:
     sentencia: SentenciaJudicial          # la traducida (o la original si no se tradujo nada)
@@ -212,11 +188,9 @@ def _pedir_lote_deepl(textos: list[str], enviar=None) -> Optional[list[str]]:
         log.warning("Traducción: falta DEEPL_API_KEY en el entorno.")
         return None
     datos = {
-        "text": [proteger(t) for t in textos],
+        "text": list(textos),
         "source_lang": "ES",
         "target_lang": "EN-GB",
-        "tag_handling": "xml",
-        "ignore_tags": [_ETIQUETA],
         "preserve_formatting": True,
     }
     enviar = enviar or _enviar_deepl
@@ -230,7 +204,7 @@ def _pedir_lote_deepl(textos: list[str], enviar=None) -> Optional[list[str]]:
         log.warning("Traducción: DeepL devolvió %s elementos, se esperaban %s.",
                     len(traducciones) if isinstance(traducciones, list) else "?", len(textos))
         return None
-    salida = [desproteger(str(t.get("text", ""))).strip() for t in traducciones]
+    salida = [str(t.get("text", "")).strip() for t in traducciones]
     return salida if all(salida) else None
 
 
