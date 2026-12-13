@@ -139,3 +139,35 @@ Todos son modelos Pydantic v2 con `extra="forbid"`: se usarán como *structured 
 Todo el sistema usa la forma canónica `art_<número>[_<sufijo>]`: `art_234`, `art_31_bis`,
 `art_570_quater`. `normalizar_id_articulo()` convierte citas libres ("Artículo 570 quáter",
 "art. 234bis") a esa forma. Así, el RAG, los agentes y el Validador hablan el mismo idioma.
+
+## La capa de verificación (13-12)
+
+Dos comprobaciones deterministas, sin modelos de lenguaje, con la misma forma: quien afirma algo copia
+un fragmento literal de la fuente, y el código comprueba que ese fragmento está ahí.
+
+| Quién | Campo | Contra qué se comprueba | Si falla |
+|---|---|---|---|
+| Perito | `Evidencia.cita` | El folio que la propia evidencia declara en `fuente` | Vuelve al Perito (`PERITO_REINTENTOS_VERIFICACION`); lo que sigue sin verificar se marca, no se borra |
+| Fiscal y Defensa | `Argumento.cita_articulo` | El texto del artículo que el argumento invoca | El Validador devuelve el escrito a su parte, como con una evidencia inexistente |
+
+Ambas viven en `abogacia/verificacion.py` (`cita_en_expediente` y `cita_en_articulo`) y comparten
+normalización: sin acentos, sin puntuación, tolerando saltos de línea y palabras partidas, con «...» para
+elidir texto y un mínimo de 12 caracteres alfanuméricos para que una cita identifique algo.
+
+La del artículo está detrás de `VERIFICAR_CITA_ARTICULO`, **apagada por defecto**, para poder medir el
+sistema con y sin ella (`scripts.evaluar_benchmark --cita-articulo` / `--sin-cita-articulo`). El
+Validador solo comprueba la cita si el artículo existe, para no informar dos veces del mismo fallo.
+
+Lo que esto **no** resuelve: la pertinencia. Un argumento puede citar un fragmento real de un artículo
+real que no viene al caso. Lo que sí consigue es que la cita sea comprobable por una persona de un
+vistazo, y que el agente tenga que apoyarse en el texto que ha recuperado.
+
+### Límites de formato y modo estricto
+
+El modo `json_schema` de Groq exige que todas las propiedades estén en `required` y rechaza algunas
+palabras clave, así que `_esquema_estricto` (`abogacia/llm.py`) quita `minLength`, `maxLength`,
+`minItems` y `maxItems` del esquema que se manda. Por eso los topes que el modelo debe respetar van en
+la **descripción** del campo, que sí viaja, y se aplican al convertir, recortando (`MAX_CONSULTAS`,
+`MAX_ARGUMENTOS_REPLICA`) o descartando el elemento malo (`con_texto`), en vez de invalidar la respuesta
+entera y gastar otra llamada. Los `min_length` que quedan en `agentes/esquemas.py` son los que protegen
+de una salida vacía, donde reintentar sí es lo correcto.
