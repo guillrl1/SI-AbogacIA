@@ -384,3 +384,13 @@ def test_con_la_traduccion_desactivada_no_se_llama_al_motor(monkeypatch):
     monkeypatch.setattr(traduccion, "_pedir", _no)
     t = traduccion.traducir_textos(["Hechos probados"])
     assert t("Hechos probados") == "Hechos probados" and t.codigo == "desactivada"
+
+
+def test_el_folio_se_protege_entero_para_que_no_cambie_de_nombre():
+    """Traducido sale «Exhibit 1» en un sitio y «Page 1» en otro, y deja de casar con la matriz."""
+    from abogacia.traduccion import desproteger, proteger
+
+    t = "Folio 4. La grabación del folio 4 no identifica el rostro."
+    p = proteger(t)
+    assert "<noxlate>Folio 4</noxlate>" in p and "<noxlate>folio 4</noxlate>" in p
+    assert desproteger(p) == t

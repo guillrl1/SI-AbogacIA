@@ -72,8 +72,11 @@ _NUMERO = re.compile(r"\d+")
 
 
 _ETIQUETA = "noxlate"
+# El folio va primero: es una referencia, como E1 o art_234, y el código la usa para comprobar
+# las citas (`folios_de_fuente`). Traducido sale «Exhibit 1» aquí y «Page 1» allá, y deja de casar
+# con lo que dice la matriz de evidencias.
 _RE_PROTEGIDO = re.compile(
-    rf"{_ID_EVIDENCIA.pattern}|{_ID_ARTICULO.pattern}|\d+(?:[.,]\d+)*(?:\s?[%€])?"
+    rf"[Ff]olios?\s+\d+|{_ID_EVIDENCIA.pattern}|{_ID_ARTICULO.pattern}|\d+(?:[.,]\d+)*(?:\s?[%€])?"
 )
 
 

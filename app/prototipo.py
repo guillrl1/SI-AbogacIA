@@ -17,6 +17,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import re
 import html
 import sys
 import time
@@ -250,13 +251,22 @@ def tt(valor):
     return _cache_trad().get(valor, valor)
 
 
+def parrafos(texto: str) -> list:
+    """Párrafos del expediente (separados por línea en blanco), con los saltos internos deshechos.
+
+    Traducir línea a línea parte las frases por la mitad: el traductor pierde el sujeto y se
+    lo inventa («había dejado» -> «I'd left it»). La unidad mínima con sentido es el párrafo.
+    """
+    return [" ".join(p.split()) for p in re.split(r"\n\s*\n", texto or "") if p.strip()]
+
+
 def _textos_escrito(e) -> list:
     return [e.pretension, e.pena_solicitada, *(a.texto for a in e.argumentos)]
 
 
 def textos_de_la_sentencia(estado: dict) -> list:
     """Todo el español que aparece en la verificación y en la hoja de la sentencia."""
-    fuera: list = list((estado.get("expediente") or "").split("\n"))
+    fuera: list = parrafos(estado.get("expediente") or "")
     informe = estado.get("informe_pericial")
     if informe is not None:
         fuera += [*informe.hechos, *informe.avisos]
@@ -526,13 +536,11 @@ with tab_juicio:
         if not preparado:
             st.text(t("exp.vacio"))
         else:
-            lineas_exp = preparado.texto.split("\n")
-            # Esta zona se repinta en cada recarga: traducirla sola costaría una pasada por clic.
-            pendiente = idioma() == "en" and any(x.strip() and x not in _cache_trad() for x in lineas_exp)
-            if pendiente and st.button(t("exp.traducir"), key="trad_exp"):
-                preparar(lineas_exp)
-                pendiente = False
-            st.text(preparado.texto if pendiente else "\n".join(tt(x) for x in lineas_exp))
+            # En inglés no se enseña español: se traduce al pintar. La caché por texto hace que
+            # solo cueste la primera vez por expediente.
+            parrafos_exp = parrafos(preparado.texto)
+            preparar(parrafos_exp)
+            st.text("\n\n".join(tt(x) for x in parrafos_exp))
 
     if iniciar and preparado:
         st.session_state.pop("resultado", None)
