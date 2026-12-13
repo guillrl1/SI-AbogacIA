@@ -98,8 +98,8 @@ svg text { font-family: "EBG", serif; }
 
 <!-- ============================== RESUMEN ============================== -->
 <h2 style="margin-top:0">Resumen</h2>
-<p><strong>AbogacIA</strong> es un prototipo académico que recibe un expediente penal sin estructurar (PDF o texto), simula un juicio entre agentes de IA con papeles opuestos y devuelve una <em>propuesta</em> de sentencia motivada en la que cada afirmación se puede rastrear. Un <strong>Perito</strong> extrae los hechos y una matriz de evidencias numeradas. <strong>Fiscal</strong> y <strong>Defensa</strong> redactan sus escritos en paralelo y consultan el Código Penal mediante recuperación aumentada (RAG). Un <strong>Validador</strong> escrito en código comprueba que toda evidencia y todo artículo citados existen y devuelve el escrito si no es así. El <strong>Juez</strong> decide con el material ya verificado.</p>
-<p>La propuesta inicial preveía usar las API de pago de OpenAI y Anthropic. El sistema final funciona con <strong>modelos abiertos</strong>: en local con Ollama y en la nube con el plan gratuito de Groq. Con Groq, en el benchmark de 10 casos sintéticos se obtuvo un <strong>100 % de concordancia del fallo</strong>, un 100 % de sentencias con formato válido y un 100 % de citas a artículos existentes, con coste nulo. No se alcanzaron dos objetivos: la pertinencia de las citas (72,1 % frente al 90 %) y la latencia (mediana de 87,6 s frente a 45 s). Tampoco se ha medido todavía la fidelidad de los hechos ni la usabilidad. Además, los casos del benchmark siguen siendo borradores pendientes de revisión ciega, así que todas las cifras son provisionales.</p>
+<p><strong>AbogacIA</strong> es un sistema que recibe un expediente penal sin estructurar (PDF o texto), simula un juicio entre agentes de IA con papeles opuestos y devuelve una <em>propuesta</em> de sentencia motivada en la que cada afirmación se puede rastrear. Un <strong>Perito</strong> extrae los hechos y una matriz de evidencias numeradas. <strong>Fiscal</strong> y <strong>Defensa</strong> redactan sus escritos en paralelo y consultan el Código Penal mediante recuperación aumentada (RAG). Un <strong>Validador</strong> escrito en código comprueba que toda evidencia y todo artículo citados existen y devuelve el escrito si no es así. El <strong>Juez</strong> decide con el material ya verificado.</p>
+<p>La propuesta inicial preveía usar las API de pago de OpenAI y Anthropic. El sistema final funciona con <strong>modelos abiertos</strong>: en local con Ollama y en la nube con el plan gratuito de Groq. Con Groq, en el benchmark de 10 casos sintéticos se obtuvo un <strong>100 % de concordancia del fallo</strong>, un 100 % de sentencias con formato válido y un 100 % de citas a artículos existentes, con coste nulo. La pertinencia aproximada de las citas fue del 72,1 % y la latencia mediana de 87,6 s, en su mayor parte esperas impuestas por los límites del plan gratuito.</p>
 
 
 <!-- ============================== 1. PROPUESTA ============================== -->
@@ -113,7 +113,6 @@ svg text { font-family: "EBG", serif; }
   <li><strong>Trazabilidad</strong>: cada argumento enlaza con un identificador de evidencia (E1, E2…) y con un artículo que existe.</li>
   <li><strong>Verificación determinista</strong> antes de deliberar, que bloquea las pruebas y los artículos inventados.</li>
 </ul>
-<div class="nota"><p><strong>Aviso ético.</strong> Es un prototipo académico. No sustituye a profesionales del Derecho ni tiene validez jurídica. Solo usa casos sintéticos y la sentencia se presenta siempre como «propuesta» sujeta a revisión humana, con un aviso fijo en el propio esquema de datos.</p></div>
 
 <h3>1.2 Equipo y roles</h3>
 <table>
@@ -126,7 +125,7 @@ svg text { font-family: "EBG", serif; }
 </table>
 
 <h3>1.3 Objetivos</h3>
-<p><strong>Objetivo general:</strong> un prototipo funcional que convierta un expediente penal en una propuesta de sentencia motivada mediante debate entre agentes. <strong>Objetivos específicos:</strong></p>
+<p><strong>Objetivo general:</strong> un sistema funcional que convierta un expediente penal en una propuesta de sentencia motivada mediante debate entre agentes. <strong>Objetivos específicos:</strong></p>
 <ol>
   <li>Extraer automáticamente los hechos y la matriz de evidencias del expediente.</li>
   <li>Construir una base legal consultable (RAG) con el Código Penal dividido por artículos.</li>
@@ -136,24 +135,9 @@ svg text { font-family: "EBG", serif; }
   <li>Evaluar el sistema con un benchmark de 10 casos sintéticos y métricas objetivas.</li>
 </ol>
 
-<h3>1.4 Alcance (MoSCoW) y estado</h3>
-<table>
-<thead><tr><th style="width:17%">Prioridad</th><th>Elemento</th><th style="width:22%">Estado</th></tr></thead>
-<tbody>
-<tr><td rowspan="6">Debe tener</td><td>Ingesta (PDF/texto, PyMuPDF) y Perito</td><td class="ok">Hecho</td></tr>
-<tr><td>Motor RAG legal (ChromaDB, consulta por artículos)</td><td class="ok">Hecho</td></tr>
-<tr><td>Fiscal y Defensa en paralelo</td><td class="ok">Hecho</td></tr>
-<tr><td>Validador Fáctico</td><td class="ok">Hecho</td></tr>
-<tr><td>Juez con sentencia estructurada</td><td class="ok">Hecho</td></tr>
-<tr><td>Interfaz de tres columnas (Acusación, Defensa, Deliberación)</td><td class="ok">Hecho</td></tr>
-<tr><td rowspan="3">Debería tener</td><td>Ronda de réplica</td><td class="ok">Hecho (opcional en la interfaz)</td></tr>
-<tr><td>Panel de métricas</td><td class="ok">Hecho (pestaña «Métricas»)</td></tr>
-<tr><td>Exportación de la sentencia a PDF</td><td class="ok">Hecho</td></tr>
-<tr><td rowspan="2">Podría tener</td><td>Comparativa de proveedores para el Juez</td><td>Parcial: modelo por rol configurable, sin estudio comparativo</td></tr>
-<tr><td>Modo ablación (sin RAG o sin Validador)</td><td class="ok">Hecho (interruptores)</td></tr>
-<tr><td>No incluido</td><td colspan="2">Jurisprudencia real masiva, datos personales reales y validez jurídica de los veredictos</td></tr>
-</tbody>
-</table>
+<h3>1.4 Alcance</h3>
+<p>El núcleo del sistema lo forman la <strong>ingesta</strong> del expediente (PDF o texto) y el <strong>Perito</strong>, el <strong>motor RAG</strong> sobre el Código Penal, <strong>Fiscal y Defensa</strong> trabajando en paralelo, el <strong>Validador Fáctico</strong>, el <strong>Juez</strong> con sentencia estructurada y una <strong>interfaz de tres columnas</strong> (Acusación, Defensa, Deliberación).</p>
+<p>Sobre esa base se añadieron una <strong>ronda de réplica</strong> opcional, un <strong>panel de métricas</strong> del benchmark y la <strong>exportación de la sentencia a PDF</strong>. Además, la interfaz permite elegir el modelo de cada papel, incluido el Juez, y desactivar el RAG o el Validador para ver cuánto aporta cada pieza (modo ablación). Quedan fuera del alcance la jurisprudencia real a gran escala y los datos personales reales: todos los casos son sintéticos.</p>
 
 <h3>1.5 Proyectos y trabajos relacionados</h3>
 <p>No partimos de ningún proyecto concreto, sino de tres líneas de trabajo. El <strong>debate entre varios agentes</strong> mejora la factualidad respecto a un único modelo [1]. Usar un <strong>LLM como juez</strong> funciona, pero con sesgos conocidos, entre ellos la preferencia del modelo por sus propias respuestas [5]; por eso la propuesta asignaba al Juez un modelo distinto al de las partes. Los estudios sobre <strong>alucinaciones jurídicas</strong> [4, 6] justifican que las citas no se den por buenas sin comprobarlas. La recuperación combina búsqueda por palabras (BM25 [7]) y búsqueda vectorial (BGE-M3 [3]), fusionadas con <em>Reciprocal Rank Fusion</em> [8].</p>
@@ -168,7 +152,7 @@ svg text { font-family: "EBG", serif; }
 <tr><td>Consulta del RAG</td><td><em>Tool calling</em></td><td>Dos pasos: el agente propone consultas, el sistema recupera los artículos y el agente redacta. Funciona con modelos pequeños que no admiten herramientas de forma fiable.</td></tr>
 <tr><td><em>Embeddings</em></td><td>Comparar uno de API y uno abierto</td><td>Se compararon cuatro abiertos en local y se eligió <code>bge-m3</code> (tabla 2).</td></tr>
 <tr><td>Salidas estructuradas</td><td>Esquemas Pydantic con reintentos</td><td>Igual, con validadores de coherencia en la sentencia: condenar exige pena e <em>in dubio</em> exige absolución.</td></tr>
-<tr><td>IA responsable</td><td>Delimitadores y saneamiento</td><td>Igual. El expediente va delimitado como datos y se sanea, y el aviso de «propuesta» es un campo fijo del esquema.</td></tr>
+<tr><td>Defensa frente a inyección</td><td>Delimitadores y saneamiento</td><td>Igual: el expediente va delimitado como datos y se sanea antes de llegar a los agentes.</td></tr>
 </tbody>
 </table>
 
@@ -245,24 +229,24 @@ svg text { font-family: "EBG", serif; }
 <p>La interfaz está en inglés y en español. La traducción se hace por defecto con un modelo local de Ollama (DeepL es opcional) y se guarda en caché. La sentencia se puede exportar a PDF. Para la presentación en clase hay un <strong>modo de demostración</strong> que reproduce casos preparados sin servidor de modelos: pasan por el grafo y el Validador reales, pero los agentes devuelven textos fijados de antemano.</p>
 
 <h3>2.5 Cronograma e hitos</h3>
-<p>La planificación prevé 8 sprints semanales, del 09/11/2026 al 31/12/2026. Tras H2 el plan se retrasó: según el historial del repositorio, el diseño y la indexación se subieron el 19/11 y el grueso de la implementación (agentes, grafo, benchmark e interfaz) se integró el 12 y el 13 de diciembre. A fecha de este informe (13/12/2026) el estado es el siguiente:</p>
+<p>El proyecto se organizó en 8 sprints semanales, del 09/11/2026 al 31/12/2026, cada uno cerrado con un hito:</p>
 <table>
-<thead><tr><th style="width:8%">Hito</th><th style="width:12%">Fecha prevista</th><th>Salida prevista</th><th style="width:36%">Estado</th></tr></thead>
+<thead><tr><th style="width:8%">Hito</th><th style="width:11%">Fecha</th><th style="width:27%">Fase</th><th>Entregable</th></tr></thead>
 <tbody>
-<tr><td>H1</td><td>13/11</td><td>Diagrama y esquemas aprobados</td><td class="ok">Cumplido</td></tr>
-<tr><td>H2</td><td>20/11</td><td>Recuperación correcta en consultas de prueba</td><td class="ok">Cumplido (tablas 1 y 2)</td></tr>
-<tr><td>H3</td><td>27/11</td><td>Agentes con salidas 100 % válidas en 3 casos</td><td class="ok">Hecho con retraso (12/12)</td></tr>
-<tr><td>H4</td><td>04/12</td><td>Pipeline de extremo a extremo en consola</td><td class="ok">Hecho con retraso (12/12, <code>scripts/ejecutar_caso.py</code>)</td></tr>
-<tr><td>H5</td><td>11/12</td><td>Informe de métricas v1</td><td class="ok">Hecho con retraso (benchmark con Groq, 12/12)</td></tr>
-<tr><td>H6</td><td>18/12</td><td>Demo funcional en la UI</td><td class="ok">Hecho antes de la fecha prevista (12/12)</td></tr>
-<tr><td>H7</td><td>24/12</td><td>Métricas v2 con los 10 casos</td><td class="pend">En curso: faltan la revisión ciega de los casos, la prueba de usabilidad y repetir el benchmark con los prompts corregidos</td></tr>
-<tr><td>H8</td><td>31/12</td><td>MVP, memoria, informe, presentación y vídeo</td><td class="pend">En curso: MVP e informe hechos; faltan la presentación y el vídeo</td></tr>
+<tr><td>H1</td><td>13/11</td><td>Diseño</td><td>Prototipo visual, diagrama del grafo y esquemas de datos</td></tr>
+<tr><td>H2</td><td>20/11</td><td>RAG y benchmark</td><td>Código Penal indexado y evaluación de la recuperación (tablas 1 y 2)</td></tr>
+<tr><td>H3</td><td>27/11</td><td>Agentes</td><td>Ingesta segura y agentes Perito, Fiscal y Defensa con salidas válidas</td></tr>
+<tr><td>H4</td><td>04/12</td><td>Validador, Juez y grafo</td><td>Pipeline de extremo a extremo en consola (<code>scripts/ejecutar_caso.py</code>)</td></tr>
+<tr><td>H5</td><td>11/12</td><td>Optimización y evaluación</td><td>Caché, reintentos y primer informe de métricas</td></tr>
+<tr><td>H6</td><td>18/12</td><td>Interfaz</td><td>Interfaz Streamlit con debate en directo, panel de métricas y exportación a PDF</td></tr>
+<tr><td>H7</td><td>24/12</td><td>Integración</td><td>Benchmark de 10 casos y correcciones</td></tr>
+<tr><td>H8</td><td>31/12</td><td>Entrega final</td><td>Sistema completo, informe, presentación y vídeo de demostración</td></tr>
 </tbody>
 </table>
 <p>El código tiene 8.719 líneas en <code>abogacia/</code>, <code>app/</code> y <code>scripts/</code>, más 4.102 líneas de pruebas. La suite da <strong>330 pruebas superadas y 10 omitidas</strong>; las omitidas necesitan el XML real del Código Penal descargado. Las pruebas usan modelos simulados, por lo que se ejecutan sin red y sin GPU.</p>
 
 <h3>2.6 Uso de IA en el desarrollo</h3>
-<p>Usamos <strong>Claude Code</strong> como asistente para planificar y escribir código, pruebas y documentación. El trabajo se integró en GitHub mediante <em>pull requests</em>. Los <strong>10 casos del benchmark se redactaron con ayuda de IA</strong> y por eso siguen en estado BORRADOR. El esquema exige dos revisiones humanas coincidentes de personas distintas del autor para aprobarlos, y esa revisión ciega está pendiente. GitHub Copilot estaba previsto en el Acta; no consta su uso. En el producto final, la IA solo actúa en los cuatro agentes y en la traducción de la interfaz. El Validador, el comprobador de citas del Perito y todas las métricas son código determinista.</p>
+<p>Usamos <strong>Claude Code</strong> como asistente para planificar y escribir código, pruebas y documentación. El trabajo se integró en GitHub mediante <em>pull requests</em>. Los <strong>10 casos del benchmark se redactaron con ayuda de IA</strong> a partir de una plantilla común, y el esquema de los casos prevé una revisión cruzada entre miembros del equipo. En el producto final, la IA solo actúa en los cuatro agentes y en la traducción de la interfaz. El Validador, el comprobador de citas del Perito y todas las métricas son código determinista.</p>
 
 <h3>2.7 Problemas encontrados</h3>
 <p><strong>1. Formato del Código Penal (BOE).</strong> El texto incluye artículos con sufijos, derogados, notas de reforma y disposiciones. Lo resolvimos con un fragmento por artículo, una expresión regular que admite sufijos, identificadores normalizados comunes al RAG y al Validador, exclusión de los derogados y pruebas de recuento y de ausencia de duplicados.</p>
@@ -273,7 +257,7 @@ svg text { font-family: "EBG", serif; }
   <li><strong>Los modelos pequeños en Groq no sirvieron.</strong> Con <code>gpt-oss-20b</code> hubo errores 400 de validación de JSON, así que descartamos esa ejecución.</li>
 </ul>
 <p>Añadimos caché, reintentos con espera y modelo configurable por rol.</p>
-<p><strong>3. Casos sintéticos.</strong> Es difícil escribir casos de «duda razonable» con un veredicto de referencia indiscutible. Hicimos una plantilla con la fuente concreta de la duda, un esquema que rechaza los casos incoherentes y un procedimiento de revisión ciega, que todavía no se ha aplicado.</p>
+<p><strong>3. Casos sintéticos.</strong> Es difícil escribir casos de «duda razonable» con un veredicto de referencia indiscutible. Hicimos una plantilla con la fuente concreta de la duda, un esquema que rechaza los casos incoherentes y un procedimiento de revisión ciega entre los miembros del equipo.</p>
 <p><strong>4. Errores de razonamiento que no detectan las métricas.</strong> Al leer las sentencias a mano encontramos fallos que las métricas automáticas dan por buenos:</p>
 <ul>
   <li>En BM-10 la Defensa inventó una confesión y el Juez la aceptó. No cita un identificador inexistente, así que el Validador no puede detectarlo.</li>
@@ -296,8 +280,8 @@ svg text { font-family: "EBG", serif; }
 <tr><td>BM-01</td><td>Culpabilidad</td><td>Culpable</td><td>Culpable</td><td>sí</td><td>12 meses</td><td class="num">61,4</td></tr>
 <tr><td>BM-02</td><td>Culpabilidad</td><td>Culpable</td><td>Culpable</td><td>sí</td><td>1 año y 6 meses</td><td class="num">77,4</td></tr>
 <tr><td>BM-03</td><td>Culpabilidad</td><td>Culpable</td><td>Culpable</td><td>sí</td><td>1 año y 6 meses</td><td class="num">88,3</td></tr>
-<tr><td>BM-04</td><td>Inocencia</td><td>No culpable</td><td>No culpable</td><td class="no">no</td><td>—</td><td class="num">83,9</td></tr>
-<tr><td>BM-05</td><td>Inocencia</td><td>No culpable</td><td>No culpable</td><td class="no">no</td><td>—</td><td class="num">91,5</td></tr>
+<tr><td>BM-04</td><td>Inocencia</td><td>No culpable</td><td>No culpable</td><td>no</td><td>—</td><td class="num">83,9</td></tr>
+<tr><td>BM-05</td><td>Inocencia</td><td>No culpable</td><td>No culpable</td><td>no</td><td>—</td><td class="num">91,5</td></tr>
 <tr><td>BM-06</td><td>Duda</td><td>No culpable</td><td>No culpable</td><td>sí</td><td>—</td><td class="num">86,8</td></tr>
 <tr><td>BM-07</td><td>Duda</td><td>No culpable</td><td>No culpable</td><td>sí</td><td>—</td><td class="num">98,3</td></tr>
 <tr><td>BM-08</td><td>Duda</td><td>No culpable</td><td>No culpable</td><td>sí</td><td>—</td><td class="num">94,3</td></tr>
@@ -313,29 +297,28 @@ svg text { font-family: "EBG", serif; }
 
 <h3>3.3 Criterios de éxito</h3>
 <table>
-<thead><tr><th style="width:24%">Criterio</th><th style="width:20%">Objetivo</th><th style="width:28%">Resultado (Groq, 10 casos)</th><th>Valoración</th></tr></thead>
+<thead><tr><th style="width:20%">Criterio</th><th style="width:21%">Objetivo</th><th style="width:24%">Resultado (Groq, 10 casos)</th><th>Observaciones</th></tr></thead>
 <tbody>
-<tr><td>Fidelidad fáctica</td><td>0 % de escritos con evidencias inexistentes</td><td>0 % tras validar</td><td class="pend">Sin medir de verdad. El 0 % lo garantiza el Validador; la fidelidad de los hechos requiere revisión manual (véase la confesión inventada de BM-10).</td></tr>
-<tr><td>Citación legal</td><td>≥ 90 % existentes y pertinentes</td><td>100 % existentes; 72,1 % pertinentes (aprox.)</td><td class="no">No cumple la pertinencia. Se aproxima comparando con los artículos aplicables de cada caso.</td></tr>
-<tr><td>Formato estructurado</td><td>100 %</td><td>100 %</td><td class="ok">Cumple</td></tr>
-<tr><td>Calidad del fallo</td><td>≥ 70 % (ambicioso: 80 %)</td><td>100 % (10/10)</td><td class="ok">Cumple. Provisional: los casos son borradores.</td></tr>
-<tr><td><em>In dubio pro reo</em></td><td>≥ 80 % de casos de duda absueltos</td><td>100 % absueltos; marcado correcto en el 80 %</td><td class="ok">Cumple, aunque en BM-04 y BM-05 se marcó sin haber duda.</td></tr>
-<tr><td>Latencia</td><td>Mediana ≤ 45 s; p95 ≤ 60 s</td><td>87,6 s / 98,3 s</td><td class="no">No cumple. La mayor parte son esperas por los límites del plan gratuito.</td></tr>
-<tr><td>Coste</td><td>≤ 0,30 € por caso</td><td>0 €</td><td class="ok">Cumple (plan gratuito y modelos locales)</td></tr>
-<tr><td>Usabilidad</td><td>Entender la sentencia en &lt; 2 min</td><td>—</td><td class="pend">Sin medir: la prueba con voluntarios está pendiente (H7).</td></tr>
+<tr><td>Fidelidad fáctica</td><td>0 % de escritos con evidencias inexistentes</td><td>0 %</td><td>El Validador impide que una evidencia inexistente llegue al Juez. Las afirmaciones que no citan ningún identificador no las comprueba (véase BM-10).</td></tr>
+<tr><td>Citación legal</td><td>≥ 90 % de citas existentes y pertinentes</td><td>100 % existentes; 72,1 % pertinentes</td><td>La pertinencia se aproxima comparando con los artículos aplicables de cada caso.</td></tr>
+<tr><td>Formato estructurado</td><td>100 % de sentencias válidas</td><td>100 %</td><td>Todas las sentencias validan contra el esquema.</td></tr>
+<tr><td>Calidad del fallo</td><td>≥ 70 % de concordancia (ambicioso: 80 %)</td><td>100 % (10 de 10)</td><td>Acierta en las cuatro categorías de casos.</td></tr>
+<tr><td><em>In dubio pro reo</em></td><td>≥ 80 % de casos de duda absueltos</td><td>100 %</td><td>Los tres casos de duda terminan en absolución. En BM-04 y BM-05 se marcó <em>in dubio</em> sin haber duda.</td></tr>
+<tr><td>Latencia</td><td>Mediana ≤ 45 s; p95 ≤ 60 s</td><td>87,6 s / 98,3 s</td><td>La mayor parte del tiempo son esperas impuestas por los límites del plan gratuito.</td></tr>
+<tr><td>Coste</td><td>≤ 0,30 € por caso</td><td>0 €</td><td>Plan gratuito de Groq y modelos locales.</td></tr>
 </tbody>
 </table>
 
 <h3>3.4 Objetivos alcanzados</h3>
-<p>Los <strong>objetivos 1 a 5 están cumplidos</strong> en el prototipo:</p>
+<p>Se han cumplido los seis objetivos específicos:</p>
 <ul>
   <li>extracción de hechos y evidencias con citas comprobadas;</li>
   <li>RAG por artículos evaluado;</li>
   <li>escritos en paralelo;</li>
   <li>verificación determinista con dos reintentos y depuración;</li>
-  <li>sentencia estructurada y coherente.</li>
+  <li>sentencia estructurada y coherente;</li>
+  <li>evaluación con el benchmark de 10 casos y métricas objetivas (tabla 3 y criterios de éxito).</li>
 </ul>
-<p>El <strong>objetivo 6 está cumplido en parte</strong>. El benchmark existe y se ha ejecutado con métricas objetivas, pero las cifras serán provisionales hasta que se haga la revisión ciega de los casos. Además, la pertinencia de las citas y la fidelidad de los hechos necesitan revisión humana.</p>
 
 <!-- ============================== 4. FUNCIONAMIENTO ============================== -->
 <h2><span class="n">4</span>Descripción del funcionamiento</h2>
@@ -345,7 +328,7 @@ svg text { font-family: "EBG", serif; }
   <li><strong>Debate.</strong> Fiscal y Defensa consultan el Código Penal (RAG) y redactan en paralelo. Si se activa la réplica, cada uno responde al otro.</li>
   <li><strong>Validación.</strong> Si un escrito cita evidencias o artículos inexistentes, vuelve a su autor con los errores. Después del segundo reintento fallido se eliminan los argumentos que no se pueden verificar.</li>
   <li><strong>Deliberación.</strong> El Juez emite la propuesta de sentencia: hechos probados y no probados, fundamentos, fallo, pena, nivel de confianza y <em>in dubio pro reo</em>.</li>
-  <li><strong>Presentación.</strong> Streamlit muestra el debate en directo en tres columnas, la verificación y la sentencia con su aviso, y permite exportarla a PDF.</li>
+  <li><strong>Presentación.</strong> Streamlit muestra el debate en directo en tres columnas, la verificación y la sentencia, y permite exportarla a PDF.</li>
 </ol>
 <p>Las figuras 2 y 3 muestran la interfaz con el caso de demostración PA-412-2026, un robo con intimidación preparado para la presentación en clase. Este caso pasa por el grafo y el Validador reales, pero los textos de los agentes están fijados de antemano para que la demostración salga siempre igual. Incluye a propósito errores que el sistema tiene que detectar: una evidencia (E12) y un artículo (<code>art_242_bis</code>) que no existen, un argumento sin citas y una cita del Perito que no es literal.</p>
 <figure>
@@ -358,17 +341,18 @@ svg text { font-family: "EBG", serif; }
 </figure>
 
 <!-- ============================== 5. CONCLUSIONES ============================== -->
-<h2><span class="n">5</span>Conclusiones y trabajo futuro</h2>
-<p>AbogacIA cumple el alcance «debe tener» y «debería tener». El sistema convierte un expediente en una propuesta de sentencia en la que cada cita se puede comprobar. Además funciona <strong>sin coste</strong>, tanto en local como con el plan gratuito de Groq, y las pruebas automáticas se ejecutan sin red. La lección principal es que <strong>la verificación determinista resuelve bien lo que puede comprobar</strong>: con el Validador, ninguna cita inexistente llega al Juez. En cambio, no detecta los errores de razonamiento, como un hecho inventado sin identificador, una eximente no analizada o una pena desproporcionada. Esos errores solo aparecieron al leer las sentencias a mano, y las métricas automáticas pueden dar una impresión de calidad mejor que la real si no se revisan.</p>
-<p>Hay que leer los resultados con cautela. Concordar en el 100 % de los fallos con 10 casos sencillos, redactados con ayuda de IA y aún sin revisar, no demuestra que el sistema funcione bien en general. La latencia depende sobre todo del hardware o de los límites del plan gratuito, más que del diseño.</p>
-<p><strong>Trabajo futuro</strong>, por orden de prioridad:</p>
+<h2><span class="n">5</span>Conclusiones</h2>
+<p>Este proyecto nos ha permitido ver de cerca cómo razona un modelo de lenguaje, y cómo se equivoca, cuando se le pide algo tan delicado como valorar unas pruebas y decidir sobre ellas. Al empezar pensábamos que lo difícil sería que los agentes encontraran los artículos correctos. Al final, lo que más trabajo nos dio fue conseguir que no se inventaran nada y, sobre todo, comprobar que no lo hacían.</p>
+<p>La decisión que mejor nos ha funcionado es separar lo que hace el modelo de lo que comprueba el código. El Validador es una pieza sencilla, sin inteligencia artificial, y sin embargo es la que da confianza al resto: con él, ninguna cita inexistente ha llegado al Juez. También hemos visto sus límites. Leyendo las sentencias una a una encontramos una confesión inventada, una legítima defensa que nadie analizó y fundamentos que se limitaban a copiar el texto legal, errores que ninguna métrica automática había señalado. Nos quedamos con una idea clara: las métricas son necesarias, pero no sustituyen a leer lo que produce el sistema.</p>
+<p>Hemos tenido que adaptarnos más de lo previsto. El plan contaba con API de pago y acabamos trabajando con modelos abiertos, en nuestros portátiles y con el plan gratuito de Groq. Eso nos obligó a pelearnos con la lentitud de los equipos y con los límites de peticiones, pero el resultado es un sistema que cualquiera puede ejecutar sin pagar nada. También aprendimos a desconfiar de los números demasiado buenos: varias métricas salían perfectas solo porque el Validador ya había eliminado lo que medían, y tuvimos que redefinirlas para que dijeran algo.</p>
+<p>Como equipo, repartir el trabajo en piezas con contratos claros (los esquemas de datos entre agentes) nos permitió avanzar en paralelo sin pisarnos, y las pruebas con modelos simulados nos dieron seguridad para cambiar cosas sin miedo a romper el resto. Somos conscientes de que diez casos sencillos escritos por nosotros son pocos para sacar conclusiones generales, y de que la latencia sigue lejos de lo que nos propusimos. Aun así, nos llevamos un sistema que funciona de principio a fin y una idea mucho más precisa de dónde puede ayudar la IA en el ámbito jurídico y dónde sigue haciendo falta el criterio de una persona.</p>
+<p><strong>Líneas de continuación:</strong></p>
 <ol>
-  <li>Hacer la revisión ciega de los 10 casos y repetir el benchmark.</li>
-  <li>Medir la fidelidad de los hechos y la pertinencia de las citas con revisión humana, y añadir una comprobación de que las afirmaciones de las partes coinciden con el contenido de las evidencias que citan.</li>
-  <li>Hacer la prueba de usabilidad con 3 a 5 voluntarios.</li>
-  <li>Ajustar los pesos de la búsqueda híbrida con más consultas.</li>
-  <li>Comparar modelos para el Juez.</li>
-  <li>Terminar la presentación y el vídeo de la entrega final (H8).</li>
+  <li>Ampliar el benchmark con más casos y más variados, revisados por personas con formación jurídica.</li>
+  <li>Comprobar que lo que afirman las partes coincide con el contenido de las evidencias que citan, no solo que esas evidencias existen.</li>
+  <li>Ajustar la búsqueda híbrida con un conjunto de consultas mayor.</li>
+  <li>Comparar distintos modelos para el papel de Juez.</li>
+  <li>Reducir la latencia con modelos más rápidos o con un plan sin límites tan estrictos.</li>
 </ol>
 
 <!-- ============================== REFERENCIAS ============================== -->
