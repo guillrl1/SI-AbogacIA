@@ -146,3 +146,26 @@ python -m scripts.evaluar_benchmark --cita-articulo     --etiqueta con-cita-arti
 El informe guarda `verificar_cita_articulo` en los metadatos de cada ejecución, así que las dos se
 distinguen después. Para dejarlo encendido en la interfaz y en el pipeline, `VERIFICAR_CITA_ARTICULO=1`
 en el `.env`.
+
+## Motor de traducción (13-12)
+
+La traducción de la sentencia tiene dos motores, con el mismo contrato: entra una lista de textos y
+sale la misma lista en inglés, o nada (y entonces el texto se queda en español).
+
+```bash
+# Modelo local con Ollama (por defecto, no hace falta tocar nada)
+TRADUCCION_MOTOR=ollama
+
+# DeepL: la clave va en .env, que no se versiona. Las gratuitas acaban en «:fx»
+# y el código elige solo el servidor api-free.deepl.com.
+TRADUCCION_MOTOR=deepl
+DEEPL_API_KEY=...
+```
+
+Con DeepL, los identificadores (`E1`, `art_234`), las cifras, las fechas y los importes se envuelven en
+una etiqueta `<noxlate>` y se mandan con `tag_handling=xml` e `ignore_tags`, de modo que el servicio no
+puede tocarlos. No es que se confíe en que los respete: se le impide. La comprobación `conserva_ids`
+sigue como red de seguridad para el motor local.
+
+Si falta la clave, si DeepL no responde o si agota la cuota (456), el lote devuelve `None` y esos textos
+se muestran en español, igual que ya ocurría con el modelo local.

@@ -19,6 +19,8 @@ import json
 import logging
 import os
 import re
+
+import requests
 from dataclasses import dataclass, field
 from typing import Optional
 
@@ -69,6 +71,27 @@ _ID_ARTICULO = re.compile(r"\bart_\d{1,3}(?:_[a-z]+)?\b")
 _NUMERO = re.compile(r"\d+")
 
 
+_ETIQUETA = "noxlate"
+_RE_PROTEGIDO = re.compile(
+    rf"{_ID_EVIDENCIA.pattern}|{_ID_ARTICULO.pattern}|\d+(?:[.,]\d+)*(?:\s?[%€])?"
+)
+
+
+def proteger(texto: str) -> str:
+    """Envuelve IDs, cifras e importes en una etiqueta que DeepL no traduce (tag_handling=xml).
+
+    Es la diferencia con un modelo generativo: aquí no se confía en que respete los
+    identificadores, se le impide tocarlos.
+    """
+    escapado = texto.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+    return _RE_PROTEGIDO.sub(lambda m: f"<{_ETIQUETA}>{m.group(0)}</{_ETIQUETA}>", escapado)
+
+
+def desproteger(texto: str) -> str:
+    sin_etiquetas = texto.replace(f"<{_ETIQUETA}>", "").replace(f"</{_ETIQUETA}>", "")
+    return sin_etiquetas.replace("&lt;", "<").replace("&gt;", ">").replace("&amp;", "&")
+
+
 @dataclass
 class ResultadoTraduccion:
     sentencia: SentenciaJudicial          # la traducida (o la original si no se tradujo nada)
@@ -83,6 +106,21 @@ class ResultadoTraduccion:
 
 def modelo_traduccion() -> str:
     return os.getenv("TRADUCCION_MODELO", "").strip() or MODELO_POR_DEFECTO
+
+
+def motor_traduccion() -> str:
+    """Motor de traducción: "ollama" (modelo local, por defecto) o "deepl"."""
+    return os.getenv("TRADUCCION_MOTOR", "ollama").strip().lower() or "ollama"
+
+
+def deepl_api_key() -> str:
+    return os.getenv("DEEPL_API_KEY", "").strip()
+
+
+def deepl_url() -> str:
+    """Las claves gratuitas acaban en «:fx» y usan otro servidor."""
+    base = "https://api-free.deepl.com" if deepl_api_key().endswith(":fx") else "https://api.deepl.com"
+    return os.getenv("DEEPL_URL", base).rstrip("/") + "/v2/translate"
 
 
 def traduccion_activa() -> bool:
@@ -157,6 +195,54 @@ def _pedir_lote(backend: OllamaBackend, modelo: str, textos: list[str]) -> Optio
     return None
 
 
+def _pedir(backend: OllamaBackend, modelo: str, textos: list[str]) -> Optional[list[str]]:
+    """Traduce un lote con el motor configurado. Único punto que habla con el exterior."""
+    if motor_traduccion() == "deepl":
+        return _pedir_lote_deepl(textos)
+    return _pedir_lote(backend, modelo, textos)
+
+
+def _pedir_lote_deepl(textos: list[str], enviar=None) -> Optional[list[str]]:
+    """Traducciones del lote con DeepL, o None si la respuesta no sirve. ``enviar`` se inyecta en los tests."""
+    clave = deepl_api_key()
+    if not clave:
+        log.warning("Traducción: falta DEEPL_API_KEY en el entorno.")
+        return None
+    datos = {
+        "text": [proteger(t) for t in textos],
+        "source_lang": "ES",
+        "target_lang": "EN-GB",
+        "tag_handling": "xml",
+        "ignore_tags": [_ETIQUETA],
+        "preserve_formatting": True,
+    }
+    enviar = enviar or _enviar_deepl
+    try:
+        respuesta = enviar(deepl_url(), clave, datos)
+    except Exception as e:  # red, tiempo de espera, 456 (cuota agotada)...
+        log.warning("Traducción: DeepL no respondió (%s).", e)
+        return None
+    traducciones = (respuesta or {}).get("translations")
+    if not isinstance(traducciones, list) or len(traducciones) != len(textos):
+        log.warning("Traducción: DeepL devolvió %s elementos, se esperaban %s.",
+                    len(traducciones) if isinstance(traducciones, list) else "?", len(textos))
+        return None
+    salida = [desproteger(str(t.get("text", ""))).strip() for t in traducciones]
+    return salida if all(salida) else None
+
+
+def _enviar_deepl(url: str, clave: str, datos: dict) -> dict:
+    r = requests.post(url, headers={"Authorization": f"DeepL-Auth-Key {clave}"}, json=datos,
+                      timeout=config.LLM_TIMEOUT)
+    r.raise_for_status()
+    return r.json()
+
+
+def etiqueta_motor(modelo: Optional[str] = None) -> str:
+    """Lo que se enseña al usuario como origen de la traducción."""
+    return "DeepL" if motor_traduccion() == "deepl" else (modelo or modelo_traduccion())
+
+
 def _codigo_error(e: LLMError) -> str:
     msg = str(e)
     if "no está instalado" in msg:
@@ -207,7 +293,7 @@ def traducir_sentencia(
     traducidos: list[Optional[str]] = [None] * len(textos)
     try:
         for lote in _lotes(textos):
-            salida = _pedir_lote(backend, modelo, [textos[i] for i in lote])
+            salida = _pedir(backend, modelo, [textos[i] for i in lote])
             if salida is None:
                 res.codigo = res.codigo or "formato"
                 res.avisos.append(
@@ -291,7 +377,7 @@ def _traducir_lista(backend: OllamaBackend, modelo: str, textos: list[str]):
     codigo = ""
     try:
         for lote in _lotes(textos):
-            salida = _pedir_lote(backend, modelo, [textos[i] for i in lote])
+            salida = _pedir(backend, modelo, [textos[i] for i in lote])
             if salida is None:
                 codigo = codigo or "formato"
                 avisos.append(f"El modelo '{modelo}' no devolvió una traducción válida para {len(lote)} texto(s): se muestran en español.")

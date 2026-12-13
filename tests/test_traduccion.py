@@ -220,3 +220,91 @@ def test_traducir_estado_traduce_tambien_el_intento_fallido(monkeypatch):
     assert h[0].errores == historial_por_rol(estado)["FISCAL"][0].errores  # los errores (IDs) no se tocan
     assert not h[1].escrito.pretension.startswith("EN: ")  # el válido se muestra con el escrito final traducido
     assert estado["validaciones"][0].escrito.pretension == demo.ESCRITO_FISCAL_CON_ERROR.pretension  # original intacto
+
+
+# --- Motor DeepL (13-12) --------------------------------------------------------------------
+# La diferencia con un modelo generativo: los IDs y las cifras no se le confían, se le impiden
+# tocar con el modo XML (tag_handling=xml + ignore_tags).
+
+
+def test_proteger_envuelve_ids_cifras_e_importes_y_la_vuelta_es_exacta():
+    from abogacia.traduccion import desproteger, proteger
+
+    t = "El acusado tomó el móvil (E1, E4) valorado en 450 € el 14/03/2026, art_234."
+    p = proteger(t)
+    assert "<noxlate>E1</noxlate>" in p and "<noxlate>art_234</noxlate>" in p and "<noxlate>450 €</noxlate>" in p
+    assert desproteger(p) == t
+
+
+def test_proteger_escapa_los_caracteres_que_romperian_el_xml():
+    from abogacia.traduccion import desproteger, proteger
+
+    t = "Daños < 400 € y perjuicios & costas"
+    assert "&lt;" in proteger(t) and "&amp;" in proteger(t)
+    assert desproteger(proteger(t)) == t
+
+
+def test_deepl_traduce_el_lote_y_devuelve_el_texto_sin_etiquetas(monkeypatch):
+    from abogacia import traduccion
+
+    monkeypatch.setenv("DEEPL_API_KEY", "clave-de-prueba:fx")
+    enviado = {}
+
+    def enviar(url, clave, datos):
+        enviado.update(url=url, clave=clave, datos=datos)
+        return {"translations": [{"text": "The defendant took the phone (<noxlate>E1</noxlate>)."}]}
+
+    salida = traduccion._pedir_lote_deepl(["El acusado tomó el móvil (E1)."], enviar=enviar)
+    assert salida == ["The defendant took the phone (E1)."]
+    assert enviado["url"].startswith("https://api-free.deepl.com")  # la clave acaba en :fx
+    assert enviado["datos"]["tag_handling"] == "xml"
+    assert enviado["datos"]["ignore_tags"] == ["noxlate"]
+
+
+def test_deepl_sin_clave_no_llama_y_devuelve_none(monkeypatch):
+    from abogacia import traduccion
+
+    monkeypatch.delenv("DEEPL_API_KEY", raising=False)
+
+    def enviar(*a, **k):  # pragma: no cover - no debe llamarse
+        raise AssertionError("no debería llamar a DeepL sin clave")
+
+    assert traduccion._pedir_lote_deepl(["texto"], enviar=enviar) is None
+
+
+def test_deepl_caido_devuelve_none_y_el_texto_se_queda_en_espanol(monkeypatch):
+    from abogacia import traduccion
+
+    monkeypatch.setenv("DEEPL_API_KEY", "clave:fx")
+
+    def enviar(*a, **k):
+        raise RuntimeError("456 Quota exceeded")
+
+    assert traduccion._pedir_lote_deepl(["texto"], enviar=enviar) is None
+
+
+def test_deepl_con_numero_de_traducciones_distinto_se_descarta(monkeypatch):
+    from abogacia import traduccion
+
+    monkeypatch.setenv("DEEPL_API_KEY", "clave:fx")
+    enviar = lambda *a, **k: {"translations": [{"text": "one"}]}
+    assert traduccion._pedir_lote_deepl(["uno", "dos"], enviar=enviar) is None
+
+
+def test_la_clave_de_pago_usa_el_otro_servidor(monkeypatch):
+    from abogacia import traduccion
+
+    monkeypatch.setenv("DEEPL_API_KEY", "clave-de-pago")
+    assert traduccion.deepl_url().startswith("https://api.deepl.com")
+    monkeypatch.setenv("DEEPL_API_KEY", "clave-gratis:fx")
+    assert traduccion.deepl_url().startswith("https://api-free.deepl.com")
+
+
+def test_el_motor_por_defecto_sigue_siendo_el_local(monkeypatch):
+    from abogacia import traduccion
+
+    monkeypatch.delenv("TRADUCCION_MOTOR", raising=False)
+    assert traduccion.motor_traduccion() == "ollama"
+    assert traduccion.etiqueta_motor("gemma3:4b") == "gemma3:4b"
+    monkeypatch.setenv("TRADUCCION_MOTOR", "deepl")
+    assert traduccion.etiqueta_motor("gemma3:4b") == "DeepL"
