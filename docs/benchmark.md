@@ -58,6 +58,20 @@ que hacer los miembros del equipo (el esquema exige dos revisiones coincidentes 
 a `APROBADO`). Hay que leer con atención los casos de duda (BM-06 a BM-08) y el BM-07 en particular, que es el más discutible
 entre «duda razonable» y apropiación de cosa perdida.
 
+## Casos de demostración (fuera del benchmark)
+
+`benchmark/casos_demo/` guarda casos que **no** forman parte del benchmark: los diez de `benchmark/casos/` y su
+composición por categorías no se pueden alterar. Validan contra el mismo esquema (`CasoBenchmark`), pero
+`cargar_casos()` y `scripts.validar_benchmark` no los leen.
+
+* `casos_demo/DEMO-02.json` (id `BM-11`): incendio con peligro para la vida (art. 351 CP) en grado de tentativa.
+  Caso largo (9 folios, 12 evidencias) pensado para la demostración en clase: obliga a tocar la parte general
+  (arts. 15, 16, 21, 22, 62, 66) y tiene pruebas que admiten lectura en los dos sentidos. Está en `BORRADOR` y sin
+  `revisiones`, igual que los demás.
+* Para ejecutarlo varias veces y quedarse con la mejor ejecución *para enseñarla*:
+  `python -m scripts.simular_demo` (o `simular_demo.bat` en Windows). Ver la explicación de la puntuación en el
+  propio script y en el `resumen.md` que genera.
+
 ## Revisión cruzada "a ciegas"
 
 1. El autor redacta el caso (`estado: BORRADOR`).

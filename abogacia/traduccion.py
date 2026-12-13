@@ -19,6 +19,8 @@ import json
 import logging
 import os
 import re
+
+import requests
 from dataclasses import dataclass, field
 from typing import Optional
 
@@ -83,6 +85,21 @@ class ResultadoTraduccion:
 
 def modelo_traduccion() -> str:
     return os.getenv("TRADUCCION_MODELO", "").strip() or MODELO_POR_DEFECTO
+
+
+def motor_traduccion() -> str:
+    """Motor de traducción: "ollama" (modelo local, por defecto) o "deepl"."""
+    return os.getenv("TRADUCCION_MOTOR", "ollama").strip().lower() or "ollama"
+
+
+def deepl_api_key() -> str:
+    return os.getenv("DEEPL_API_KEY", "").strip()
+
+
+def deepl_url() -> str:
+    """Las claves gratuitas acaban en «:fx» y usan otro servidor."""
+    base = "https://api-free.deepl.com" if deepl_api_key().endswith(":fx") else "https://api.deepl.com"
+    return os.getenv("DEEPL_URL", base).rstrip("/") + "/v2/translate"
 
 
 def traduccion_activa() -> bool:
@@ -157,6 +174,52 @@ def _pedir_lote(backend: OllamaBackend, modelo: str, textos: list[str]) -> Optio
     return None
 
 
+def _pedir(backend: OllamaBackend, modelo: str, textos: list[str]) -> Optional[list[str]]:
+    """Traduce un lote con el motor configurado. Único punto que habla con el exterior."""
+    if motor_traduccion() == "deepl":
+        return _pedir_lote_deepl(textos)
+    return _pedir_lote(backend, modelo, textos)
+
+
+def _pedir_lote_deepl(textos: list[str], enviar=None) -> Optional[list[str]]:
+    """Traducciones del lote con DeepL, o None si la respuesta no sirve. ``enviar`` se inyecta en los tests."""
+    clave = deepl_api_key()
+    if not clave:
+        log.warning("Traducción: falta DEEPL_API_KEY en el entorno.")
+        return None
+    datos = {
+        "text": list(textos),
+        "source_lang": "ES",
+        "target_lang": "EN-GB",
+        "preserve_formatting": True,
+    }
+    enviar = enviar or _enviar_deepl
+    try:
+        respuesta = enviar(deepl_url(), clave, datos)
+    except Exception as e:  # red, tiempo de espera, 456 (cuota agotada)...
+        log.warning("Traducción: DeepL no respondió (%s).", e)
+        return None
+    traducciones = (respuesta or {}).get("translations")
+    if not isinstance(traducciones, list) or len(traducciones) != len(textos):
+        log.warning("Traducción: DeepL devolvió %s elementos, se esperaban %s.",
+                    len(traducciones) if isinstance(traducciones, list) else "?", len(textos))
+        return None
+    salida = [str(t.get("text", "")).strip() for t in traducciones]
+    return salida if all(salida) else None
+
+
+def _enviar_deepl(url: str, clave: str, datos: dict) -> dict:
+    r = requests.post(url, headers={"Authorization": f"DeepL-Auth-Key {clave}"}, json=datos,
+                      timeout=config.LLM_TIMEOUT)
+    r.raise_for_status()
+    return r.json()
+
+
+def etiqueta_motor(modelo: Optional[str] = None) -> str:
+    """Lo que se enseña al usuario como origen de la traducción."""
+    return "DeepL" if motor_traduccion() == "deepl" else (modelo or modelo_traduccion())
+
+
 def _codigo_error(e: LLMError) -> str:
     msg = str(e)
     if "no está instalado" in msg:
@@ -207,7 +270,7 @@ def traducir_sentencia(
     traducidos: list[Optional[str]] = [None] * len(textos)
     try:
         for lote in _lotes(textos):
-            salida = _pedir_lote(backend, modelo, [textos[i] for i in lote])
+            salida = _pedir(backend, modelo, [textos[i] for i in lote])
             if salida is None:
                 res.codigo = res.codigo or "formato"
                 res.avisos.append(
@@ -222,17 +285,18 @@ def traducir_sentencia(
         res.textos_conservados = list(textos)
         return res
 
-    # 3) Validar IDs y números: un texto que pierde alguno se queda en español.
+    # 3) Avisar si algún ID o cifra ha cambiado. Se avisa, no se descarta: en inglés no se
+    #    enseña español, aunque la traducción de una referencia no sea exacta.
     finales: list[str] = []
     perdieron_id = False
     for original, tr in zip(textos, traducidos):
-        if tr is not None and conserva_ids(original, tr):
-            finales.append(tr)
-            res.textos_traducidos += 1
-        else:
+        if tr is None:
             finales.append(original)
             res.textos_conservados.append(original)
-            perdieron_id = perdieron_id or tr is not None
+            continue
+        finales.append(tr)
+        res.textos_traducidos += 1
+        perdieron_id = perdieron_id or not conserva_ids(original, tr)
     if perdieron_id:
         res.codigo = res.codigo or "ids"
         res.avisos.append("Algunos textos se dejaron en español porque la traducción perdía un identificador o un número.")
@@ -291,7 +355,7 @@ def _traducir_lista(backend: OllamaBackend, modelo: str, textos: list[str]):
     codigo = ""
     try:
         for lote in _lotes(textos):
-            salida = _pedir_lote(backend, modelo, [textos[i] for i in lote])
+            salida = _pedir(backend, modelo, [textos[i] for i in lote])
             if salida is None:
                 codigo = codigo or "formato"
                 avisos.append(f"El modelo '{modelo}' no devolvió una traducción válida para {len(lote)} texto(s): se muestran en español.")
@@ -305,17 +369,51 @@ def _traducir_lista(backend: OllamaBackend, modelo: str, textos: list[str]):
     n = 0
     perdieron_id = False
     for original, tr in zip(textos, traducidos):
-        if tr is not None and conserva_ids(original, tr):
-            finales.append(tr)
-            n += 1
-        else:
+        if tr is None:  # solo se deja en español lo que no se ha podido traducir
             finales.append(original)
             conservados.append(original)
-            perdieron_id = perdieron_id or tr is not None
+            continue
+        finales.append(tr)
+        n += 1
+        perdieron_id = perdieron_id or not conserva_ids(original, tr)
     if perdieron_id:
         codigo = codigo or "ids"
-        avisos.append("Algunos textos se dejaron en español porque la traducción perdía un identificador o un número.")
+        avisos.append("En algún texto la traducción ha cambiado un identificador o una cifra.")
     return finales, n, conservados, avisos, codigo
+
+
+@dataclass
+class ResultadoTextos:
+    """Lo que hay que mostrar para cada texto original. No modifica nada del dominio."""
+
+    mapa: dict          # original -> lo que se pinta (traducido, o el propio original si no se pudo)
+    traducidos: int = 0
+    avisos: list = field(default_factory=list)
+    codigo: str = ""
+
+    def __call__(self, texto):
+        """``t(texto)`` devuelve lo que se muestra; si no se conoce, el original."""
+        return self.mapa.get(texto, texto) if texto else texto
+
+
+def traducir_textos(
+    textos, modelo: Optional[str] = None, backend: Optional[OllamaBackend] = None
+) -> ResultadoTextos:
+    """Traduce textos sueltos **para mostrarlos**: capa de presentación, no toca el estado del juicio.
+
+    Devuelve un mapa original -> texto a pintar. Los repetidos se mandan una sola vez y los que
+    pierden un identificador o una cifra se quedan en español, como en el resto del módulo.
+    """
+    unicos = list(dict.fromkeys(t for t in textos if t and t.strip()))
+    if not unicos:
+        return ResultadoTextos(mapa={})
+    if not traduccion_activa():
+        return ResultadoTextos(mapa={t: t for t in unicos}, codigo="desactivada",
+                               avisos=["La traducción está desactivada (TRADUCCION_ACTIVA=0)."])
+    modelo = modelo or modelo_traduccion()
+    backend = backend or OllamaBackend(url=config.OLLAMA_URL)
+    finales, n, _conservados, avisos, codigo = _traducir_lista(backend, modelo, unicos)
+    return ResultadoTextos(mapa=dict(zip(unicos, finales)), traducidos=n, avisos=avisos, codigo=codigo)
 
 
 def traducir_estado(estado: dict, modelo: Optional[str] = None, backend: Optional[OllamaBackend] = None) -> ResultadoTraduccionEstado:

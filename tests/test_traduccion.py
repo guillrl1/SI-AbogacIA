@@ -58,7 +58,8 @@ def test_traduce_y_conserva_ids_fallo_y_citas(monkeypatch):
     assert s.hechos_probados[0].descripcion.startswith("El acusado")  # la original no se toca
 
 
-def test_un_texto_que_pierde_un_id_se_queda_en_espanol(monkeypatch):
+def test_un_texto_que_pierde_un_id_avisa_pero_se_muestra_igual(monkeypatch):
+    """Se avisa, no se descarta: dejarlo en español sería enseñar español en la pantalla inglesa."""
     def responder(payload):
         return json.dumps({"traducciones": [x.replace("E1, E2", "the evidence") if "E1" in x else f"EN: {x}"
                                             for x in textos_de(payload)]})
@@ -68,9 +69,10 @@ def test_un_texto_que_pierde_un_id_se_queda_en_espanol(monkeypatch):
         monkeypatch.setattr(config, "OLLAMA_URL", srv.url)
         r = traducir_sentencia(s)
     assert r.traducida and r.codigo == "ids" and r.avisos
-    assert r.sentencia.hechos_probados[0].descripcion == s.hechos_probados[0].descripcion
+    assert r.sentencia.hechos_probados[0].descripcion != s.hechos_probados[0].descripcion
+    assert "the evidence" in r.sentencia.hechos_probados[0].descripcion
     assert r.sentencia.fundamentos_de_derecho[0].texto.startswith("EN: ")
-    assert s.hechos_probados[0].descripcion in r.textos_conservados
+    assert s.hechos_probados[0].descripcion not in r.textos_conservados
 
 
 def test_conserva_ids_detecta_ids_y_numeros():
@@ -220,3 +222,166 @@ def test_traducir_estado_traduce_tambien_el_intento_fallido(monkeypatch):
     assert h[0].errores == historial_por_rol(estado)["FISCAL"][0].errores  # los errores (IDs) no se tocan
     assert not h[1].escrito.pretension.startswith("EN: ")  # el válido se muestra con el escrito final traducido
     assert estado["validaciones"][0].escrito.pretension == demo.ESCRITO_FISCAL_CON_ERROR.pretension  # original intacto
+
+
+# --- Motor DeepL (13-12) --------------------------------------------------------------------
+# Nada se protege: en inglés no se enseña ni una palabra en español, aunque la traducción de una
+# referencia como «Folio 2» no sea exacta.
+
+
+def test_deepl_manda_el_texto_tal_cual_sin_modo_xml(monkeypatch):
+    from abogacia import traduccion
+
+    monkeypatch.setenv("DEEPL_API_KEY", "clave-de-prueba:fx")
+    enviado = {}
+
+    def enviar(url, clave, datos):
+        enviado.update(url=url, clave=clave, datos=datos)
+        return {"translations": [{"text": "The defendant took the phone (E1)."}]}
+
+    salida = traduccion._pedir_lote_deepl(["El acusado tomó el móvil (E1)."], enviar=enviar)
+    assert salida == ["The defendant took the phone (E1)."]
+    assert enviado["url"].startswith("https://api-free.deepl.com")  # la clave acaba en :fx
+    assert enviado["datos"]["text"] == ["El acusado tomó el móvil (E1)."]  # sin etiquetas ni escapes
+    assert "tag_handling" not in enviado["datos"] and "ignore_tags" not in enviado["datos"]
+
+
+def test_deepl_sin_clave_no_llama_y_devuelve_none(monkeypatch):
+    from abogacia import traduccion
+
+    monkeypatch.delenv("DEEPL_API_KEY", raising=False)
+
+    def enviar(*a, **k):  # pragma: no cover - no debe llamarse
+        raise AssertionError("no debería llamar a DeepL sin clave")
+
+    assert traduccion._pedir_lote_deepl(["texto"], enviar=enviar) is None
+
+
+def test_deepl_caido_devuelve_none_y_el_texto_se_queda_en_espanol(monkeypatch):
+    from abogacia import traduccion
+
+    monkeypatch.setenv("DEEPL_API_KEY", "clave:fx")
+
+    def enviar(*a, **k):
+        raise RuntimeError("456 Quota exceeded")
+
+    assert traduccion._pedir_lote_deepl(["texto"], enviar=enviar) is None
+
+
+def test_deepl_con_numero_de_traducciones_distinto_se_descarta(monkeypatch):
+    from abogacia import traduccion
+
+    monkeypatch.setenv("DEEPL_API_KEY", "clave:fx")
+    enviar = lambda *a, **k: {"translations": [{"text": "one"}]}
+    assert traduccion._pedir_lote_deepl(["uno", "dos"], enviar=enviar) is None
+
+
+def test_la_clave_de_pago_usa_el_otro_servidor(monkeypatch):
+    from abogacia import traduccion
+
+    monkeypatch.setenv("DEEPL_API_KEY", "clave-de-pago")
+    assert traduccion.deepl_url().startswith("https://api.deepl.com")
+    monkeypatch.setenv("DEEPL_API_KEY", "clave-gratis:fx")
+    assert traduccion.deepl_url().startswith("https://api-free.deepl.com")
+
+
+def test_el_motor_por_defecto_sigue_siendo_el_local(monkeypatch):
+    from abogacia import traduccion
+
+    monkeypatch.delenv("TRADUCCION_MOTOR", raising=False)
+    assert traduccion.motor_traduccion() == "ollama"
+    assert traduccion.etiqueta_motor("gemma3:4b") == "gemma3:4b"
+    monkeypatch.setenv("TRADUCCION_MOTOR", "deepl")
+    assert traduccion.etiqueta_motor("gemma3:4b") == "DeepL"
+
+
+# --- traducir_textos: la capa de presentación (13-12) ---------------------------------------
+# Traduce textos sueltos justo antes de pintarlos. El estado del juicio no se toca nunca.
+
+
+def _motor_falso(monkeypatch, respuesta):
+    """Sustituye el único punto de salida del módulo; devuelve la lista de lotes que recibió."""
+    from abogacia import traduccion
+
+    lotes = []
+
+    def _pedir(backend, modelo, textos):
+        lotes.append(list(textos))
+        return respuesta(textos)
+
+    monkeypatch.setattr(traduccion, "_pedir", _pedir)
+    return lotes
+
+
+def test_traducir_textos_devuelve_un_mapa_y_se_usa_como_funcion(monkeypatch):
+    from abogacia.traduccion import traducir_textos
+
+    _motor_falso(monkeypatch, lambda ts: [f"EN:{t}" for t in ts])
+    t = traducir_textos(["Hechos probados", "Fundamentos"])
+    assert t("Hechos probados") == "EN:Hechos probados"
+    assert t.traducidos == 2
+
+
+def test_un_texto_repetido_se_manda_una_sola_vez(monkeypatch):
+    from abogacia.traduccion import traducir_textos
+
+    lotes = _motor_falso(monkeypatch, lambda ts: [f"EN:{t}" for t in ts])
+    traducir_textos(["hurto", "hurto", "robo", "hurto"])
+    assert sorted(lotes[0]) == ["hurto", "robo"]
+
+
+def test_lo_que_no_se_conoce_se_devuelve_tal_cual(monkeypatch):
+    from abogacia.traduccion import traducir_textos
+
+    _motor_falso(monkeypatch, lambda ts: [f"EN:{t}" for t in ts])
+    t = traducir_textos(["uno"])
+    assert t("algo que nadie tradujo") == "algo que nadie tradujo"
+    assert t("") == "" and t(None) is None
+
+
+def test_una_traduccion_que_pierde_un_id_se_muestra_con_aviso(monkeypatch):
+    from abogacia.traduccion import traducir_textos
+
+    _motor_falso(monkeypatch, lambda ts: ["The defendant took the phone."])  # se come el E1
+    original = "El acusado tomó el móvil (E1)."
+    t = traducir_textos([original])
+    assert t(original) == "The defendant took the phone."
+    assert t.codigo == "ids"  # se avisa de que la cita ha perdido el identificador
+
+
+def test_si_el_motor_falla_se_muestra_todo_en_espanol(monkeypatch):
+    from abogacia.traduccion import traducir_textos
+
+    _motor_falso(monkeypatch, lambda ts: None)
+    t = traducir_textos(["Hechos probados"])
+    assert t("Hechos probados") == "Hechos probados"
+    assert t.traducidos == 0 and t.avisos
+
+
+def test_con_la_traduccion_desactivada_no_se_llama_al_motor(monkeypatch):
+    from abogacia import traduccion
+
+    monkeypatch.setenv("TRADUCCION_ACTIVA", "0")
+
+    def _no(*a, **k):  # pragma: no cover
+        raise AssertionError("no debería llamarse")
+
+    monkeypatch.setattr(traduccion, "_pedir", _no)
+    t = traduccion.traducir_textos(["Hechos probados"])
+    assert t("Hechos probados") == "Hechos probados" and t.codigo == "desactivada"
+
+
+def test_el_folio_tambien_se_manda_a_traducir(monkeypatch):
+    """«Folio» es español: en la interfaz en inglés no se deja, aunque DeepL lo traduzca a su aire."""
+    from abogacia import traduccion
+
+    monkeypatch.setenv("DEEPL_API_KEY", "clave-de-prueba:fx")
+    enviado = {}
+
+    def enviar(url, clave, datos):
+        enviado.update(datos=datos)
+        return {"translations": [{"text": "Page 4. The folio 4 recording does not identify the face."}]}
+
+    t = "Folio 4. La grabación del folio 4 no identifica el rostro."
+    assert traduccion._pedir_lote_deepl([t], enviar=enviar) is not None
+    assert enviado["datos"]["text"] == [t]
