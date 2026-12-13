@@ -61,7 +61,12 @@ AGENTES_DEMO = Agentes(perito=perito, fiscal=fiscal, defensor=defensor, juez=jue
 # ---------------------------------------------------------------------------
 
 
-def crear_validador(existe_articulo: VerificadorArticulos, max_reintentos: int = MAX_REINTENTOS, depurar: bool = True):
+def crear_validador(
+    existe_articulo: VerificadorArticulos,
+    max_reintentos: int = MAX_REINTENTOS,
+    depurar: bool = True,
+    texto_articulo=None,
+):
     """``depurar=False`` registra los errores pero no devuelve ni descarta nada (modo ablación)."""
 
     def validador(estado: EstadoJuicio) -> dict:
@@ -79,7 +84,7 @@ def crear_validador(existe_articulo: VerificadorArticulos, max_reintentos: int =
             if not pendientes.get(rol):
                 continue
             escrito = estado[clave]
-            errores = validar_escrito(escrito, informe, existe_articulo)
+            errores = validar_escrito(escrito, informe, existe_articulo, texto_articulo)
             hechos = reintentos.get(rol, 0)
             resultado = ResultadoValidacion(rol=rol, intento=hechos + 1, errores=errores, escrito=escrito)
             actualizacion["pendiente_validacion"][rol] = False

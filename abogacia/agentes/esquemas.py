@@ -83,6 +83,10 @@ class ArgumentoLLM(ModeloLLM):
     evidencias: list[str] = Field(default_factory=list, description="IDs de la matriz que respaldan el argumento: E1, E2...")
     articulos: list[str] = Field(default_factory=list, description="IDs de artículos del Código Penal: art_234, art_31_bis...")
     replica: bool = Field(default=False, description="true solo si es un argumento de réplica (al corregir, se mantiene).")
+    cita_articulo: Optional[str] = Field(
+        default=None,
+        description="Fragmento copiado LITERALMENTE del artículo citado que sostiene el argumento; null si no se pide.",
+    )
 
 
 class EscritoLLM(ModeloLLM):
@@ -109,6 +113,7 @@ def _a_argumento(a: ArgumentoLLM, es_replica: bool = False) -> Argumento:
         evidencias=normalizar_evidencias(a.evidencias),
         articulos=normalizar_articulos(a.articulos),
         es_replica=es_replica or a.replica,
+        cita_articulo=(a.cita_articulo or "").strip().strip('«»"\' ') or None,
     )
 
 

@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import re
 import unicodedata
+from typing import Iterable
 from dataclasses import dataclass, field
 
 from abogacia.ingesta import sanear
@@ -77,6 +78,17 @@ def cita_en_expediente(cita: str, fuente: str, expediente: str) -> bool:
     if not partes or sum(map(len, partes)) < _MIN_CITA:
         return False
     return all(p in clave_base for p in partes)
+
+
+def cita_en_articulo(cita: str, textos: Iterable[str]) -> bool:
+    """La cita (con «...» para saltos) aparece en alguno de los artículos citados.
+
+    Hermana de ``cita_en_expediente``: misma normalización y mismo mínimo de longitud.
+    """
+    partes = [p for p in (_clave(p) for p in _RE_CORTE.split(cita)) if p]
+    if not partes or sum(map(len, partes)) < _MIN_CITA:
+        return False
+    return any(all(p in clave for p in partes) for clave in (_clave(t) for t in textos))
 
 
 # --- cifras --------------------------------------------------------------------------------

@@ -130,6 +130,7 @@ TEXTOS: dict[str, dict[str, str]] = {
         "val.fallo_item": "{ref} ({tipo}, argumento {n})",
         "error.EVIDENCIA_INEXISTENTE": "evidencia inexistente",
         "error.ARTICULO_INEXISTENTE": "artículo inexistente o derogado",
+        "error.CITA_ARTICULO_NO_VERIFICADA": "cita del artículo no verificada",
         "error.ARGUMENTO_SIN_CITAS": "argumento sin citas",
         # --- sentencia
         "sent.titulo": "Propuesta de sentencia",
@@ -330,6 +331,7 @@ TEXTOS: dict[str, dict[str, str]] = {
         "val.fallo_item": "{ref} ({tipo}, argument {n})",
         "error.EVIDENCIA_INEXISTENTE": "non-existent evidence",
         "error.ARTICULO_INEXISTENTE": "non-existent or repealed article",
+        "error.CITA_ARTICULO_NO_VERIFICADA": "article quotation not verified",
         "error.ARGUMENTO_SIN_CITAS": "argument without citations",
         "sent.titulo": "Proposed judgment",
         "sent.fallo": "Verdict",

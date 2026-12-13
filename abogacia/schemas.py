@@ -100,6 +100,9 @@ class Argumento(Modelo):
         default_factory=list, description="IDs de artículo citados (art_234, art_234_bis...)."
     )
     es_replica: bool = Field(default=False, description="True si el argumento procede de la ronda de réplica.")
+    cita_articulo: Optional[str] = Field(
+        default=None, description="Fragmento copiado literalmente del artículo que sostiene el argumento."
+    )
 
     @field_validator("evidencias")
     @classmethod
@@ -137,7 +140,9 @@ class Escrito(Modelo):
 
 
 class ErrorValidacion(Modelo):
-    tipo: Literal["EVIDENCIA_INEXISTENTE", "ARTICULO_INEXISTENTE", "ARGUMENTO_SIN_CITAS"]
+    tipo: Literal[
+        "EVIDENCIA_INEXISTENTE", "ARTICULO_INEXISTENTE", "ARGUMENTO_SIN_CITAS", "CITA_ARTICULO_NO_VERIFICADA"
+    ]
     referencia: str = Field(description="El ID citado que no existe (o 'sin citas').")
     argumento: int = Field(ge=0, description="Índice del argumento dentro del escrito.")
 

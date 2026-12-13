@@ -286,3 +286,27 @@ filtro `_CLAVES_NO_ESTRICTAS`, que se puso para el 400.
 
 5 tests nuevos en `tests/test_agentes.py`. Cuánto pesaba esto lo dirá `reintentos_formato` por rol en el
 benchmark del 14-12; esa ejecución no lo registraba.
+
+## Cambios del 13-12 (8.ª parte): cita literal del artículo (A6, parcial)
+
+El Validador comprobaba que el artículo existe, no que venga al caso: un argumento con un artículo real
+pero inadecuado pasaba el filtro y la sentencia lo marcaba como verificado. Es la causa directa del
+72,1 % de pertinencia.
+
+Arnés nuevo, el mismo que ya funciona en el Perito, aplicado a las partes: cada argumento trae en
+`cita_articulo` un fragmento copiado literalmente del artículo que invoca, y el Validador comprueba que
+está en su texto. No garantiza la pertinencia, pero obliga a leer el artículo y deja la cita comprobable
+por una persona en dos segundos.
+
+- `verificacion.cita_en_articulo`: hermana de `cita_en_expediente`, misma normalización y mismo mínimo.
+- Error nuevo `CITA_ARTICULO_NO_VERIFICADA`, con su texto de feedback al modelo y sus etiquetas en el PDF
+  y en la interfaz (es/en).
+- `validar_escrito(..., texto_articulo)`: solo comprueba la cita si el artículo existe, para no reportar
+  dos veces el mismo fallo.
+- Regla en el prompt de las partes, solo cuando el flag está encendido.
+
+**`VERIFICAR_CITA_ARTICULO` está apagado por defecto**, a propósito: el benchmark del 14-12 es la línea
+base sin esto, y así la comparativa con y sin el arnés es una variable de entorno. Para encenderlo,
+`VERIFICAR_CITA_ARTICULO=1` en el `.env`.
+
+7 tests nuevos en `tests/test_verificacion.py`. Suite completa: 236 tests en verde.

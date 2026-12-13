@@ -11,7 +11,7 @@ from typing import Optional
 
 from langgraph.graph import END, START, StateGraph
 
-from abogacia import demo
+from abogacia import config, demo
 from abogacia.config import MAX_REINTENTOS
 from abogacia.grafo.estado import Agentes, EstadoJuicio
 from abogacia.grafo.nodos import AGENTES_DEMO, crear_validador, ruta_tras_validar
@@ -24,6 +24,7 @@ def construir_grafo(
     agentes: Optional[Agentes] = None,
     replica: bool = False,
     usar_validador: bool = True,
+    texto_articulo=None,
 ):
     """Devuelve el grafo compilado, listo para ``invoke`` o ``stream``.
 
@@ -34,6 +35,9 @@ def construir_grafo(
       ``agentes.replica``).
     * ``usar_validador=False``: modo ablación. El Validador solo registra los errores, sin
       corregir ni descartar nada.
+    * ``texto_articulo``: devuelve el texto de un artículo por su ID. Si se pasa y
+      ``config.VERIFICAR_CITA_ARTICULO`` está activo, el Validador comprueba además que la cita
+      literal del argumento aparece en el artículo que invoca.
     """
     agentes = agentes or AGENTES_DEMO
     if existe_articulo is None:
@@ -45,7 +49,11 @@ def construir_grafo(
     g.add_node("perito", agentes.perito)
     g.add_node("fiscal", agentes.fiscal)
     g.add_node("defensor", agentes.defensor)
-    g.add_node("validador", crear_validador(existe_articulo, max_reintentos, depurar=usar_validador))
+    verificar_cita = texto_articulo if config.VERIFICAR_CITA_ARTICULO else None
+    g.add_node(
+        "validador",
+        crear_validador(existe_articulo, max_reintentos, depurar=usar_validador, texto_articulo=verificar_cita),
+    )
     g.add_node("juez", agentes.juez)
 
     g.add_edge(START, "perito")
