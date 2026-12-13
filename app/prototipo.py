@@ -250,22 +250,13 @@ def tt(valor):
     return _cache_trad().get(valor, valor)
 
 
-def tt_largo(texto: str) -> str:
-    """Un texto de varias líneas (el expediente): línea a línea, y se recompone."""
-    if not texto or idioma() != "en":
-        return texto
-    lineas = texto.split("\n")
-    preparar(lineas)
-    return "\n".join(tt(x) for x in lineas)
-
-
 def _textos_escrito(e) -> list:
     return [e.pretension, e.pena_solicitada, *(a.texto for a in e.argumentos)]
 
 
 def textos_de_la_sentencia(estado: dict) -> list:
     """Todo el español que aparece en la verificación y en la hoja de la sentencia."""
-    fuera: list = []
+    fuera: list = list((estado.get("expediente") or "").split("\n"))
     informe = estado.get("informe_pericial")
     if informe is not None:
         fuera += [*informe.hechos, *informe.avisos]
@@ -532,7 +523,16 @@ with tab_juicio:
             for frag in preparado.sospechas[:3]:
                 st.code(frag, language=None)
     with st.expander(t("exp.titulo"), expanded=not iniciar and "resultado" not in st.session_state):
-        st.text(tt_largo(preparado.texto) if preparado else t("exp.vacio"))
+        if not preparado:
+            st.text(t("exp.vacio"))
+        else:
+            lineas_exp = preparado.texto.split("\n")
+            # Esta zona se repinta en cada recarga: traducirla sola costaría una pasada por clic.
+            pendiente = idioma() == "en" and any(x.strip() and x not in _cache_trad() for x in lineas_exp)
+            if pendiente and st.button(t("exp.traducir"), key="trad_exp"):
+                preparar(lineas_exp)
+                pendiente = False
+            st.text(preparado.texto if pendiente else "\n".join(tt(x) for x in lineas_exp))
 
     if iniciar and preparado:
         st.session_state.pop("resultado", None)
