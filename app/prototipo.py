@@ -27,7 +27,7 @@ import streamlit as st
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from abogacia import config, demo  # noqa: E402
+from abogacia import config, demo, demo_clase  # noqa: E402
 from abogacia.benchmark import cargar_casos  # noqa: E402
 from abogacia.evaluacion import SIN_MEDIR, cargar_resultados, proveedor  # noqa: E402
 from abogacia.exportar import sentencia_a_pdf  # noqa: E402
@@ -51,6 +51,7 @@ st.html(f"<style>{(AQUI / 'estilo.css').read_text(encoding='utf-8')}</style>")
 MODO_LOCAL, MODO_DEMO = "local", "demo"
 ORIGEN_CASO, ORIGEN_SUBIR, ORIGEN_PEGAR = "benchmark", "subir", "pegar"
 CASO_DEMO = "__demo__"
+CASO_CLASE = "__clase__"  # caso guionizado de la presentación (abogacia/demo_clase.py): siempre igual, sin modelos
 CLASE_PARTE = {"ACUSACION": "pa", "DEFENSA": "pd", "NEUTRA": "pn"}  # color de cada parte en la tabla del Perito
 
 
@@ -455,11 +456,15 @@ with st.sidebar:
     origen = st.radio(t("lat.origen"), [ORIGEN_CASO, ORIGEN_SUBIR, ORIGEN_PEGAR], key="origen",
                       format_func=lambda o: TX[f"origen.{o}"], label_visibility="collapsed")
     expediente_texto, id_caso = "", None
+    es_clase = False
     if origen == ORIGEN_CASO:
         casos = casos_benchmark()
-        elegido = st.selectbox(t("caso.etiqueta"), [CASO_DEMO, *casos], key="caso",
-                               format_func=lambda c: TX["caso.demo"] if c == CASO_DEMO else c, label_visibility="collapsed")
-        if elegido == CASO_DEMO or elegido not in casos:  # valor obsoleto al cambiar de idioma: caer a la demo
+        elegido = st.selectbox(t("caso.etiqueta"), [CASO_DEMO, *casos, CASO_CLASE], key="caso",
+                               format_func=lambda c: TX["caso.demo"] if c == CASO_DEMO else demo_clase.ETIQUETA if c == CASO_CLASE else c,
+                               label_visibility="collapsed")
+        if elegido == CASO_CLASE:
+            expediente_texto, id_caso, es_clase = demo_clase.EXPEDIENTE, demo_clase.ID_CASO, True
+        elif elegido == CASO_DEMO or elegido not in casos:  # valor obsoleto al cambiar de idioma: caer a la demo
             expediente_texto, id_caso = demo.EXPEDIENTE, demo.ID_CASO
         else:
             id_caso, expediente_texto = casos[elegido]
@@ -502,7 +507,7 @@ with st.sidebar:
         usar_rag = st.toggle(t("opt.rag"), value=True, key="usar_rag")
         usar_validador = st.toggle(t("opt.validador"), value=True, key="usar_validador")
         usar_cache = st.toggle(t("opt.cache"), value=config.LLM_CACHE, key="usar_cache")
-    velocidad = st.slider(t("opt.pausa"), 0.0, 2.0, 0.6, key="velocidad") if modo == MODO_DEMO else 0.0
+    velocidad = st.slider(t("opt.pausa"), 0.0, 2.0, 0.6, key="velocidad") if modo == MODO_DEMO or es_clase else 0.0
 
     iniciar = st.button(t("btn.iniciar"), type="primary", width="stretch", disabled=not expediente_texto.strip(), key="iniciar")
 
@@ -513,16 +518,17 @@ with st.sidebar:
 tab_juicio, tab_metricas = st.tabs([t("tab.juicio"), t("tab.metricas")])
 
 with tab_juicio:
-    modo_texto = etiqueta_local if modo == MODO_LOCAL else etiqueta_demo
+    # El caso de la presentación nunca usa modelos: la cabecera no dice «Local» aunque ese sea el modo elegido.
+    modo_texto = etiqueta_local if modo == MODO_LOCAL and not es_clase else etiqueta_demo
     slot_cabecera = st.empty()
 
     def pintar_cabecera(estado: str) -> None:
-        slot_cabecera.html(cabecera_html(id_caso, estado, modo_texto, reintentos, modo == MODO_DEMO))
+        slot_cabecera.html(cabecera_html(id_caso, estado, modo_texto, reintentos, modo == MODO_DEMO and not es_clase))
 
     r_previo = st.session_state.get("resultado")
     pintar_cabecera("sentencia" if r_previo and r_previo.get("modo", modo) == modo else "espera")
 
-    if en_nube() and modo == MODO_LOCAL:
+    if en_nube() and modo == MODO_LOCAL and not es_clase:
         aviso_privacidad()
     preparado = preparar_expediente(expediente_texto) if expediente_texto.strip() else None
     if preparado:
@@ -546,7 +552,10 @@ with tab_juicio:
         st.session_state.pop("resultado", None)
         pintar_cabecera("curso")
         stats: dict = {}
-        if modo == MODO_LOCAL:
+        if es_clase:  # guion fijo por el grafo y el Validador reales, en cualquier modo y sin servidor de modelos
+            pasos = demo_clase.construir(max_reintentos=reintentos, replica=replica, usar_validador=usar_validador).stream(
+                {"expediente": preparado.texto, "id_caso": demo_clase.ID_CASO}, stream_mode="updates")
+        elif modo == MODO_LOCAL:
             if error_servidor:
                 pintar_cabecera("interrumpido")
                 st.error(t("ollama.no_disponible", detalle=mensaje_backend(error_servidor)))
@@ -656,7 +665,7 @@ with tab_juicio:
                 zona_final.html(escrito_html(estado_final[clave_final], intentos.get(rol_final, 1)))
         # Claves estables (no el texto mostrado): se traducen al pintar, así cambiar de idioma no pierde nada.
         stats = {"tiempo": f"{time.perf_counter() - inicio:.0f} s"}
-        if modo == MODO_LOCAL:
+        if modo == MODO_LOCAL and not es_clase:
             u = pipeline.llm.uso
             stats |= {"modelos": " / ".join(pipeline.llm.modelos.values()), "llamadas": u.llamadas,
                       "tokens": f"{u.tokens_prompt} + {u.tokens_salida}",
