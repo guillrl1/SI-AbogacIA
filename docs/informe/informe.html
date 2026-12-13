@@ -146,7 +146,7 @@ svg text { font-family: "EBG", serif; }
 <p>No partimos de ningún proyecto concreto, sino de tres líneas de trabajo. El <strong>debate entre varios agentes</strong> mejora la factualidad respecto a un único modelo [1]. Usar un <strong>LLM como juez</strong> funciona, pero con sesgos conocidos, entre ellos la preferencia del modelo por sus propias respuestas [5]; por eso la propuesta asignaba al Juez un modelo distinto al de las partes. Los estudios sobre <strong>alucinaciones jurídicas</strong> [4, 6] justifican que las citas no se den por buenas sin comprobarlas. La recuperación combina búsqueda por palabras (BM25 [7]) y búsqueda vectorial (BGE-M3 [3]), fusionadas con <em>Reciprocal Rank Fusion</em> [8].</p>
 
 <h3>1.6 Recursos y tecnologías de IA finalmente usados</h3>
-<p>Los recursos de la propuesta se mantienen: Python 3.11, LangGraph, ChromaDB, Pydantic, Streamlit, PyMuPDF, pytest, GitHub y Trello. Las tecnologías de IA cambiaron en estos puntos:</p>
+<p>Se usan Python 3.11, LangGraph, ChromaDB, Pydantic, Streamlit, PyMuPDF, pytest y GitHub [9]. LangChain, previsto en la propuesta, no fue necesario: los clientes de los modelos son propios. Las tecnologías de IA cambiaron en estos puntos:</p>
 <table>
 <thead><tr><th style="width:24%">Aspecto</th><th style="width:33%">Propuesta</th><th>Implementación final</th></tr></thead>
 <tbody>
@@ -194,7 +194,7 @@ svg text { font-family: "EBG", serif; }
 <p>Los datos que pasan de un agente a otro son esquemas Pydantic: <code>InformePericial</code>, <code>Escrito</code>, <code>ResultadoValidacion</code> y <code>SentenciaJudicial</code>. La sentencia rechaza las combinaciones incoherentes, como una condena sin pena o <em>in dubio pro reo</em> con condena. Si un modelo devuelve JSON no válido, se le pide de nuevo indicándole el error.</p>
 
 <h3>2.2 Base legal y RAG</h3>
-<p>El Código Penal (LO 10/1995, texto consolidado del BOE) se descarga y se divide por artículos. Hay 769 artículos y disposiciones: 130 tienen sufijo (<em>bis</em>, <em>ter</em>…) y 47 están derogados y se excluyen. Cada artículo recibe un identificador normalizado (<code>art_234</code>, <code>art_234_bis</code>) que comparten el RAG y el Validador. El índice contiene 742 fragmentos con metadatos de libro, título y capítulo. Hay tres modos de búsqueda: por palabras (BM25), vectorial (<code>bge-m3</code> en ChromaDB) e híbrido, que fusiona los dos con RRF. Los evaluamos con 23 consultas que tienen artículo esperado:</p>
+<p>El Código Penal (LO 10/1995, texto consolidado del BOE) se descarga y se divide por artículos. Hay 769 artículos y disposiciones: 130 tienen sufijo (<em>bis</em>, <em>ter</em>…) y 47 están derogados o suprimidos: se conservan marcados para que el Validador no los acepte como cita, pero no se indexan. Cada artículo recibe un identificador normalizado (<code>art_234</code>, <code>art_234_bis</code>) que comparten el RAG y el Validador. El índice contiene 742 fragmentos con metadatos de libro, título y capítulo. Hay tres modos de búsqueda: por palabras (BM25), vectorial (<code>bge-m3</code> en ChromaDB) e híbrido, que fusiona los dos con RRF. Los evaluamos con 23 consultas que tienen artículo esperado:</p>
 <div class="dos">
 <table>
 <thead><tr><th>Modo</th><th class="num">Acierto@1</th><th class="num">Acierto@5</th><th class="num">MRR</th></tr></thead>
@@ -229,19 +229,19 @@ svg text { font-family: "EBG", serif; }
   <li>la sentencia;</li>
   <li>una pestaña de métricas del benchmark.</li>
 </ul>
-<p>La interfaz está en inglés y en español. La traducción se hace con el modelo local y se guarda en caché. La sentencia se puede exportar a PDF. Para la presentación en clase hay un <strong>modo de demostración</strong> que reproduce casos preparados sin servidor de modelos: pasan por el grafo y el Validador reales, pero los agentes devuelven textos fijados de antemano.</p>
+<p>La interfaz está en inglés y en español. La traducción se hace por defecto con un modelo local de Ollama (DeepL es opcional) y se guarda en caché. La sentencia se puede exportar a PDF. Para la presentación en clase hay un <strong>modo de demostración</strong> que reproduce casos preparados sin servidor de modelos: pasan por el grafo y el Validador reales, pero los agentes devuelven textos fijados de antemano.</p>
 
 <h3>2.5 Cronograma e hitos</h3>
-<p>La planificación prevé 8 sprints semanales, del 09/11/2026 al 31/12/2026. A fecha de este informe (13/12/2026) el estado es el siguiente:</p>
+<p>La planificación prevé 8 sprints semanales, del 09/11/2026 al 31/12/2026. Tras H2 el plan se retrasó: según el historial del repositorio, el diseño y la indexación se subieron el 19/11 y el grueso de la implementación (agentes, grafo, benchmark e interfaz) se integró el 12 y el 13 de diciembre. A fecha de este informe (13/12/2026) el estado es el siguiente:</p>
 <table>
-<thead><tr><th style="width:8%">Hito</th><th style="width:12%">Fecha</th><th>Salida prevista</th><th style="width:36%">Estado</th></tr></thead>
+<thead><tr><th style="width:8%">Hito</th><th style="width:12%">Fecha prevista</th><th>Salida prevista</th><th style="width:36%">Estado</th></tr></thead>
 <tbody>
 <tr><td>H1</td><td>13/11</td><td>Diagrama y esquemas aprobados</td><td class="ok">Cumplido</td></tr>
 <tr><td>H2</td><td>20/11</td><td>Recuperación correcta en consultas de prueba</td><td class="ok">Cumplido (tablas 1 y 2)</td></tr>
-<tr><td>H3</td><td>27/11</td><td>Agentes con salidas 100 % válidas en 3 casos</td><td class="ok">Cumplido</td></tr>
-<tr><td>H4</td><td>04/12</td><td>Pipeline de extremo a extremo en consola</td><td class="ok">Cumplido (<code>scripts/ejecutar_caso.py</code>)</td></tr>
-<tr><td>H5</td><td>11/12</td><td>Informe de métricas v1</td><td class="ok">Cumplido (benchmark con Groq, 12/12)</td></tr>
-<tr><td>H6</td><td>18/12</td><td>Demo funcional en la UI</td><td class="ok">Cumplido antes de plazo</td></tr>
+<tr><td>H3</td><td>27/11</td><td>Agentes con salidas 100 % válidas en 3 casos</td><td class="ok">Hecho con retraso (12/12)</td></tr>
+<tr><td>H4</td><td>04/12</td><td>Pipeline de extremo a extremo en consola</td><td class="ok">Hecho con retraso (12/12, <code>scripts/ejecutar_caso.py</code>)</td></tr>
+<tr><td>H5</td><td>11/12</td><td>Informe de métricas v1</td><td class="ok">Hecho con retraso (benchmark con Groq, 12/12)</td></tr>
+<tr><td>H6</td><td>18/12</td><td>Demo funcional en la UI</td><td class="ok">Hecho antes de la fecha prevista (12/12)</td></tr>
 <tr><td>H7</td><td>24/12</td><td>Métricas v2 con los 10 casos</td><td class="pend">En curso: faltan la revisión ciega de los casos, la prueba de usabilidad y repetir el benchmark con los prompts corregidos</td></tr>
 <tr><td>H8</td><td>31/12</td><td>MVP, memoria, informe, presentación y vídeo</td><td class="pend">En curso: MVP e informe hechos; faltan la presentación y el vídeo</td></tr>
 </tbody>
@@ -249,7 +249,7 @@ svg text { font-family: "EBG", serif; }
 <p>El código tiene 8.719 líneas en <code>abogacia/</code>, <code>app/</code> y <code>scripts/</code>, más 4.102 líneas de pruebas. La suite da <strong>330 pruebas superadas y 10 omitidas</strong>; las omitidas necesitan el XML real del Código Penal descargado. Las pruebas usan modelos simulados, por lo que se ejecutan sin red y sin GPU.</p>
 
 <h3>2.6 Uso de IA en el desarrollo</h3>
-<p>Usamos <strong>Claude Code</strong> como asistente para planificar y escribir código, pruebas y documentación. Todo lo generado se revisó y se integró mediante <em>pull requests</em> en GitHub. Los <strong>10 casos del benchmark se redactaron con ayuda de IA</strong> y por eso siguen en estado BORRADOR. El esquema exige dos revisiones humanas coincidentes de personas distintas del autor para aprobarlos, y esa revisión ciega está pendiente. GitHub Copilot estaba previsto en el Acta, pero no tuvo un papel relevante. En el producto final, la IA solo actúa en los cuatro agentes y en la traducción de la interfaz. El Validador, el comprobador de citas del Perito y todas las métricas son código determinista.</p>
+<p>Usamos <strong>Claude Code</strong> como asistente para planificar y escribir código, pruebas y documentación. El trabajo se integró en GitHub mediante <em>pull requests</em>. Los <strong>10 casos del benchmark se redactaron con ayuda de IA</strong> y por eso siguen en estado BORRADOR. El esquema exige dos revisiones humanas coincidentes de personas distintas del autor para aprobarlos, y esa revisión ciega está pendiente. GitHub Copilot estaba previsto en el Acta; no consta su uso. En el producto final, la IA solo actúa en los cuatro agentes y en la traducción de la interfaz. El Validador, el comprobador de citas del Perito y todas las métricas son código determinista.</p>
 
 <h3>2.7 Problemas encontrados</h3>
 <p><strong>1. Formato del Código Penal (BOE).</strong> El texto incluye artículos con sufijos, derogados, notas de reforma y disposiciones. Lo resolvimos con un fragmento por artículo, una expresión regular que admite sufijos, identificadores normalizados comunes al RAG y al Validador, exclusión de los derogados y pruebas de recuento y de ausencia de duplicados.</p>
