@@ -10,7 +10,7 @@
 @font-face { font-family: "EBG"; src: url("../../abogacia/fuentes/EBGaramond-SemiBoldItalic.ttf"); font-weight: 600; font-style: italic; }
 
 @page { size: A4; margin: 2.1cm 2.3cm 2.2cm 2.3cm; }
-:root { --tinta: #1d1b18; --gris: #6b665e; --filete: #cfc8bc; --acento: #7a2e1f; --fondo: #f6f3ee; }
+:root { --tinta: #1c1724; --gris: #6a6275; --filete: #d6cbe2; --acento: #57048b; --fondo: #f4eff9; --rojo: #a3262a; --verde: #2f5d2f; }
 * { box-sizing: border-box; }
 html { font-family: "EBG", "Times New Roman", serif; font-size: 11.2pt; line-height: 1.4; color: var(--tinta); }
 body { margin: 0; }
@@ -18,7 +18,7 @@ p { margin: 0 0 0.55em; text-align: justify; hyphens: auto; }
 h1, h2, h3 { font-weight: 600; line-height: 1.2; break-after: avoid; }
 h2 { font-size: 17pt; margin: 1.1em 0 0.45em; padding-bottom: 0.15em; border-bottom: 0.6pt solid var(--filete); }
 h2 .n { color: var(--acento); margin-right: 0.35em; }
-h3 { font-size: 12.6pt; margin: 0.95em 0 0.3em; }
+h3 { font-size: 12.6pt; margin: 0.95em 0 0.3em; color: var(--acento); }
 h2.salto { break-before: page; margin-top: 0; }
 ul, ol { margin: 0.1em 0 0.6em; padding-left: 1.3em; }
 li { margin-bottom: 0.18em; text-align: justify; }
@@ -29,12 +29,12 @@ code { font-family: "DejaVu Sans Mono", monospace; font-size: 8.6pt; background:
 
 table { width: 100%; border-collapse: collapse; margin: 0.35em 0 0.8em; font-size: 10.2pt; line-height: 1.3; break-inside: avoid; }
 th, td { text-align: left; vertical-align: top; padding: 0.22em 0.45em; border-bottom: 0.5pt solid var(--filete); }
-thead th { font-weight: 600; border-bottom: 0.9pt solid var(--tinta); border-top: 0.9pt solid var(--tinta); }
-tbody tr:last-child td { border-bottom: 0.9pt solid var(--tinta); }
+thead th { font-weight: 600; color: var(--acento); border-bottom: 0.9pt solid var(--acento); border-top: 0.9pt solid var(--acento); }
+tbody tr:last-child td { border-bottom: 0.9pt solid var(--acento); }
 td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
 caption { caption-side: bottom; text-align: left; font-size: 9.4pt; color: var(--gris); padding-top: 0.3em; font-style: italic; }
-.ok { color: #2f5d2f; font-weight: 600; }
-.no { color: var(--acento); font-weight: 600; }
+.ok { color: var(--verde); font-weight: 600; }
+.no { color: var(--rojo); font-weight: 600; }
 .pend { color: var(--gris); font-style: italic; }
 
 figure { margin: 0.6em 0 0.9em; break-inside: avoid; }
@@ -47,8 +47,9 @@ figcaption { font-size: 9.4pt; color: var(--gris); margin: 0.3em auto 0; width: 
 /* Portada */
 .portada { height: 25.2cm; display: flex; flex-direction: column; break-after: page; }
 .portada .arriba { font-size: 11pt; color: var(--gris); letter-spacing: 0.06em; text-transform: uppercase; }
-.portada .centro { margin-top: 6.2cm; }
-.portada h1 { font-size: 40pt; margin: 0; letter-spacing: 0.01em; }
+.portada .centro { margin-top: 4.6cm; }
+.portada .logo { width: 6.2cm; display: block; margin: 0 0 0.35cm -0.15cm; }
+.portada h1 { font-size: 40pt; margin: 0; letter-spacing: 0.01em; color: var(--acento); }
 .portada .sub { font-size: 15.5pt; font-style: italic; margin-top: 0.35em; max-width: 13.5cm; line-height: 1.3; }
 .portada .regla { width: 3.2cm; border-top: 1.4pt solid var(--acento); margin: 1.1cm 0 0.8cm; }
 .portada .tipo { font-size: 13pt; }
@@ -65,7 +66,8 @@ svg text { font-family: "EBG", serif; }
 
 <!-- ============================== PORTADA ============================== -->
 <section class="portada">
-  <div class="arriba">Universidad de La Laguna · Escuela Superior de Ingeniería y Tecnología</div>
+  <img class="logo" src="logo_ull.png" alt="Universidad de La Laguna">
+  <div class="arriba">Escuela Superior de Ingeniería y Tecnología</div>
   <div class="centro">
     <h1>AbogacIA</h1>
     <div class="sub">Sistema multiagente de debate adversarial y propuesta de sentencia penal, con RAG sobre el Código Penal</div>
@@ -166,26 +168,26 @@ svg text { font-family: "EBG", serif; }
 <p>El sistema es un grafo de LangGraph sobre un estado compartido tipado. Cada agente es un nodo. Las aristas condicionales ejecutan Fiscal y Defensa en paralelo, la réplica opcional y el bucle de corrección del Validador. Si un escrito cita algo que no existe, vuelve a su autor con la lista de errores; tras el segundo reintento fallido se <strong>depura</strong>, es decir, se eliminan los argumentos que no se pueden verificar.</p>
 <figure>
 <svg viewBox="0 0 760 170" width="100%" xmlns="http://www.w3.org/2000/svg">
-  <defs><marker id="f" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1d1b18"/></marker></defs>
-  <g font-size="14" text-anchor="middle" fill="#1d1b18">
-    <rect x="6" y="62" width="88" height="40" rx="5" fill="#f6f3ee" stroke="#6b665e"/><text x="50" y="80">Expediente</text><text x="50" y="95" font-size="11" fill="#6b665e">PDF o texto</text>
-    <rect x="118" y="62" width="88" height="40" rx="5" fill="#fff" stroke="#1d1b18"/><text x="162" y="80">Ingesta</text><text x="162" y="95" font-size="11" fill="#6b665e">saneado</text>
-    <rect x="230" y="62" width="88" height="40" rx="5" fill="#fff" stroke="#1d1b18"/><text x="274" y="80">Perito</text><text x="274" y="95" font-size="11" fill="#6b665e">hechos y E1…En</text>
-    <rect x="352" y="14" width="96" height="40" rx="5" fill="#fff" stroke="#1d1b18"/><text x="400" y="32">Fiscal</text><text x="400" y="47" font-size="11" fill="#6b665e">consulta RAG</text>
-    <rect x="352" y="110" width="96" height="40" rx="5" fill="#fff" stroke="#1d1b18"/><text x="400" y="128">Defensa</text><text x="400" y="143" font-size="11" fill="#6b665e">consulta RAG</text>
-    <rect x="490" y="62" width="104" height="40" rx="5" fill="#fff" stroke="#7a2e1f" stroke-width="1.6"/><text x="542" y="80">Validador</text><text x="542" y="95" font-size="11" fill="#6b665e">código, no LLM</text>
-    <rect x="636" y="62" width="118" height="40" rx="5" fill="#fff" stroke="#1d1b18"/><text x="695" y="80">Juez</text><text x="695" y="95" font-size="11" fill="#6b665e">propuesta de sentencia</text>
+  <defs><marker id="f" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1c1724"/></marker></defs>
+  <g font-size="14" text-anchor="middle" fill="#1c1724">
+    <rect x="6" y="62" width="88" height="40" rx="5" fill="#f4eff9" stroke="#6a6275"/><text x="50" y="80">Expediente</text><text x="50" y="95" font-size="11" fill="#6a6275">PDF o texto</text>
+    <rect x="118" y="62" width="88" height="40" rx="5" fill="#fff" stroke="#1c1724"/><text x="162" y="80">Ingesta</text><text x="162" y="95" font-size="11" fill="#6a6275">saneado</text>
+    <rect x="230" y="62" width="88" height="40" rx="5" fill="#fff" stroke="#1c1724"/><text x="274" y="80">Perito</text><text x="274" y="95" font-size="11" fill="#6a6275">hechos y E1…En</text>
+    <rect x="352" y="14" width="96" height="40" rx="5" fill="#fff" stroke="#1c1724"/><text x="400" y="32">Fiscal</text><text x="400" y="47" font-size="11" fill="#6a6275">consulta RAG</text>
+    <rect x="352" y="110" width="96" height="40" rx="5" fill="#fff" stroke="#1c1724"/><text x="400" y="128">Defensa</text><text x="400" y="143" font-size="11" fill="#6a6275">consulta RAG</text>
+    <rect x="490" y="62" width="104" height="40" rx="5" fill="#fff" stroke="#57048b" stroke-width="1.6"/><text x="542" y="80">Validador</text><text x="542" y="95" font-size="11" fill="#6a6275">código, no LLM</text>
+    <rect x="636" y="62" width="118" height="40" rx="5" fill="#fff" stroke="#1c1724"/><text x="695" y="80">Juez</text><text x="695" y="95" font-size="11" fill="#6a6275">propuesta de sentencia</text>
   </g>
-  <g stroke="#1d1b18" stroke-width="1.2" fill="none" marker-end="url(#f)">
+  <g stroke="#1c1724" stroke-width="1.2" fill="none" marker-end="url(#f)">
     <path d="M94,82 L116,82"/><path d="M206,82 L228,82"/>
     <path d="M318,76 L350,40"/><path d="M318,88 L350,124"/>
     <path d="M448,34 L496,62"/><path d="M448,130 L496,102"/>
     <path d="M594,82 L634,82"/>
   </g>
-  <g stroke="#7a2e1f" stroke-width="1.1" fill="none" stroke-dasharray="4 3" marker-end="url(#f)">
+  <g stroke="#57048b" stroke-width="1.1" fill="none" stroke-dasharray="4 3" marker-end="url(#f)">
     <path d="M540,62 C540,6 470,6 450,22"/><path d="M540,102 C540,160 470,160 450,142"/>
   </g>
-  <g font-size="11" fill="#7a2e1f" font-style="italic">
+  <g font-size="11" fill="#57048b" font-style="italic">
     <text x="548" y="20">devuelve (≤ 2 reintentos)</text><text x="548" y="158">después: depuración</text>
   </g>
 </svg>
