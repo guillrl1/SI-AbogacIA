@@ -31,6 +31,7 @@ from abogacia.benchmark import cargar_casos  # noqa: E402
 from abogacia.evaluacion import SIN_MEDIR, cargar_resultados, proveedor  # noqa: E402
 from abogacia.exportar import sentencia_a_pdf  # noqa: E402
 from abogacia.grafo import construir_grafo  # noqa: E402
+from abogacia.historial import DEPURADO, DEVUELTO, SIN_CORREGIR, VALIDO, historial_por_rol, hubo_correccion, resumen_rol  # noqa: E402
 from abogacia.ids import numero_legible  # noqa: E402
 from abogacia.ingesta import extraer_texto, preparar_expediente  # noqa: E402
 from abogacia.llm import LLMError, crear_backend  # noqa: E402
@@ -156,8 +157,10 @@ def citas_en_linea(evidencias: list[str], articulos: list[str] = ()) -> str:
 
 
 def escrito_html(escrito: Escrito, intento: int, previa: ResultadoValidacion | None = None,
-                 consultas: list[str] | None = None, depurado: bool = False) -> str:
-    malos = {e.argumento for e in previa.errores} if previa else set()
+                 consultas: list[str] | None = None, depurado: bool = False, errores: list | None = None) -> str:
+    """``errores``: los de un intento fallido; marca (tachados, con su motivo) los argumentos que no pasaron la verificación."""
+    lista = errores if errores is not None else (previa.errores if previa else [])
+    malos = {e.argumento for e in lista}
     notas = ([t("escrito.corregido", intento=intento)] if intento > 1 else []) + ([t("depurado")] if depurado else [])
     h = [f'<p class="nota">{esc(n)}</p>' for n in notas]
     h.append(f"<p><b>{esc(t('escrito.pretension'))}</b> {esc(escrito.pretension)}</p>")
@@ -170,6 +173,11 @@ def escrito_html(escrito: Escrito, intento: int, previa: ResultadoValidacion | N
             h_cita = f'<span class="cite">{cita}</span>'
         else:
             h_cita = ""
+        if (i - 1) in malos and errores is not None:
+            motivos = "; ".join(t("ver.motivo", ref=e.referencia, tipo=t(f"error.{e.tipo}")) for e in lista if e.argumento == i - 1)
+            h_cita += f'<span class="cite mal">{esc(motivos)}</span>'
+            h.append(f'<div class="arg bad"><span class="n">{i}.</span>{replica.strip()} <span class="t">{esc(arg.texto)}</span>{h_cita}</div>')
+            continue
         if (i - 1) in malos:
             h_cita += f'<span class="cite mal">{esc(t("escrito.cita_no_verificada"))}</span>'
         h.append(f'<div class="arg"><span class="n">{i}.</span>{replica.strip()} {esc(arg.texto)}{h_cita}</div>')
@@ -207,6 +215,7 @@ def tabla_evidencias(evidencias) -> str:
 def _clave_traduccion(estado: dict) -> str:
     partes = [estado.get(k) for k in ("informe_pericial", "escrito_fiscal", "escrito_defensa", "sentencia")]
     texto = "|".join(p.model_dump_json() if p else "" for p in partes)
+    texto += "|".join(v.model_dump_json() for v in estado.get("validaciones") or [])
     return hashlib.sha1((texto + json.dumps(estado.get("consultas_legales") or {}, sort_keys=True, ensure_ascii=False)).encode()).hexdigest()
 
 
@@ -247,7 +256,8 @@ def traduccion_de(estado: dict):
     if vista == "trad":
         st.caption(t("trad.nota", modelo=res.modelo))
         return {**estado, "informe_pericial": res.informe, "escrito_fiscal": res.fiscal, "escrito_defensa": res.defensa,
-                "sentencia": res.sentencia, "consultas_legales": res.consultas}, True
+                "sentencia": res.sentencia, "consultas_legales": res.consultas,
+                "validaciones": getattr(res, "validaciones", [])}, True  # getattr: un resultado guardado antes de actualizar el código no lo tiene
     return estado, False
 
 
@@ -260,6 +270,71 @@ def frase(texto: str) -> str:
 def pintar_sentencia(original: SentenciaJudicial, estado: dict, stats: dict) -> None:
     with st.container(key="hoja"):
         _pintar_sentencia(original, estado, stats)
+
+
+def _estado_rol(rol: str, intentos: list) -> tuple[str, bool]:
+    """(frase de estado, ¿es un problema?) de la verificación de una parte."""
+    r = resumen_rol(intentos)
+    texto = t(f"ver.estado.{r['estado']}", n=r["intentos"], d=r["descartados"])
+    return texto, r["estado"] in ("depurado", "con_errores")
+
+
+def _desplegables_intentos(rol: str, intentos: list, final: Escrito | None) -> None:
+    """Un desplegable por intento: el escrito tal y como se validó, con los argumentos fallidos tachados y su motivo."""
+    for i in intentos:
+        if i.escrito is None:
+            continue
+        clave = {VALIDO: "valido", DEVUELTO: "devuelto", DEPURADO: "depurado", SIN_CORREGIR: "sin_corregir"}[i.resultado]
+        etiqueta = f"{t(f'parte.{rol}')}. " + t(f"ver.intento.{clave}", n=i.numero, k=len(i.errores), d=i.descartados)
+        with st.expander(etiqueta, expanded=False):
+            if i.errores:
+                st.caption(t("ver.nota_corregido"))
+            st.html(escrito_html(i.escrito, 1, errores=i.errores))
+    ultimo = intentos[-1]
+    if ultimo.resultado in (DEPURADO, SIN_CORREGIR) and final is not None:
+        with st.expander(f"{t(f'parte.{rol}')}. " + t("ver.final"), expanded=False):
+            st.html(escrito_html(final, ultimo.numero, depurado=ultimo.resultado == DEPURADO))
+
+
+def pintar_verificacion(vista: dict) -> None:
+    """Resumen de la verificación (Perito, Fiscal, Defensa) con desplegables por intento cuando hubo correcciones."""
+    historial = historial_por_rol(vista)
+    informe = vista.get("informe_pericial")
+    if not historial and informe is None:
+        return
+    st.subheader(t("ver.titulo"))
+    st.caption(t("ver.sub"))
+    columnas = st.columns(3, gap="large")
+    with columnas[0], st.container(key="ver_perito"):
+        st.markdown(f"**{t('ver.rol.PERITO')}**")
+        if informe is not None:
+            con_cita = [e for e in informe.evidencias if e.cita]
+            if con_cita:
+                ok = sum(1 for e in con_cita if e.cita_verificada is not False)
+                st.caption(t("ver.perito.ok", n=ok, total=len(con_cita)))
+            else:
+                st.caption(t("ver.perito.sin_citas"))
+            sin_verificar = [e for e in con_cita if e.cita_verificada is False]
+            if sin_verificar or informe.avisos:
+                with st.expander(t("ver.perito.avisos"), expanded=False):
+                    for e in sin_verificar:
+                        st.markdown(f"- **{e.id}** ({t('tabla.cita_nv')}): «{e.cita}»")
+                    for a in informe.avisos:
+                        st.markdown(f"- {a}")
+    for columna, rol in zip(columnas[1:], ("FISCAL", "DEFENSA")):
+        with columna, st.container(key=f"ver_{rol.lower()}"):
+            st.markdown(f"**{t(f'parte.{rol}')}**")
+            intentos = historial.get(rol, [])
+            if not intentos:
+                st.caption(t("ver.estado.sin_datos"))
+                continue
+            texto, problema = _estado_rol(rol, intentos)
+            st.html(f'<p class="nota{" mal" if problema else ""}">{esc(texto)}</p>')
+    # Los desplegables van a ancho completo (en una columna estrecha las etiquetas se parten en varias líneas)
+    for rol in ("FISCAL", "DEFENSA"):
+        intentos = historial.get(rol, [])
+        if intentos and hubo_correccion(intentos):
+            _desplegables_intentos(rol, intentos, vista.get("escrito_fiscal" if rol == "FISCAL" else "escrito_defensa"))
 
 
 def _pintar_sentencia(original: SentenciaJudicial, estado: dict, stats: dict) -> None:
@@ -306,12 +381,15 @@ def _pintar_sentencia(original: SentenciaJudicial, estado: dict, stats: dict) ->
         lineas.append(t("nota_razonamiento"))
     st.html('<div class="pie-hoja">' + "".join(f"<p>{esc(x)}</p>" for x in lineas) + "</div>")
 
+    pintar_verificacion(vista)
+
     if stats:
         st.caption(". ".join(f"{t('stat.' + k)}: {nombre_proveedor(v) if k == 'proveedor' else v}" for k, v in stats.items()) + ".")
     b1, b2, _ = st.columns([1, 1, 4])
     nombre = t("archivo.sentencia")
     b1.download_button(t("btn.pdf"), sentencia_a_pdf(s, vista.get("informe_pericial"), vista.get("escrito_fiscal"),
-                                                     vista.get("escrito_defensa"), idioma=idioma(), traducida=es_traduccion),
+                                                     vista.get("escrito_defensa"), idioma=idioma(), traducida=es_traduccion,
+                                                     validaciones=vista.get("validaciones")),
                        file_name=f"{nombre}_{s.id_caso}.pdf", mime="application/pdf")
     b2.download_button(t("btn.json"), original.model_dump_json(indent=2), file_name=f"{nombre}_{original.id_caso}.json",
                        mime="application/json")
@@ -459,6 +537,7 @@ with tab_juicio:
         intentos = {"FISCAL": 0, "DEFENSA": 0}
         depurados = {"FISCAL": False, "DEFENSA": False}  # ¿se descartaron argumentos de su escrito?
         consultas_acum: dict = {}
+        validaciones_acum: list = []
         estado_final: dict = {}
         inicio = time.perf_counter()
         try:
@@ -488,6 +567,7 @@ with tab_juicio:
                         linea_estado.caption(t("paso.validador"))
                     elif nodo == "validador":
                         for v in upd.get("validaciones", []):
+                            validaciones_acum.append(v)
                             registro.append(entrada_registro(v))
                             zona_registro.html(registro_html(registro))
                             if v.argumentos_descartados:
@@ -508,6 +588,7 @@ with tab_juicio:
             st.stop()
 
         estado_final["consultas_legales"] = consultas_acum
+        estado_final["validaciones"] = validaciones_acum
         if idioma() == "en" and traduccion_activa() and estado_final.get("sentencia"):
             # Los agentes escriben en español; en la interfaz inglesa se repintan, ya traducidos, el informe y los escritos.
             res_t = obtener_traduccion(estado_final)

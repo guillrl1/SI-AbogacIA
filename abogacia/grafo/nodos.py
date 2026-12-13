@@ -81,7 +81,7 @@ def crear_validador(existe_articulo: VerificadorArticulos, max_reintentos: int =
             escrito = estado[clave]
             errores = validar_escrito(escrito, informe, existe_articulo)
             hechos = reintentos.get(rol, 0)
-            resultado = ResultadoValidacion(rol=rol, intento=hechos + 1, errores=errores)
+            resultado = ResultadoValidacion(rol=rol, intento=hechos + 1, errores=errores, escrito=escrito)
             actualizacion["pendiente_validacion"][rol] = False
 
             if errores and not depurar:

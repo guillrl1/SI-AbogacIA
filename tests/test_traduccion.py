@@ -203,3 +203,20 @@ def test_traducir_estado_sin_informe_ni_escritos(monkeypatch):
         monkeypatch.setattr(config, "OLLAMA_URL", srv.url)
         r = traducir_estado({"sentencia": sentencia()})
     assert r.traducida and r.informe is None and r.fiscal is None
+
+
+def test_traducir_estado_traduce_tambien_el_intento_fallido(monkeypatch):
+    from abogacia.historial import historial_por_rol
+    from tests.test_historial import _correr
+
+    estado = _correr()
+    with ServidorOllamaFalso(en, MODELOS) as srv:
+        monkeypatch.setattr(config, "OLLAMA_URL", srv.url)
+        r = traducir_estado(estado)
+    assert r.traducida
+    h = historial_por_rol({"validaciones": r.validaciones})["FISCAL"]
+    assert h[0].escrito.pretension.startswith("EN: ")  # intento fallido, traducido
+    assert [a.evidencias for a in h[0].escrito.argumentos] == [a.evidencias for a in demo.ESCRITO_FISCAL_CON_ERROR.argumentos]
+    assert h[0].errores == historial_por_rol(estado)["FISCAL"][0].errores  # los errores (IDs) no se tocan
+    assert not h[1].escrito.pretension.startswith("EN: ")  # el válido se muestra con el escrito final traducido
+    assert estado["validaciones"][0].escrito.pretension == demo.ESCRITO_FISCAL_CON_ERROR.pretension  # original intacto

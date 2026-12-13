@@ -21,6 +21,7 @@ from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.platypus import HRFlowable, KeepTogether, Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
 
+from abogacia.historial import historial_por_rol, hubo_correccion
 from abogacia.ids import numero_legible
 from abogacia.schemas import Escrito, InformePericial, SentenciaJudicial
 
@@ -70,6 +71,9 @@ _ETIQUETAS = {
         "defensa_aceptados": "Defensa, aceptados", "defensa_rechazados": "Defensa, rechazados",
         "anexo_a": "Anexo A. Matriz de evidencias del Perito", "anexo_b": "Anexo B. Escrito de la Fiscalía",
         "anexo_c": "Anexo C. Escrito de la Defensa", "tipo": "Tipo", "fuente": "Fuente", "favorece": "Favorece", "cita_nv": "cita no verificada",
+        "anexo_d": "Anexo D. Rastro de verificación", "intento": "Intento", "arg": "Argumento", "parte_FISCAL": "Fiscal", "parte_DEFENSA": "Defensa",
+        "r_valido": "verificado", "r_devuelto": "devuelto al Validador y corregido después", "r_depurado": "se descartaron argumentos no verificables", "r_sin_corregir": "con errores sin corregir",
+        "e_EVIDENCIA_INEXISTENTE": "evidencia inexistente", "e_ARTICULO_INEXISTENTE": "artículo inexistente o derogado", "e_ARGUMENTO_SIN_CITAS": "argumento sin citas",
         "descripcion": "Descripción", "pretension": "Pretensión.", "pena_solicitada": "Pena solicitada.",
         "art": "art.", "evidencias": "Evidencias", "evidencia": "Evidencia", "arts": "Arts.", "art1": "Art.",
         "pie": "AbogacIA. Prototipo académico. Sujeto a revisión humana.", "pagina": "Página",
@@ -85,6 +89,9 @@ _ETIQUETAS = {
         "defensa_aceptados": "Defence, accepted", "defensa_rechazados": "Defence, rejected",
         "anexo_a": "Annex A. Expert witness evidence matrix", "anexo_b": "Annex B. Prosecution brief",
         "anexo_c": "Annex C. Defence brief", "tipo": "Type", "fuente": "Source", "favorece": "Favours", "cita_nv": "unverified quotation",
+        "anexo_d": "Annex D. Verification trail", "intento": "Attempt", "arg": "Argument", "parte_FISCAL": "Prosecutor", "parte_DEFENSA": "Defence",
+        "r_valido": "verified", "r_devuelto": "returned by the Validator and corrected afterwards", "r_depurado": "unverifiable arguments were discarded", "r_sin_corregir": "errors left uncorrected",
+        "e_EVIDENCIA_INEXISTENTE": "non-existent evidence", "e_ARTICULO_INEXISTENTE": "non-existent or repealed article", "e_ARGUMENTO_SIN_CITAS": "argument without citations",
         "descripcion": "Description", "pretension": "Claim.", "pena_solicitada": "Sentence requested.",
         "art": "art.", "evidencias": "Evidence", "evidencia": "Evidence", "arts": "Arts.", "art1": "Art.",
         "pie": "AbogacIA. Academic prototype. Subject to human review.", "pagina": "Page",
@@ -118,6 +125,7 @@ def sentencia_a_pdf(
     defensa: Optional[Escrito] = None,
     idioma: str = "es",
     traducida: bool = False,
+    validaciones: Optional[list] = None,
 ) -> bytes:
     """PDF de la propuesta de sentencia. ``idioma`` ("es" por defecto, o "en") cambia las etiquetas fijas.
 
@@ -231,6 +239,21 @@ def sentencia_a_pdf(
         for i, a in enumerate(escrito.argumentos, 1):
             cita = citas_largas(a.evidencias, a.articulos)
             h.append(Paragraph(f"<b>{i}.</b> {_e(a.texto)}" + (f"<br/>{gris(_e(cita))}" if cita else ""), arg))
+
+    # Anexo D: solo si alguna parte tuvo que corregir su escrito (intentos fallidos con su motivo)
+    historial = historial_por_rol({"validaciones": validaciones or []})
+    if any(hubo_correccion(v) for v in historial.values()):
+        h += [HRFlowable(width="100%", thickness=1.5, color=TINTA, spaceBefore=14, spaceAfter=0),
+              Paragraph(_e(L["anexo_d"]), ParagraphStyle("h2d", parent=h2, spaceBefore=6))]
+        for rol, intentos in historial.items():
+            if not hubo_correccion(intentos):
+                continue
+            for i in intentos:
+                h.append(Paragraph(f"<b>{_e(L['parte_' + rol])}, {_e(L['intento'].lower())} {i.numero}:</b> {_e(L['r_' + i.resultado])}", normal))
+                for e in i.errores:
+                    arg_txt = i.escrito.argumentos[e.argumento].texto if i.escrito and e.argumento < len(i.escrito.argumentos) else ""
+                    h.append(Paragraph(f"{_e(L['arg'])} {e.argumento + 1}: {_e(e.referencia)} ({_e(L['e_' + e.tipo])})"
+                                       + (f"<br/>{gris(_e(arg_txt))}" if arg_txt else ""), arg))
 
     def decorar(canvas, doc):
         """Marca arriba y pie de página en todas las páginas, con filete fino."""

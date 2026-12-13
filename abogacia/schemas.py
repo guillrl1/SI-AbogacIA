@@ -147,6 +147,8 @@ class ResultadoValidacion(Modelo):
     intento: int = Field(ge=1)
     errores: list[ErrorValidacion] = Field(default_factory=list)
     argumentos_descartados: int = 0
+    # Copia del escrito tal y como llegó a este intento (antes de depurarlo): permite mostrar el historial de correcciones
+    escrito: Optional[Escrito] = None
 
     @property
     def valido(self) -> bool:

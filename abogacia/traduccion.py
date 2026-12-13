@@ -274,6 +274,7 @@ class ResultadoTraduccionEstado:
     fiscal: Optional[Escrito] = None
     defensa: Optional[Escrito] = None
     consultas: dict = field(default_factory=dict)  # rol -> consultas al Código Penal
+    validaciones: list = field(default_factory=list)  # intentos de las partes con los escritos que fallaron, traducidos
     traducida: bool = False
     modelo: str = ""
     avisos: list[str] = field(default_factory=list)
@@ -324,7 +325,7 @@ def traducir_estado(estado: dict, modelo: Optional[str] = None, backend: Optiona
     sentencia = estado["sentencia"]
     res = ResultadoTraduccionEstado(
         sentencia=sentencia, informe=estado.get("informe_pericial"), fiscal=estado.get("escrito_fiscal"),
-        defensa=estado.get("escrito_defensa"), consultas={k: list(v) for k, v in (estado.get("consultas_legales") or {}).items()},
+        defensa=estado.get("escrito_defensa"), validaciones=list(estado.get("validaciones") or []), consultas={k: list(v) for k, v in (estado.get("consultas_legales") or {}).items()},
         modelo=modelo,
     )
     if not traduccion_activa():
@@ -337,6 +338,8 @@ def traducir_estado(estado: dict, modelo: Optional[str] = None, backend: Optiona
     defensa = res.defensa.model_copy(deep=True) if res.defensa else None
     nueva = sentencia.model_copy(deep=True)
     consultas = {k: list(v) for k, v in res.consultas.items()}
+    # Solo los intentos que fallaron: el último intento válido es el escrito final, que ya se traduce aparte
+    validaciones = [v.model_copy(deep=True) if (v.escrito is not None and v.errores) else v for v in res.validaciones]
 
     destinos: list[tuple] = []  # (contenedor, clave): lista -> índice; modelo -> atributo
 
@@ -368,6 +371,12 @@ def traducir_estado(estado: dict, modelo: Optional[str] = None, backend: Optiona
     for lista in consultas.values():
         for i in range(len(lista)):
             reg(lista, i)
+    for v in validaciones:
+        if v.escrito is not None and v.errores:
+            reg(v.escrito, "pretension")
+            reg(v.escrito, "pena_solicitada")
+            for a in v.escrito.argumentos:
+                reg(a, "texto")
     for h in nueva.hechos_probados:
         reg(h, "descripcion")
     for h in nueva.hechos_no_probados:
@@ -393,5 +402,6 @@ def traducir_estado(estado: dict, modelo: Optional[str] = None, backend: Optiona
     for (c, k), tx in zip(destinos, finales):
         poner(c, k, tx)
     res.informe, res.fiscal, res.defensa, res.sentencia, res.consultas = informe, fiscal, defensa, nueva, consultas
+    res.validaciones = validaciones
     res.traducida = True
     return res

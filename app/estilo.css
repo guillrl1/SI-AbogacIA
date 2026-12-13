@@ -66,6 +66,7 @@ table.ed.ancha th, table.ed.ancha td { white-space: nowrap; }
 .esc .cite, .esc .nota { display: block; font-style: italic; color: var(--mute); font-size: 0.9rem; line-height: 1.35; }
 .esc .nota { margin: 0 0 0.5rem; }
 .esc .cite.mal { color: var(--gr); }
+.esc .arg.bad .t { text-decoration: line-through; color: var(--mute); }
 
 /* Registro de validación */
 .registro { border-top: 1px solid var(--line); }
@@ -99,3 +100,10 @@ table.ed.ancha th, table.ed.ancha td { white-space: nowrap; }
   .pie { flex-direction: column; gap: 0.5rem; }
   .pie span:last-child { text-align: left; }
 }
+
+/* Verificación: estado por parte, con el mismo tono que las notas del escrito */
+.st-key-ver_fiscal .nota, .st-key-ver_defensa .nota { font-style: italic; color: var(--mute); font-size: 0.95rem; margin: 0 0 0.5rem; }
+.st-key-ver_fiscal .nota.mal, .st-key-ver_defensa .nota.mal { color: var(--gr); }
+
+/* Sin enlaces «Ask Google» / «Ask ChatGPT» en los mensajes de error de Streamlit (se deja «Copy») */
+[data-testid="stException"] a[href*="google.com/search"], [data-testid="stException"] a[href*="chatgpt.com"] { display: none; }

@@ -248,3 +248,8 @@ Todo está ya en commits de la rama local `manu/revision-12-12`.
 - `favorece` OCULTO en backend y frontend (schema, prompt del Perito, `matriz()`, tabla de la interfaz y anexo del PDF). Todo comentado con «OCULTO (12-12)» para revertir.
 - Traducción AUTOMÁTICA al inglés (interfaz en inglés): `traducir_estado()` en `abogacia/traduccion.py` traduce con Ollama local (`gemma3:4b`) informe del Perito (hechos y descripciones; la `cita` literal NO), escritos, consultas al Código Penal y sentencia. Se repintan las zonas en vivo al acabar el juicio, se guarda en `session_state`, hay selector traducción/original y botón de reintento si falla. El expediente sigue en español (documento fuente).
 - Nuevos `probar_perito*.bat`, `bench_pocho.bat`, `interfaz_local.bat` (gitignored).
+
+## Cambios del 13-12 (5.ª parte)
+- Historial de intentos: `ResultadoValidacion.escrito` + `abogacia/historial.py`. La interfaz tiene la sección «Verification» con desplegables por intento (argumentos fallidos tachados con su motivo), en inglés y español. Revisada visualmente en el navegador.
+- PDF: Anexo D «Rastro de verificación» (solo si hubo correcciones). Perito: lista de citas sin verificar y avisos.
+- Corregido un fallo con resultados de traducción antiguos en `session_state` (campo `validaciones`) y ocultados los enlaces «Ask Google / Ask ChatGPT» de los errores de Streamlit (CSS).

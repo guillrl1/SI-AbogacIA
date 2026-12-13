@@ -44,3 +44,19 @@ def test_pdf_en_ingles_traduce_etiquetas_y_conserva_el_aviso_legal(estado):
 
 def test_idioma_desconocido_cae_al_espanol(estado):
     assert "Propuesta de sentencia" in _pdf(estado, idioma="fr")
+
+
+def test_pdf_lleva_el_anexo_de_verificacion_solo_si_hubo_correcciones():
+    from abogacia.historial import historial_por_rol
+    from tests.test_historial import _correr
+
+    estado = _correr()
+    con = " ".join(extraer_texto(sentencia_a_pdf(estado["sentencia"], estado["informe_pericial"], estado["escrito_fiscal"],
+                                                 estado["escrito_defensa"], idioma="en", validaciones=estado["validaciones"]), "s.pdf").split())
+    assert "Annex D. Verification trail" in con and "attempt 1" in con and "non-existent" in con
+    es = " ".join(extraer_texto(sentencia_a_pdf(estado["sentencia"], idioma="es", validaciones=estado["validaciones"]), "s.pdf").split())
+    assert "Anexo D. Rastro de verificación" in es and "intento 1" in es
+    sin = " ".join(extraer_texto(sentencia_a_pdf(estado["sentencia"], idioma="en"), "s.pdf").split())
+    assert "Verification trail" not in sin
+    limpio = [v for v in estado["validaciones"] if v.rol == "DEFENSA"]
+    assert "Verification trail" not in " ".join(extraer_texto(sentencia_a_pdf(estado["sentencia"], idioma="en", validaciones=limpio), "s.pdf").split())

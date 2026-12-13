@@ -327,3 +327,50 @@ def test_mensajes_del_backend_en_espanol_no_cambian(monkeypatch):
     monkeypatch.setattr(i18n, "idioma", lambda: "es")
     for mensaje in MENSAJES_BACKEND_ES:
         assert i18n.mensaje_backend(mensaje) == mensaje
+
+
+def _expanders(at):
+    return [e.label for e in at.expander]
+
+
+def test_verificacion_muestra_el_intento_fallido_y_el_corregido(sin_ollama):
+    at = _iniciar_demo(_app())
+    assert not at.exception, at.exception
+    etiquetas = _expanders(at)
+    assert any(e.startswith("Prosecutor. Attempt 1: returned by the Validator") for e in etiquetas)
+    assert any(e == "Prosecutor. Attempt 2: verified" for e in etiquetas)
+    assert not any(e.startswith("Defence.") for e in etiquetas)
+    textos = " ".join(_textos(at.main))
+    assert "Verification" in textos and "Corrected after 2 attempt(s)." in textos and "Verified on the first attempt." in textos
+    # el intento fallido muestra el motivo y el argumento tachado
+    assert "non-existent" in _html(at) and 'class="arg bad"' in _html(at)
+
+
+def test_verificacion_en_espanol(sin_ollama):
+    at = _elegir_idioma(_iniciar_demo(_app()), "es")
+    assert not at.exception, at.exception
+    assert any(e.startswith("Fiscal. Intento 1: devuelto") for e in _expanders(at))
+    assert "Corregido tras 2 intento(s)." in " ".join(_textos(at.main))
+
+
+def test_un_resultado_de_traduccion_antiguo_no_rompe_la_interfaz(sin_ollama):
+    """Streamlit conserva en session_state objetos creados con el código anterior (sin el campo ``validaciones``)."""
+    at = _iniciar_demo(_app())
+    for res in at.session_state["traducciones"].values():
+        if hasattr(res, "validaciones"):
+            del res.validaciones
+    at.run()
+    assert not at.exception, at.exception
+
+
+def test_verificacion_del_perito_lista_las_citas_no_verificadas(sin_ollama):
+    at = _iniciar_demo(_app())
+    estado = at.session_state["resultado"]["estado"]
+    informe = estado["informe_pericial"].model_copy(deep=True)  # no se toca el objeto compartido de la demostración
+    informe.evidencias[0].cita_verificada = False
+    informe.avisos = ["Cifra sin base en el expediente: 3.000 €"]
+    estado["informe_pericial"] = informe
+    at.run()
+    assert not at.exception, at.exception
+    assert "Expert notices" in _expanders(at)
+    assert any("Cifra sin base" in m.value for m in at.markdown)

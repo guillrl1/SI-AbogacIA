@@ -122,6 +122,18 @@ Todos son modelos Pydantic v2 con `extra="forbid"`: se usarán como *structured 
   * si se aplica *in dubio pro reo*, el fallo es NO_CULPABLE;
   * el aviso no se puede modificar.
 
+### Historial de intentos y traducción (12-12)
+
+* `ResultadoValidacion.escrito` guarda una copia del escrito tal y como llegó a cada intento (antes de depurarlo).
+  `abogacia/historial.py` (`historial_por_rol`, `resumen_rol`, `hubo_correccion`) lo convierte en intentos clasificados
+  (`valido`, `devuelto`, `depurado`, `sin_corregir`). No llama a ningún modelo.
+* La interfaz muestra una sección **Verificación** (Perito, Fiscal, Defensa) y, si una parte corrigió su escrito, un
+  desplegable por intento con los argumentos fallidos tachados y su motivo. El PDF añade un **Anexo D. Rastro de verificación**
+  solo si hubo correcciones.
+* `traducir_estado()` (`abogacia/traduccion.py`) traduce al inglés con Ollama local el informe, los escritos, las consultas, la
+  sentencia y los escritos de los intentos fallidos. Las `cita` literales no se traducen; si un texto pierde un ID o un número se
+  queda en español.
+
 ## Identificadores de artículo
 
 Todo el sistema usa la forma canónica `art_<número>[_<sufijo>]`: `art_234`, `art_31_bis`,
